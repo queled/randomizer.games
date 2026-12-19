@@ -5,19 +5,35 @@
  * of them: names, links, origin. Read from the public API, so it needs no
  * database: the weekly scheduled task that writes the histories runs it.
  *
+ * Its cloud session cannot reach api.github.com, so the server gathers what
+ * GitHub says of the next games' repositories (creation date, releases,
+ * README) once a day (--dossiers, cron task history-dossiers) into a static
+ * file of the site; the list attaches it to each game ("github").
+ *
  * Usage:
  *   node scripts/history-candidates.js             # JSON, 15 games at most
  *   node scripts/history-candidates.js --limit 5
  *   node scripts/history-candidates.js --count     # how many are waiting
+ *   node scripts/history-candidates.js --dossiers --out public/data/history-dossiers.json
  */
 
 const fs = require('fs');
 const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
 
-const API = process.env.SITE_API || 'https://randomizer.games/api/games';
+const SITE = process.env.SITE_URL_FOR_HISTORY || 'https://randomizer.games';
+const API = `${SITE}/api/games`;
+const DOSSIERS_URL = `${SITE}/data/history-dossiers.json`;
 const ROOT = path.join(__dirname, '..');
 const HISTORY_DIR = path.join(ROOT, 'public', 'data', 'history');
 const SKIPPED = path.join(ROOT, 'data', 'history-skipped.json');
+// Games given a dossier: a little more than one weekly batch
+const DOSSIER_GAMES = 12;
+const README_MAX = 12000;
+const RELEASE_NOTES_MAX = 600;
+// The Archipelago core: its releases say nothing of one world
+const IGNORED_REPOS = new Set(['archipelagomw/archipelago']);
+const REPO_RE = /^https?:\/\/(?:www\.)?github\.com\/([^/?#]+)\/([^/?#]+)/i;
 
 function pending(games, historyIds, skippedIds) {
   return games
@@ -45,27 +61,137 @@ function describe(game) {
     archipelagoWorld: i.archipelago?.enabled ? i.archipelago.gameName : undefined,
     racetime: i.racetime?.gameSlug || undefined,
     links,
-    page: `https://randomizer.games/games/${game.id}`
+    page: `${SITE}/games/${game.id}`
   };
+}
+
+// GitHub repositories ("owner/repo") a game's links point to
+function githubRepos(links) {
+  const repos = [];
+  for (const { url } of links) {
+    const m = String(url || '').match(REPO_RE);
+    if (!m) continue;
+    const repo = `${m[1]}/${m[2].replace(/\.git$/, '')}`;
+    if (IGNORED_REPOS.has(repo.toLowerCase()) || repos.some(r => r.toLowerCase() === repo.toLowerCase())) continue;
+    repos.push(repo);
+  }
+  return repos;
+}
+
+function readLocal() {
+  const historyIds = new Set(fs.readdirSync(HISTORY_DIR).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5).toLowerCase()));
+  const skippedIds = new Set(Object.keys(JSON.parse(fs.readFileSync(SKIPPED, 'utf8')).games || {}));
+  return { historyIds, skippedIds };
+}
+
+async function fetchGames() {
+  const response = await fetch(API);
+  if (!response.ok) throw new Error(`${API} : HTTP ${response.status}`);
+  return (await response.json()).games;
+}
+
+/**
+ * What GitHub says of a repository: { repo, createdAt, pushedAt, description,
+ * license, archived, fork, parent, releases, readme } or { repo, error }.
+ * api.remaining tracks the rate limit: under 3 requests left, nothing more is asked.
+ */
+async function githubDossier(repo, api) {
+  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'randomizer-games-history' };
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const get = async url => {
+    if (api.remaining < 3) throw new Error('quota de l’API GitHub atteint, à reprendre au prochain passage');
+    const response = await fetch(`https://api.github.com/${url}`, { headers });
+    api.remaining = Number(response.headers.get('x-ratelimit-remaining') ?? api.remaining - 1);
+    if (!response.ok) throw new Error(`api.github.com/${url} : HTTP ${response.status}`);
+    return response.json();
+  };
+  try {
+    const meta = await get(`repos/${repo}`);
+    const releases = await get(`repos/${repo}/releases?per_page=100`);
+    let readme = null;
+    const raw = await fetch(`https://raw.githubusercontent.com/${meta.full_name}/${meta.default_branch}/README.md`);
+    if (raw.ok) readme = (await raw.text()).slice(0, README_MAX);
+    return {
+      repo: meta.full_name,
+      url: meta.html_url,
+      createdAt: meta.created_at,
+      pushedAt: meta.pushed_at,
+      description: meta.description,
+      license: meta.license?.spdx_id || null,
+      archived: meta.archived,
+      fork: meta.fork,
+      parent: meta.parent?.full_name,
+      releases: releases.map(r => ({
+        tag: r.tag_name,
+        name: r.name,
+        publishedAt: r.published_at,
+        prerelease: r.prerelease,
+        notes: r.body ? r.body.slice(0, RELEASE_NOTES_MAX) : null
+      })),
+      readme
+    };
+  } catch (error) {
+    return { repo, error: error.message };
+  }
+}
+
+async function writeDossiers(out) {
+  const { historyIds, skippedIds } = readLocal();
+  const list = pending(await fetchGames(), historyIds, skippedIds).slice(0, DOSSIER_GAMES).map(describe);
+  const api = { remaining: Infinity };
+  const games = {};
+  for (const game of list) {
+    games[game.id] = [];
+    for (const repo of githubRepos(game.links)) games[game.id].push(await githubDossier(repo, api));
+  }
+  const dossiers = { generatedAt: new Date().toISOString(), games };
+  const target = path.resolve(out);
+  fs.writeFileSync(`${target}.tmp`, JSON.stringify(dossiers));
+  fs.renameSync(`${target}.tmp`, target);
+  const errors = Object.values(games).flat().filter(d => d.error);
+  console.log(`Dossiers GitHub : ${Object.keys(games).length} fiches, ${Object.values(games).flat().length} dépôts, ${errors.length} en erreur`);
+  for (const e of errors) console.log(`  ⚠️ ${e.repo} : ${e.error}`);
+}
+
+// The server's dossiers, by game id ({} if none can be read)
+async function fetchDossiers() {
+  try {
+    const response = await fetch(DOSSIERS_URL);
+    if (!response.ok) return {};
+    return (await response.json()).games || {};
+  } catch {
+    return {};
+  }
 }
 
 async function main() {
   const args = process.argv.slice(2);
-  const limitIndex = args.indexOf('--limit');
-  const limit = limitIndex !== -1 ? Number(args[limitIndex + 1]) : 15;
+  const arg = name => {
+    const i = args.indexOf(name);
+    return i !== -1 ? args[i + 1] : null;
+  };
 
-  const response = await fetch(API);
-  if (!response.ok) throw new Error(`${API} : HTTP ${response.status}`);
-  const { games } = await response.json();
-  const historyIds = new Set(fs.readdirSync(HISTORY_DIR).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5).toLowerCase()));
-  const skippedIds = new Set(Object.keys(JSON.parse(fs.readFileSync(SKIPPED, 'utf8')).games || {}));
-  const list = pending(games, historyIds, skippedIds);
+  if (args.includes('--dossiers')) {
+    await writeDossiers(arg('--out') || path.join(ROOT, 'public', 'data', 'history-dossiers.json'));
+    return;
+  }
 
+  const { historyIds, skippedIds } = readLocal();
+  const list = pending(await fetchGames(), historyIds, skippedIds);
   if (args.includes('--count')) {
     console.log(list.length);
     return;
   }
-  console.log(JSON.stringify({ waiting: list.length, games: list.slice(0, limit).map(describe) }, null, 2));
+  const limit = Number(arg('--limit') || 15);
+  const dossiers = await fetchDossiers();
+  const games = list.slice(0, limit).map(game => {
+    const described = describe(game);
+    const repos = githubRepos(described.links);
+    // No dossier for a repository: the server has not gathered it yet (not a lack of sources)
+    if (repos.length) described.github = dossiers[game.id] || repos.map(repo => ({ repo, error: 'pas encore de dossier du serveur' }));
+    return described;
+  });
+  console.log(JSON.stringify({ waiting: list.length, games }, null, 2));
 }
 
 if (require.main === module) {
@@ -75,4 +201,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { pending, describe };
+module.exports = { pending, describe, githubRepos };

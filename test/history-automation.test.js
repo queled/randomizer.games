@@ -33,3 +33,14 @@ test('history-candidates lists games without history or skip entry, oldest first
   ];
   assert.deepEqual(pending(games, new Set(['done']), new Set(['skipped'])).map(g => g.id), ['a', 'b']);
 });
+
+test('history-candidates finds the GitHub repositories of a game, the Archipelago core aside', () => {
+  const { githubRepos } = require('../scripts/history-candidates');
+  assert.deepEqual(githubRepos([
+    { url: 'https://github.com/someone/MoonDiverAP/releases/latest' },
+    { url: 'https://github.com/someone/moondiverap#installing' },
+    { url: 'https://github.com/ArchipelagoMW/Archipelago/releases' },
+    { url: 'https://github.com/other/tracker.git' },
+    { url: 'https://discord.gg/abc' }
+  ]), ['someone/MoonDiverAP', 'other/tracker']);
+});

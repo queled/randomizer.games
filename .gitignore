@@ -58,3 +58,7 @@ credentials/
 
 # Local import data
 data/import_games_racetime.csv
+
+# Dossiers GitHub des fiches à documenter (tâche history-dossiers)
+public/data/history-dossiers.json
+public/data/history-dossiers.json.tmp

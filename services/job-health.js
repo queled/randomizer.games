@@ -27,6 +27,7 @@ const JOBS = [
   { name: 'challonge-check', label: 'Quota API Challonge', cron: '15 10 * * *', maxRun: 2 * MINUTE, warnings: { 1: 'quota épuisé' } },
   { name: 'backup', label: 'Sauvegarde de la base', cron: '30 3 * * *', maxRun: 30 * MINUTE },
   { name: 'publish-assets', label: 'Jaquettes et histoires vers GitHub', cron: '45 6 * * *', maxRun: 2 * MINUTE },
+  { name: 'history-dossiers', label: 'Dossiers GitHub pour les histoires', cron: '30 6 * * *', maxRun: 10 * MINUTE },
   { name: 'indexnow', label: 'Pages signalées à Bing (IndexNow)', cron: '0 7 * * *', maxRun: 5 * MINUTE }
 ];
 

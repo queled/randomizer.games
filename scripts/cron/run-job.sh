@@ -15,6 +15,7 @@
 #   challonge-check       une requête pour savoir si le quota Challonge est revenu (tous les jours)
 #   backup                mongodump avec rotation                   (toutes les nuits)
 #   publish-assets        récupère les jaquettes et histoires poussées sur main, commite et pousse celles écrites sur le serveur (tous les jours, après archipelago)
+#   history-dossiers      ce que GitHub dit des dépôts des prochaines fiches à documenter, pour la tâche planifiée des histoires (tous les jours)
 #   indexnow              signale à Bing, Yandex… les pages nouvelles ou modifiées du sitemap (tous les jours)
 #
 # Chaque tâche écrit dans $LOG_DIR/<tâche>.log (~/logs par défaut). Un verrou
@@ -206,6 +207,12 @@ run_publish_assets() {
   log "publié : $(git rev-parse --short "$commit")"
 }
 
+# La tâche planifiée cloud qui écrit les histoires ne peut pas joindre
+# api.github.com : le serveur lui prépare un fichier statique du site
+run_history_dossiers() {
+  timeout 10m node scripts/history-candidates.js --dossiers --out public/data/history-dossiers.json
+}
+
 run_indexnow() {
   timeout 5m node scripts/submit-indexnow.js
 }
@@ -223,9 +230,10 @@ case "$JOB" in
   challonge-check)      fn=run_challonge_check ;;
   backup)               fn=run_backup ;;
   publish-assets)       fn=run_publish_assets ;;
+  history-dossiers)     fn=run_history_dossiers ;;
   indexnow)             fn=run_indexnow ;;
   *)
-    echo "Usage: $0 <racetime|tournaments-update|schedule-sites|race-vods|tournaments-discover|tournaments-organizers|rando-list|archipelago|players|challonge-check|backup|publish-assets|indexnow>" >&2
+    echo "Usage: $0 <racetime|tournaments-update|schedule-sites|race-vods|tournaments-discover|tournaments-organizers|rando-list|archipelago|players|challonge-check|backup|publish-assets|history-dossiers|indexnow>" >&2
     exit 2
     ;;
 esac

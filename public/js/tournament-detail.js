@@ -2601,7 +2601,7 @@ function attachMatchTooltip(card, match, parsedScores) {
     const origIdx = item.i;
     if (g.p1 > g.p2) cum1 += 1;
     else if (g.p2 > g.p1) cum2 += 1;
-    const winner = g.p1 > g.p2 ? p1 : (g.p2 > g.p1 ? p2 : tdText('tie', 'Tie'));
+    const winner = g.p1 > g.p2 ? p1 : (g.p2 > g.p1 ? p2 : g.live ? tdText('gameInProgress', 'In progress') : tdText('tie', 'Tie'));
     // Keep the cumulative score in a single monospace token: "(1-0)" with no whitespace.
     const cum = `(${cum1}-${cum2})`;
     // Use flex: left label flexible (wraps only if needed), right block fixed width to keep score columns aligned
@@ -5043,7 +5043,9 @@ function createBracketMatchCard(match, isFinal = false) {
           realGames.push({ p1: 0, p2: 1, ambiguous: false });
           cum2++;
         } else {
-          realGames.push({ p1: 0, p2: 0, ambiguous: false, fromRace: true });
+          // No winner yet while the race is run: not a tie
+          const live = ['open', 'invitational', 'in_progress'].includes(race.status);
+          realGames.push({ p1: 0, p2: 0, ambiguous: false, fromRace: true, live });
         }
       }
       tooltipScores = {

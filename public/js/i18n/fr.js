@@ -364,6 +364,7 @@ const fr = {
         gamesDetail: "Détail des manches :",
         gameOrderUnknown: "(ordre non contractuel)",
         tie: "Égalité",
+        gameInProgress: "En cours",
         notScheduled: "Non planifié",
         record: "{wins}V - {losses}D",
         missingTournamentInfo: "Erreur : informations du tournoi manquantes",

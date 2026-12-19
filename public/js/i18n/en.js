@@ -364,6 +364,7 @@ const en = {
         gamesDetail: "Games:",
         gameOrderUnknown: "(order not guaranteed)",
         tie: "Tie",
+        gameInProgress: "In progress",
         notScheduled: "Not scheduled",
         record: "{wins}W - {losses}L",
         missingTournamentInfo: "Error: missing tournament information",

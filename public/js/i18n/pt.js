@@ -400,6 +400,7 @@ const pt = {
         gamesDetail: "Partidas:",
         gameOrderUnknown: "(ordem não garantida)",
         tie: "Empate",
+        gameInProgress: "Em andamento",
         notScheduled: "Não agendado",
         record: "{wins}V - {losses}D",
         missingTournamentInfo: "Erro: informações do torneio ausentes",

@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Transformers (2004) a son APWorld pour Archipelago, réalisé par walle515.",
+    "en": "Transformers (2004) has its APWorld for Archipelago, made by walle515."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première bêta",
+        "en": "First beta"
+      },
+      "text": {
+        "fr": "Le 23 octobre 2026, walle515 publie la 0.6.0-beta, première version publiée de l'APWorld de Transformers (2004, PS2). Elle demande une version reconstruite du jeu, comme l'explique le README.",
+        "en": "On October 23, 2026, walle515 publishes 0.6.0-beta, the first published release of the Transformers (2004, PS2) APWorld. It requires a rebuilt version of the game, as the README explains."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — walle515/Transformers-2004-APWorld",
+      "url": "https://github.com/walle515/Transformers-2004-APWorld"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/walle515/Transformers-2004-APWorld/releases"
+    }
+  ]
+}

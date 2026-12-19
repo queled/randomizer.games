@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Insaniquarium Deluxe a son APWorld pour Archipelago, réalisé par benyoung32.",
+    "en": "Insaniquarium Deluxe has its APWorld for Archipelago, made by benyoung32."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version",
+        "en": "First release"
+      },
+      "text": {
+        "fr": "Le 7 novembre 2026, benyoung32 publie la v0.1.0 de l'APWorld d'Insaniquarium Deluxe, pour les versions disque et Steam du jeu. Le monde est développé dans son fork d'Archipelago.",
+        "en": "On November 7, 2026, benyoung32 publishes v0.1.0 of the Insaniquarium Deluxe APWorld, for the disc and Steam versions of the game. The world is developed in their Archipelago fork."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — benyoung32/Archipelago",
+      "url": "https://github.com/benyoung32/Archipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/benyoung32/Archipelago/releases"
+    }
+  ]
+}

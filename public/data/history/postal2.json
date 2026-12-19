@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Postal 2 a son APWorld pour Archipelago, réalisé par SmashUniverse64.",
+    "en": "Postal 2 has its APWorld for Archipelago, made by SmashUniverse64."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version publique",
+        "en": "First public release"
+      },
+      "text": {
+        "fr": "Le 22 novembre 2026, SmashUniverse64 publie la version 1.1, présentée comme la première version publique. L'APWorld couvre la campagne d'origine, du lundi au vendredi.",
+        "en": "On November 22, 2026, SmashUniverse64 publishes version 1.1, presented as the first public release. The APWorld covers the original Monday–Friday campaign."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — SmashUniverse64/postal2-archipelago",
+      "url": "https://github.com/SmashUniverse64/postal2-archipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/SmashUniverse64/postal2-archipelago/releases"
+    }
+  ]
+}

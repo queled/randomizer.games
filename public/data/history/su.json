@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Sonic Unleashed a son APWorld pour Archipelago, réalisé par TwinklePillar.",
+    "en": "Sonic Unleashed has its APWorld for Archipelago, made by TwinklePillar."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Les premières versions",
+        "en": "The first builds"
+      },
+      "text": {
+        "fr": "Le 3 novembre 2026, TwinklePillar publie une première version pre-alpha de l'intégration pour Unleashed Recompiled. Le 18 novembre, la version publique v0.1.0-alpha sort, avec les fins de niveau comme emplacements par défaut.",
+        "en": "On November 3, 2026, TwinklePillar publishes a first pre-alpha build of the integration for Unleashed Recompiled. On November 18, the public v0.1.0-alpha release comes out, with level completions as locations by default."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — TwinklePillar/Unleashed-Archipelago",
+      "url": "https://github.com/TwinklePillar/Unleashed-Archipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/TwinklePillar/Unleashed-Archipelago/releases"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Sonic 3 & Knuckles a son APWorld pour Archipelago, réalisé par murshies.",
+    "en": "Sonic 3 & Knuckles has its APWorld for Archipelago, made by murshies."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version",
+        "en": "First release"
+      },
+      "text": {
+        "fr": "Le 11 novembre 2026, murshies publie la v0.0.1, version initiale de l'APWorld et du pack PopTracker pour Sonic 3 & Knuckles.",
+        "en": "On November 11, 2026, murshies publishes v0.0.1, the initial release of the Sonic 3 & Knuckles APWorld and PopTracker pack."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — murshies/S3K_Archipelago",
+      "url": "https://github.com/murshies/S3K_Archipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/murshies/S3K_Archipelago/releases"
+    }
+  ]
+}

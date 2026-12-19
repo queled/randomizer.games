@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Echidna Wars DX a son APWorld pour Archipelago, réalisé par 0x40.",
+    "en": "Echidna Wars DX has its APWorld for Archipelago, made by 0x40."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version publique",
+        "en": "First public release"
+      },
+      "text": {
+        "fr": "Le 11 novembre 2026, 0x40 publie la première version publique de l'APWorld de Echidna Wars DX sur GitLab. Une série de correctifs suit dans les jours qui suivent.",
+        "en": "On November 11, 2026, 0x40 publishes the first public release of the Echidna Wars DX APWorld on GitLab. A series of fixes follows in the next days."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitLab — 0x40/ewdx-apworld",
+      "url": "https://gitlab.com/0x40/ewdx-apworld"
+    },
+    {
+      "label": "GitLab — versions",
+      "url": "https://gitlab.com/0x40/ewdx-apworld/-/releases"
+    }
+  ]
+}

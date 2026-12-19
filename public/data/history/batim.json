@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "Bendy and the Ink Machine a son APWorld pour Archipelago, réalisé par Lorecrafter703.",
+    "en": "Bendy and the Ink Machine has its APWorld for Archipelago, made by Lorecrafter703."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "La v1.0.0",
+        "en": "Version 1.0.0"
+      },
+      "text": {
+        "fr": "Le 17 juillet 2026, Lorecrafter703 publie la v1.0.0, première version de l'intégration de Bendy and the Ink Machine pour Archipelago.",
+        "en": "On July 17, 2026, Lorecrafter703 publishes v1.0.0, the first release of the Bendy and the Ink Machine integration for Archipelago."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "La v2.0.0",
+        "en": "Version 2.0.0"
+      },
+      "text": {
+        "fr": "Le 8 septembre 2026, la v2.0.0 passe le mod à BepInEx 6 et renomme la plupart des emplacements et des objets.",
+        "en": "On September 8, 2026, v2.0.0 moves the mod to BepInEx 6 and renames most locations and items."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Lorecrafter703/Archipelago",
+      "url": "https://github.com/Lorecrafter703/Archipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/Lorecrafter703/Archipelago/releases"
+    }
+  ]
+}

@@ -134,8 +134,8 @@ function getTournamentStatus(tournament) {
 
   if (end && now > end) {
     // Running late: still in progress while matches are scheduled, or for a while if the platform says so.
-    const schedule = tournament && tournament.midosHouse && tournament.midosHouse.schedule;
-    if (Array.isArray(schedule) && schedule.some((s) => (parseDate(s && s.startAt) || 0) > now)) return 'en cours';
+    const schedule = [...((tournament && tournament.midosHouse && tournament.midosHouse.schedule) || []), ...((tournament && tournament.speedgamingSchedule) || [])];
+    if (schedule.some((s) => (parseDate(s && s.startAt) || 0) > now)) return 'en cours';
     if (RUNNING_STATES.includes(state) && now - end < OVERTIME_GRACE_MS) return 'en cours';
     return 'terminé';
   }

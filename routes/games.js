@@ -291,7 +291,7 @@ router.get('/:id/stats', async (req, res, next) => {
     })
       .sort({ startDate: -1 })
       .limit(30)
-      .select('name startDate endDate lastActivityAt state status midosHouse.schedule');
+      .select('name startDate endDate lastActivityAt state status midosHouse.schedule speedgamingSchedule.startAt');
 
     res.json({
       gameId,

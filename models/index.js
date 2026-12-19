@@ -340,6 +340,9 @@ const tournamentSchema = new mongoose.Schema({
   // Slug of the tournament's SpeedGaming schedule, for an event the speedgaming.org events
   // page does not pair with its bracket (sync-speedgaming.js)
   speedgamingEvent: String,
+  // Upcoming matches SpeedGaming restreams, replaced on each sync (sync-speedgaming.js):
+  // the API adds them to midosHouse.schedule (helpers/upcoming-races.js)
+  speedgamingSchedule: [midosHouseRaceSchema],
   // Async series of the tournament on alttprasyncs.com (sync-alttpr-asyncs.js):
   // practice seeds, or qualifiers with their results (live and async together)
   alttprAsyncs: [{

@@ -5,6 +5,7 @@ const { validateObjectId } = require('../middleware/security');
 const racetimeAPI = require('../services/racetime');
 const { buildTournamentQuery } = require('../helpers/game-matching');
 const { calculateTournamentStatus } = require('../helpers/tournament-status');
+const { upcomingRaces } = require('../helpers/upcoming-races');
 const { tournamentGameLabel } = require('../helpers/game-label');
 const { coverUrl } = require('../helpers/game-covers');
 
@@ -206,6 +207,11 @@ router.get('/:id', validateObjectId('id'), async (req, res, next) => {
       tournamentObj.game.cover = coverUrl(tournamentObj.game.id);
     }
     tournamentObj.status = calculateTournamentStatus(tournamentObj);
+    // The restreams SpeedGaming announces, on the races of the schedule
+    if (tournamentObj.speedgamingSchedule?.length) {
+      tournamentObj.midosHouse = { ...(tournamentObj.midosHouse || {}), schedule: upcomingRaces(tournamentObj) };
+    }
+    delete tournamentObj.speedgamingSchedule;
 
     res.json(tournamentObj);
   } catch (error) {
@@ -239,7 +245,7 @@ router.get('/:id/matches', validateObjectId('id'), async (req, res, next) => {
     if (tournament && tournament.matches && tournament.matches.length > 0) {
       // Next race of each set scheduled on Mido's House (several for a best-of)
       const nextRaceBySet = new Map();
-      for (const entry of tournament.midosHouse?.schedule || []) {
+      for (const entry of upcomingRaces(tournament)) {
         if (!entry.startggSetId || !entry.startAt) continue;
         const current = nextRaceBySet.get(entry.startggSetId);
         if (!current || new Date(entry.startAt) < new Date(current.startAt)) nextRaceBySet.set(entry.startggSetId, entry);

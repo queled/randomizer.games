@@ -19,8 +19,8 @@ function parseDate(value) {
 }
 
 function hasUpcomingMatch(tournament, now) {
-  const schedule = tournament?.midosHouse?.schedule;
-  return Array.isArray(schedule) && schedule.some((s) => (parseDate(s?.startAt) || 0) > now);
+  const schedule = [...(tournament?.midosHouse?.schedule || []), ...(tournament?.speedgamingSchedule || [])];
+  return schedule.some((s) => (parseDate(s?.startAt) || 0) > now);
 }
 
 function calculateTournamentStatus(tournament, now = Date.now()) {

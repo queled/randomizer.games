@@ -11,6 +11,9 @@
  * stored matches). sync-schedule-sites.js then finds the Twitch past broadcast of
  * each, as for Mido's House, and sync-race-restreams.js the YouTube upload. A match
  * Mido's House already lists with the same channel is left as it is.
+ * Upcoming matches SpeedGaming has given a channel go to `speedgamingSchedule`, replaced on
+ * each run, until their race is over: the API adds them to Mido's House's schedule
+ * (helpers/upcoming-races.js), so the calendar shows the restream before the match.
  * A tournament without a start.gg or Challonge bracket (sync-sheet-swiss.js) names its
  * schedule in `speedgamingEvent`, read even when the events page does not list it; so does
  * a past edition of an event, SpeedGaming keeping one schedule for all its editions (several
@@ -39,6 +42,10 @@ const RECENT_MS = 60 * DAY_MS;
 // A match is reported done within hours of its scheduled start
 const PLAYED_WITHIN_MS = 8 * 3600 * 1000;
 const EARLY_MS = 3600 * 1000;
+// How far ahead upcoming restreams are read
+const AHEAD_MS = 30 * DAY_MS;
+// A started match whose race is not found stays listed this long
+const LIVE_MS = 3 * 3600 * 1000;
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -109,11 +116,47 @@ function findRace(entry, races, loose = false) {
   return found.length === 1 ? found[0] : null;
 }
 
+// The channels of a scheduled match, as restreams
+function restreamsOf(entry) {
+  return entry.channels.map(c => ({
+    language: LANGUAGE_NAMES[String(c.language || '').split('-')[0]] || undefined,
+    url: `https://twitch.tv/${c.slug}`,
+    sourceUrl: `https://twitch.tv/${c.slug}`
+  }));
+}
+
+// Restreamed matches not played yet: to come, or started and their race not over
+function upcomingEntries(entries, matches, own, now) {
+  const upcoming = [];
+  for (const entry of entries) {
+    const when = new Date(entry.when).getTime();
+    const set = findSet(entry, matches);
+    let race = null;
+    if (when < now) {
+      if (set && set.completedAt) continue;
+      race = findRace(entry, own) || findRace(entry, own, true);
+      if (race ? race.endedAt || ['finished', 'cancelled'].includes(race.status) : when < now - LIVE_MS) continue;
+    }
+    upcoming.push({
+      startggSetId: set && set.startggSetId != null ? String(set.startggSetId) : undefined,
+      startAt: new Date(entry.when),
+      round: entry.title || undefined,
+      entrants: entry.players,
+      roomUrl: race ? `https://racetime.gg${race.url}` : undefined,
+      restreams: restreamsOf(entry)
+    });
+  }
+  return upcoming.sort((a, b) => a.startAt - b.startAt);
+}
+
 async function syncEvent(event, tournament, { dryRun }, stats) {
-  const start = new Date(tournament.startDate || Date.now() - RECENT_MS).getTime() - 30 * DAY_MS;
-  const end = Math.min(Date.now(), tournament.endDate ? new Date(tournament.endDate).getTime() + 7 * DAY_MS : Date.now());
-  const schedule = (await speedgaming.getSchedule(event.slug, start, end))
-    .filter(e => e.channels.length && new Date(e.when).getTime() < Date.now());
+  const now = Date.now();
+  const start = new Date(tournament.startDate || now - RECENT_MS).getTime() - 30 * DAY_MS;
+  const until = tournament.endDate ? new Date(tournament.endDate).getTime() + 7 * DAY_MS : Infinity;
+  const end = Math.min(now, until);
+  const all = await speedgaming.getSchedule(event.slug, start, Math.max(end, Math.min(now + AHEAD_MS, until)));
+  const schedule = all.filter(e => e.channels.length && new Date(e.when).getTime() < now);
+  const ahead = all.filter(e => e.channels.length && new Date(e.when).getTime() >= now - LIVE_MS);
   const matches = tournament.matches || [];
   const races = matches.length ? [] : await Race.find({
     startedAt: { $gte: new Date(start), $lte: new Date(end) },
@@ -121,7 +164,7 @@ async function syncEvent(event, tournament, { dryRun }, stats) {
     'entrants.2': { $exists: false }
   }).select('url startedAt entrants.userName').lean();
   // Races of the tournament: its matches without a start.gg set (sync-sheet-swiss.js), each game of a series
-  const own = await Race.find({ tournamentId: tournament._id }).select('url startedAt entrants.userName').lean();
+  const own = await Race.find({ tournamentId: tournament._id }).select('url startedAt endedAt status entrants.userName').lean();
   const past = (tournament.midosHouse && tournament.midosHouse.pastRestreams) || [];
   const loginsOf = entry => new Set((entry.restreams || []).map(s => twitchVods.twitchLogin(s.url)).filter(Boolean));
 
@@ -135,11 +178,7 @@ async function syncEvent(event, tournament, { dryRun }, stats) {
       : (!set && findRace(entry, races)) || findRace(entry, own) || findRace(entry, own, true);
     if (!set && !race) unmatched++;
     const when = new Date(entry.when);
-    const restreams = entry.channels.map(c => ({
-      language: LANGUAGE_NAMES[String(c.language || '').split('-')[0]] || undefined,
-      url: `https://twitch.tv/${c.slug}`,
-      sourceUrl: `https://twitch.tv/${c.slug}`
-    }));
+    const restreams = restreamsOf(entry);
     // Listed already (by Mido's House, or a previous run): the same set or players, around the same time
     const setId = set && set.startggSetId != null ? String(set.startggSetId) : undefined;
     const existing = past.find(r => (setId && r.startggSetId === setId
@@ -167,7 +206,15 @@ async function syncEvent(event, tournament, { dryRun }, stats) {
     console.log(`   📺 ${when.toISOString().slice(0, 16)} ${entry.players.join(' vs ')} : ${restreams.map(s => twitchVods.twitchLogin(s.url)).join(', ')}${race ? ` (${race.url})` : set ? '' : ' (ni set ni race)'}`);
   }
 
-  console.log(`   ✅ ${event.slug} → ${tournament.name} : ${schedule.length} match(s) restreamé(s), ${added} ajouté(s), ${unmatched} sans set ni race`);
+  const upcoming = upcomingEntries(ahead, matches, own, now);
+  for (const entry of upcoming) {
+    console.log(`   🗓️  ${entry.startAt.toISOString().slice(0, 16)} ${entry.entrants.join(' vs ')} : ${entry.restreams.map(s => twitchVods.twitchLogin(s.url)).join(', ')} (à venir)`);
+  }
+  console.log(`   ✅ ${event.slug} → ${tournament.name} : ${schedule.length} match(s) restreamé(s), ${added} ajouté(s), ${unmatched} sans set ni race, ${upcoming.length} à venir`);
+  stats.upcoming += upcoming.length;
+  if (!dryRun && (upcoming.length || (tournament.speedgamingSchedule || []).length)) {
+    await Tournament.updateOne({ _id: tournament._id }, { $set: { speedgamingSchedule: upcoming } });
+  }
   stats.matches += schedule.length;
   stats.added += added;
   if (added && !dryRun) {
@@ -180,11 +227,11 @@ async function main() {
   const opts = parseArgs();
   if (opts.dryRun) console.log('📋 Mode DRY-RUN : rien n’est écrit en base');
   await connectDB();
-  const stats = { events: 0, matches: 0, added: 0, errors: 0 };
+  const stats = { events: 0, matches: 0, added: 0, upcoming: 0, errors: 0 };
 
   const events = (await speedgaming.getEvents()).filter(e => !opts.events.length || opts.events.includes(e.slug));
   const tournaments = await Tournament.find({ $or: [{ 'source.type': 'startgg' }, { 'source.type': 'challonge' }, { speedgamingEvent: { $nin: [null, ''] } }] })
-    .select('_id name fullUrl url source.url speedgamingEvent startDate endDate matches.startggSetId matches.player1.name matches.player2.name matches.completedAt matches.raceUrl matches.raceUrls midosHouse.pastRestreams').lean();
+    .select('_id name fullUrl url source.url speedgamingEvent startDate endDate matches.startggSetId matches.player1.name matches.player2.name matches.completedAt matches.raceUrl matches.raceUrls midosHouse.pastRestreams speedgamingSchedule.startAt').lean();
   const byBracket = new Map();
   // SpeedGaming keeps one schedule across the editions of an event: each tournament reads its own dates
   const bySlug = new Map();
@@ -224,6 +271,7 @@ async function main() {
   console.log(`Événements lus : ${stats.events}`);
   console.log(`Matchs restreamés : ${stats.matches}`);
   console.log(`Ajoutés : ${stats.added}`);
+  console.log(`À venir : ${stats.upcoming}`);
   console.log(`Erreurs : ${stats.errors}`);
   await mongoose.disconnect();
   if (stats.errors) process.exitCode = 1;

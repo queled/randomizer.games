@@ -6,6 +6,30 @@ const TIEBREAK_INFO = /tie[\s_-]?break/i;
 // "Group 7 Tiebreakers", "Tie Break Groupe 1", "Tie Breaker group 4"
 const INFO_GROUP = /\b(?:group|groupe|grupo|gruppe|gruppo|pool|poule)\s*#?\s*(\d+)/i;
 const PADDING_MS = 14 * 24 * 60 * 60 * 1000;
+const YEAR = /\b(20\d\d)\b/g;
+
+// A missing date stays missing: new Date(null) would be 1970 and open the window to every past race
+function startTime(race) {
+  if (!race.startedAt) return NaN;
+  return new Date(race.startedAt).getTime();
+}
+
+// The years a tournament covers: the ones its name gives, and those of its dates
+function tournamentYears(tournament) {
+  const years = new Set([...String(tournament.name || '').matchAll(YEAR)].map((match) => match[1]));
+  const from = new Date(tournament.startDate || NaN).getUTCFullYear();
+  const to = new Date(tournament.endDate || tournament.startDate || NaN).getUTCFullYear();
+  if (Number.isFinite(from) && Number.isFinite(to)) {
+    for (let year = from; year <= to; year++) years.add(String(year));
+  }
+  return years;
+}
+
+// A room whose info names only other years belongs to another edition or another event
+function namesOtherYear(info, years) {
+  const named = [...String(info || '').matchAll(YEAR)].map((match) => match[1]);
+  return named.length > 0 && years.size > 0 && !named.some((year) => years.has(year));
+}
 
 function normalizeGoal(value) {
   return String(value || '').trim().toLowerCase();
@@ -44,7 +68,7 @@ function pickPool(keys, race, entrantIds, poolSpans) {
   }
   if (keys.length <= 1) return keys[0] || null;
 
-  const startedAt = new Date(race.startedAt).getTime();
+  const startedAt = startTime(race);
   if (!Number.isFinite(startedAt)) return null;
   const spans = new Map(keys.map((key) => [key, entrantsSpan(entrantIds, poolSpans.get(key))]));
   const ongoing = keys.filter((key) => spans.get(key).min <= startedAt && startedAt <= spans.get(key).max);
@@ -75,7 +99,7 @@ async function findTiebreakRaces({ tournament, Race }) {
   const poolSpans = new Map();
   for (const race of linkedRaces) {
     const key = JSON.stringify([race.tournamentPhase, race.tournamentPool || null]);
-    const startedAt = new Date(race.startedAt).getTime();
+    const startedAt = startTime(race);
     if (!poolSpans.has(key)) poolSpans.set(key, new Map());
     for (const entrant of race.entrants || []) {
       if (!entrant.userId) continue;
@@ -92,7 +116,7 @@ async function findTiebreakRaces({ tournament, Race }) {
   const categories = collectCandidateCategories(tournament, linkedRaces);
   if (!categories.length) return [];
 
-  const starts = linkedRaces.map((race) => new Date(race.startedAt).getTime()).filter(Number.isFinite);
+  const starts = linkedRaces.map(startTime).filter(Number.isFinite);
   if (tournament.startDate) starts.push(new Date(tournament.startDate).getTime());
   const minDate = new Date(Math.min(...starts));
   const maxDate = new Date(Math.max(Date.now(), ...starts) + PADDING_MS);
@@ -104,8 +128,10 @@ async function findTiebreakRaces({ tournament, Race }) {
     startedAt: { $gte: minDate, $lte: maxDate }
   }).select('url goal info startedAt entrants.userId entrants.userName').lean();
 
+  const years = tournamentYears(tournament);
   const proposals = [];
   for (const race of candidates) {
+    if (namesOtherYear(race.info, years)) continue;
     if (goals.size && !goals.has(normalizeGoal(race.goal))) continue;
     const entrantIds = (race.entrants || []).map((entrant) => entrant.userId);
     if (entrantIds.length < 2 || entrantIds.some((id) => !id)) continue;

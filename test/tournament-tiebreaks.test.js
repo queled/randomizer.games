@@ -68,3 +68,13 @@ test('a tie-break naming another year is left to its own tournament', async () =
   const proposals = await findTiebreakRaces({ tournament, Race });
   assert.deepEqual(proposals.map((proposal) => proposal.raceUrl), ['/cat/ours']);
 });
+
+test('a finished tournament does not take tie-breaks played months after its end', async () => {
+  const finished = { ...tournament, name: 'Example Turnier', startDate: new Date('2024-01-01T00:00:00Z'), endDate: new Date('2024-04-07T00:00:00Z') };
+  const Race = fakeRace(
+    [{ ...linkedRace(new Date('2024-02-01T00:00:00Z')) }],
+    [candidate('/cat/later', new Date('2024-07-04T00:00:00Z'), 'Other Tourney 2024 - Group H - Tie Breaker Race')]
+  );
+  const proposals = await findTiebreakRaces({ tournament: finished, Race });
+  assert.deepEqual(proposals, []);
+});

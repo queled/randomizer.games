@@ -119,7 +119,9 @@ async function findTiebreakRaces({ tournament, Race }) {
   const starts = linkedRaces.map(startTime).filter(Number.isFinite);
   if (tournament.startDate) starts.push(new Date(tournament.startDate).getTime());
   const minDate = new Date(Math.min(...starts));
-  const maxDate = new Date(Math.max(Date.now(), ...starts) + PADDING_MS);
+  // Up to the tournament's end when it has one, else up to today
+  const end = tournament.endDate ? new Date(tournament.endDate).getTime() : NaN;
+  const maxDate = new Date(Math.max(Number.isFinite(end) ? end : Date.now(), ...starts) + PADDING_MS);
 
   const candidates = await Race.find({
     category: { $in: categories },

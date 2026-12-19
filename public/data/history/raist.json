@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Recettear: An Item Shop's Tale a son APWorld pour Archipelago, réalisé par AurelicButter.",
+    "en": "Recettear: An Item Shop's Tale has its APWorld for Archipelago, made by AurelicButter."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version",
+        "en": "First release"
+      },
+      "text": {
+        "fr": "Le 31 octobre 2026, AurelicButter publie la version 0.1.0. Elle ajoute des checks pour les 50 premiers niveaux de marchand et pour chaque remboursement de la dette, avec pour objectif de rembourser toute la dette.",
+        "en": "On October 31, 2026, AurelicButter releases version 0.1.0. It adds checks for the first 50 merchant levels and for every loan payment, with paying off the entire loan as the goal."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Recettear-Archipelago",
+      "url": "https://github.com/AurelicButter/Recettear-Archipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/AurelicButter/Recettear-Archipelago/releases"
+    }
+  ]
+}

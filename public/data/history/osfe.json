@@ -1,0 +1,33 @@
+{
+  "intro": {
+    "fr": "One Step From Eden a son APWorld pour Archipelago, réalisé par Surreptitious1.",
+    "en": "One Step From Eden has its APWorld for Archipelago, made by Surreptitious1."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Alpha publique",
+        "en": "Public alpha"
+      },
+      "text": {
+        "fr": "Le 1er novembre 2026, Surreptitious1 publie la première alpha publique de l'APWorld et du mod client. L'auteur prévient que les tests sont limités.",
+        "en": "On November 1, 2026, Surreptitious1 publishes the first public alpha of the APWorld and the client mod. The author warns that testing has been limited."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — OSFE-APWorld",
+      "url": "https://github.com/Surreptitious1/OSFE-APWorld"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/Surreptitious1/OSFE-APWorld/releases"
+    },
+    {
+      "label": "GitHub — OSFE-Archipelago-Client-Mod",
+      "url": "https://github.com/Surreptitious1/OSFE-Archipelago-Client-Mod/releases"
+    }
+  ]
+}

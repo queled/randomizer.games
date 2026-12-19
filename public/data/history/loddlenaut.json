@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Loddlenaut a son mod pour Archipelago, réalisé par SWCreeperKing.",
+    "en": "Loddlenaut has its Archipelago mod, made by SWCreeperKing."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version",
+        "en": "First release"
+      },
+      "text": {
+        "fr": "Le 28 octobre 2026, SWCreeperKing publie la première version alpha de Loddlepelago. La version 0.1.0 sort le 31 octobre 2026, présentée comme la vraie version initiale.",
+        "en": "On October 28, 2026, SWCreeperKing publishes the first alpha of Loddlepelago. Version 0.1.0 comes out on October 31, 2026, described as the real initial release."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Loddlepelago",
+      "url": "https://github.com/SWCreeperKing/Loddlepelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/SWCreeperKing/Loddlepelago/releases"
+    }
+  ]
+}

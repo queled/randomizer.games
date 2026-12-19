@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Voidloop a son APWorld pour Archipelago, réalisé par Lunoxis-1.",
+    "en": "Voidloop has its APWorld for Archipelago, made by Lunoxis-1."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version",
+        "en": "First release"
+      },
+      "text": {
+        "fr": "Le 26 octobre 2026, Lunoxis-1 publie la version initiale de Voidloop Archipelago. La version 0.1.0 suit le 28 octobre 2026.",
+        "en": "On October 26, 2026, Lunoxis-1 publishes the initial version of Voidloop Archipelago. Version 0.1.0 follows on October 28, 2026."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Voidloop-Archipelago",
+      "url": "https://github.com/Lunoxis-1/Voidloop-Archipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/Lunoxis-1/Voidloop-Archipelago/releases"
+    }
+  ]
+}

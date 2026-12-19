@@ -1,0 +1,51 @@
+{
+  "intro": {
+    "fr": "Chants of Sennaar a son APWorld pour Archipelago, réalisé par syn-aesthesis.",
+    "en": "Chants of Sennaar has its APWorld for Archipelago, made by syn-aesthesis."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Preuve de concept",
+        "en": "Proof of concept"
+      },
+      "text": {
+        "fr": "Le 23 octobre 2026, syn-aesthesis publie la version 0.1.0, une preuve de concept du mod et de l'APWorld.",
+        "en": "On October 23, 2026, syn-aesthesis releases version 0.1.0, a proof of concept of the mod and APWorld."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Étage 1",
+        "en": "Floor 1"
+      },
+      "text": {
+        "fr": "Le 30 octobre 2026, la version 0.2.0 intègre l'étage 1 : runes, pages de journal et la plupart des objets clés deviennent des items et des locations.",
+        "en": "On October 30, 2026, version 0.2.0 implements floor 1: runes, journal pages and most key items become items and locations."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Étage 2",
+        "en": "Floor 2"
+      },
+      "text": {
+        "fr": "Le 15 novembre 2026, la version 0.3.0 ajoute l'étage 2 et permet de débloquer les terminaux via le multiworld.",
+        "en": "On November 15, 2026, version 0.3.0 adds floor 2 and lets terminals be unlocked through the multiworld."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — ChantsOfSennaarAP",
+      "url": "https://github.com/syn-aesthesis/ChantsOfSennaarAP"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/syn-aesthesis/ChantsOfSennaarAP/releases"
+    }
+  ]
+}

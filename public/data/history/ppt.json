@@ -1,0 +1,51 @@
+{
+  "intro": {
+    "fr": "Puyo Puyo Tetris a son APWorld pour Archipelago, réalisé par dragonchem.",
+    "en": "Puyo Puyo Tetris has its APWorld for Archipelago, made by dragonchem."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Premier client",
+        "en": "First client"
+      },
+      "text": {
+        "fr": "Le 17 octobre 2026, dragonchem publie une première version : un simple client, sans connexion à Archipelago ni APWorld.",
+        "en": "On October 17, 2026, dragonchem publishes a first version: a plain client, with no Archipelago connection and no APWorld yet."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première bêta testable",
+        "en": "First testable beta"
+      },
+      "text": {
+        "fr": "Le 30 octobre 2026, une première bêta testable est publiée, avec une seule option disponible.",
+        "en": "On October 30, 2026, a first testable beta is published, with only one option available."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Version 0.1.0",
+        "en": "Version 0.1.0"
+      },
+      "text": {
+        "fr": "Le 5 décembre 2026, la version 0.1.0 est publiée. L'auteur y juge la base du client entièrement terminée.",
+        "en": "On December 5, 2026, version 0.1.0 is published. The author considers the base of the client fully completed."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Puyo-Puyo-Tetris-Archipelago",
+      "url": "https://github.com/dragonchem/Puyo-Puyo-Tetris-Archipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/dragonchem/Puyo-Puyo-Tetris-Archipelago/releases"
+    }
+  ]
+}

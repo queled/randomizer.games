@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "Puzzle Bobble 4 a son APWorld pour Archipelago, réalisé par HishLeo.",
+    "en": "Puzzle Bobble 4 has its APWorld for Archipelago, made by HishLeo."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version",
+        "en": "First release"
+      },
+      "text": {
+        "fr": "Le 23 octobre 2026, HishLeo publie la version 0.1.0 : un APWorld et un client pour l'émulateur DuckStation.",
+        "en": "On October 23, 2026, HishLeo releases version 0.1.0: an APWorld and a client for the DuckStation emulator."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Version 1.0",
+        "en": "Version 1.0"
+      },
+      "text": {
+        "fr": "Le 2 novembre 2026, la version 1.0.0, présentée comme la version finale, ajoute trois modes de jeu : Puzzle/Story, VS/Story et VS/Contest.",
+        "en": "On November 2, 2026, version 1.0.0, described as the final release, adds three game modes: Puzzle/Story, VS/Story and VS/Contest."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — PuzzleBobble4forArchipelago",
+      "url": "https://github.com/HishLeo/PuzzleBobble4forArchipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/HishLeo/PuzzleBobble4forArchipelago/releases"
+    }
+  ]
+}

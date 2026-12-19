@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "Half-Life Trilogy a son APWorld pour Archipelago, réalisé par barretg.",
+    "en": "Half-Life Trilogy has its APWorld for Archipelago, made by barretg."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version officielle",
+        "en": "First official release"
+      },
+      "text": {
+        "fr": "Le 29 août 2026, barretg publie la version 0.2, présentée comme la première version officielle. Le projet adapte à Half-Life (édition 25e anniversaire, sur Steam) une version déjà existante pour Sven Co-op.",
+        "en": "On August 29, 2026, barretg releases version 0.2, described as the first official release. The project adapts to Half-Life (25th Anniversary build, on Steam) an existing Sven Co-op version."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Opposing Force et Blue Shift",
+        "en": "Opposing Force and Blue Shift"
+      },
+      "text": {
+        "fr": "Le 1er octobre 2026, la version 0.3 étend l'APWorld à Blue Shift et Opposing Force, à condition de posséder ces jeux.",
+        "en": "On October 1, 2026, version 0.3 extends the APWorld to Blue Shift and Opposing Force, provided the player owns these games."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — hl1-anniversary-ap",
+      "url": "https://github.com/barretg/hl1-anniversary-ap"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/barretg/hl1-anniversary-ap/releases"
+    }
+  ]
+}

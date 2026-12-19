@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "The Escapists 2 a son APWorld pour Archipelago, réalisé par BigCelery842906.",
+    "en": "The Escapists 2 has its APWorld for Archipelago, made by BigCelery842906."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version",
+        "en": "First release"
+      },
+      "text": {
+        "fr": "Le 10 octobre 2026, BigCelery842906 publie la version 0.1.0 de The EscAPists 2, un mod et un APWorld pour Archipelago. Le dépôt existe depuis juin 2026.",
+        "en": "On October 10, 2026, BigCelery842906 releases version 0.1.0 of The EscAPists 2, a mod and APWorld for Archipelago. The repository has existed since June 2026."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — TheEscAPists2",
+      "url": "https://github.com/BigCelery842906/TheEscAPists2"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/BigCelery842906/TheEscAPists2/releases"
+    }
+  ]
+}

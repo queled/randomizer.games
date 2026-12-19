@@ -1,0 +1,51 @@
+{
+  "intro": {
+    "fr": "FTL: Faster Than Light a son APWorld pour Archipelago, réalisé par TheLiloji.",
+    "en": "FTL: Faster Than Light has its APWorld for Archipelago, made by TheLiloji."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version",
+        "en": "First release"
+      },
+      "text": {
+        "fr": "Le 24 septembre 2026, TheLiloji publie la version 0.1.0, d'abord sur Linux seulement. Elle repose sur Hyperspace, un fork de FTL.",
+        "en": "On September 24, 2026, TheLiloji releases version 0.1.0, on Linux only at first. It builds on Hyperspace, a fork of FTL."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première bêta",
+        "en": "First beta"
+      },
+      "text": {
+        "fr": "Le 25 septembre 2026, la version 0.3.0 est présentée comme la première bêta, sur Windows et sur Linux.",
+        "en": "On September 25, 2026, version 0.3.0 is described as the first beta, on Windows and Linux."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "FTL: Multiverse",
+        "en": "FTL: Multiverse"
+      },
+      "text": {
+        "fr": "Le 3 octobre 2026, une version de test pour FTL: Multiverse accompagne la version 0.4.1. Plusieurs autres versions de test pour Multiverse suivent ensuite.",
+        "en": "On October 3, 2026, a test version for FTL: Multiverse accompanies version 0.4.1. Several more Multiverse test versions follow."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — FTLArchipelago",
+      "url": "https://github.com/TheLiloji/FTLArchipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/TheLiloji/FTLArchipelago/releases"
+    }
+  ]
+}

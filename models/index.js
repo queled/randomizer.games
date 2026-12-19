@@ -106,7 +106,8 @@ const gameSchema = new mongoose.Schema({
       gameNames: [String],          // other rando-list names of the same game (merged games)
       randomizerIdentifier: String, // identifier in rando-list
       confidence: { type: String, enum: ['manual', 'auto'], default: 'manual' },
-      lastSync: Date
+      lastSync: Date,
+      leftAt: Date                  // a game created from rando-list that left it (deleted a week later)
     },
     racetime: {
       enabled: { type: Boolean, default: false },

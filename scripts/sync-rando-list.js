@@ -1,22 +1,24 @@
 #!/usr/bin/env node
 /**
  * Sync Rando-List
- * 
- * Version améliorée du script de synchronisation avec rando-list.
- * Gère les ressources (sites, trackers) et la détection de nouveaux jeux.
- * 
- * Ce script:
- * 1. Clone/pull le repo rando-list
- * 2. Parse les fichiers YAML de séries
- * 3. Stocke les données brutes dans rando_list_cache
- * 4. Met à jour les ressources (sites) des Games existants
- * 5. Détecte les nouveaux randomizers
- * 
+ *
+ * 1. Clone/pull le repo rando-list et parse les fichiers YAML de séries
+ * 2. Crée les jeux absents du site (au moins un randomizer non obsolète) :
+ *    - un jeu est connu par ses noms (randoListNames), ou par OVERRIDES ;
+ *    - un nom que seule une forme plus lâche relie à une fiche (sans
+ *      parenthèses, sous-titre, titre principal) est signalé à vérifier, sans
+ *      rien créer ni rattacher : on tranche dans OVERRIDES ;
+ * 3. Met à jour les liens (sites) des jeux rattachés
+ * 4. Une fiche créée depuis rando-list dont le jeu disparaît de la liste (ou
+ *    n'a plus que des randomizers obsolètes) perd ses liens rando-list ; une
+ *    semaine plus tard, s'il ne reste rien dessus, elle est supprimée.
+ * 5. Stocke les données brutes dans rando_list_cache (le commit traité)
+ *
  * Usage:
- *   node scripts/sync-rando-list.js                    # Sync cache + ressources
- *   node scripts/sync-rando-list.js --link-games       # Sync + liaison aux Games
- *   node scripts/sync-rando-list.js --update-resources # Met à jour les ressources uniquement
- *   node scripts/sync-rando-list.js --dry-run          # Affiche sans modifier
+ *   node scripts/sync-rando-list.js                    # tout
+ *   node scripts/sync-rando-list.js --dry-run          # affiche sans modifier
+ *   node scripts/sync-rando-list.js --no-create        # liste les jeux à créer sans les créer
+ *   node scripts/sync-rando-list.js --update-resources # sans toucher au cache
  */
 
 const fs = require('fs');
@@ -34,6 +36,37 @@ const SERIES_DIR = path.join(TMP_DIR, 'src', 'series');
 const connectDB = require('../config/database');
 const { Game } = require('../models');
 const { isDiscordUrl } = require('../helpers/official-site');
+const { norm, withoutBrackets, subtitle, mainTitle, gameNames, newGameId, randomizerShortNames, runEnrichment } = require('../services/game-names');
+const { deleteOrphans } = require('../services/orphan-games');
+
+const SOURCE = 'rando-list';
+// More games leaving at once: rando-list is more likely broken than emptied, none leaves
+const MAX_LEAVING_PER_RUN = 30;
+
+// rando-list game name → game id, null for a game of its own (created) where a
+// looser form of the name points to another game, false for a name left out
+const OVERRIDES = {
+  // Other names of a game of the site
+  'Resident Evil 4 (2023)': 're4r',
+  'Resident Evil 7: Biohazard': 're7',
+  'Turok 2: Seeds of Evil': 'turok2',
+  // Games of their own, though a looser form of their name is another game's
+  'Ratchet & Clank: Rift Apart': null,
+  'Turok: Evolution': null
+};
+
+// rando-list game name → name of the new game, for games of one release
+const NEW_GAME_NAMES = {
+  'Suikoden I HD Remaster: Gate Rune War': 'Suikoden I & II HD Remaster',
+  'Suikoden II HD Remaster: Dunan Unification War': 'Suikoden I & II HD Remaster'
+};
+
+// New game name → id, where the initials read badly
+const NEW_GAME_IDS = {
+  'Suikoden I & II HD Remaster': 's12hd',
+  'Turok: Evolution': 'turokevo',
+  'Zone of the Enders 2: The 2nd Runner Mars': 'zoe2'
+};
 
 /**
  * Clone ou met à jour le repo
@@ -228,12 +261,52 @@ function hackTitle(game) {
   return match ? match[1].trim() : null;
 }
 
+// rando-list names an override gives to a game id
+const overrideNames = id => Object.keys(OVERRIDES).filter(name => OVERRIDES[name] === id);
+
+/**
+ * Names under which rando-list may list a game, for its links and to know it is
+ * no new game (a short name reduced to an abbreviation, "XY Randomizer" → "xy",
+ * would collide with other games)
+ */
+function randoListNames(game) {
+  const shortName = game.randomizer?.shortName;
+  return [
+    game.name,
+    game.official?.name,
+    game.randomizer?.name,
+    shortName && normalizeGameName(shortName).length > 3 ? shortName : null,
+    game.integrations?.randoList?.gameName,
+    ...(game.integrations?.randoList?.gameNames || []),
+    hackTitle(game),
+    ...overrideNames(game.id)
+  ].filter(Boolean);
+}
+
+/**
+ * Update for a game the sync created that is no longer on rando-list (or only
+ * with obsolete randomizers): its rando-list links go, it gets the date it left
+ * (see deleteOrphans). Null if it already left.
+ */
+function leavingUpdate(game, now) {
+  const randoList = game.integrations?.randoList || {};
+  const ownSites = (game.resources?.sites || []).filter(s => s.source === SOURCE);
+  if (randoList.leftAt && !randoList.enabled && !ownSites.length) return null;
+  const set = {
+    'resources.sites': (game.resources?.sites || []).filter(s => s.source !== SOURCE),
+    'integrations.randoList.enabled': false,
+    'integrations.randoList.leftAt': randoList.leftAt || now
+  };
+  if (ownSites.some(s => s.url === game.resources?.officialSite?.url)) set['resources.officialSite'] = null;
+  return set;
+}
+
 /**
  * Met à jour les ressources des Games existants
  * NOTE: N'écrase pas les jeux dont source.origin='manual' ou les noms curés manuellement
  * (origin 'randorandy', hacks Super Metroid pris sur randorandy.github.io, restent synchronisés)
  */
-async function updateGameResources(seriesData, dryRun = false) {
+async function updateGameResources(seriesData, dryRun = false, now = new Date()) {
   console.log('\n🔗 Mise à jour des ressources des jeux...');
   
   const games = await Game.find({ enabled: { $ne: false } });
@@ -241,7 +314,8 @@ async function updateGameResources(seriesData, dryRun = false) {
   
   const { byIdentifier, byGameName } = buildRandomizerIndex(seriesData);
   
-  const stats = { updated: 0, notFound: 0, multipleUrls: 0, skippedManual: 0 };
+  const stats = { updated: 0, notFound: 0, multipleUrls: 0, skippedManual: 0, left: [] };
+  const leaving = [];
   
   for (const game of games) {
     // === PROTECTION DES DONNÉES MANUELLES ===
@@ -265,21 +339,9 @@ async function updateGameResources(seriesData, dryRun = false) {
     }
     
     // 2. Chercher par nom de jeu
-    // A short name reduced to an abbreviation ("XY Randomizer" → "xy") collides with other games
-    const shortName = game.randomizer?.shortName;
-    const namesToTry = [
-      game.name,
-      game.official?.name,
-      game.randomizer?.name,
-      shortName && normalizeGameName(shortName).length > 3 ? shortName : null,
-      game.integrations?.randoList?.gameName,
-      ...(game.integrations?.randoList?.gameNames || []),
-      hackTitle(game)
-    ].filter(Boolean);
-    
     // Exact rando-list names found, kept on the game so that the link survives a rename
     const matchedNames = new Set();
-    for (const name of namesToTry) {
+    for (const name of randoListNames(game)) {
       const normalized = normalizeGameName(name);
       if (byGameName.has(normalized)) {
         matchedRandomizers.push(...byGameName.get(normalized));
@@ -298,8 +360,11 @@ async function updateGameResources(seriesData, dryRun = false) {
       }
     }
     
-    if (uniqueRandomizers.length === 0) {
+    if (uniqueRandomizers.filter(r => r.url).length === 0) {
       stats.notFound++;
+      // A game created from rando-list that left it
+      const set = origin === SOURCE && leavingUpdate(game, now);
+      if (set) leaving.push({ game, set });
       continue;
     }
     
@@ -309,12 +374,10 @@ async function updateGameResources(seriesData, dryRun = false) {
       .map(r => ({
         url: r.url,
         name: r.name || r.identifier || extractDomainName(r.url),
-        source: 'rando-list',
+        source: SOURCE,
         isArchipelago: r.isArchipelago || false,
         isObsolete: r.obsolete || false
       }));
-    
-    if (sites.length === 0) continue;
     
     // Déterminer le site officiel (jamais un lien Discord : fil d'entraide ou fichier
     // joint, dont les adresses expirent)
@@ -337,11 +400,12 @@ async function updateGameResources(seriesData, dryRun = false) {
     // Préparer la mise à jour
     // Pour les jeux manuellement liés, on ne met à jour QUE les sites (pas les infos randomizer)
     const updates = {};
+    const unset = {};
     
     // Toujours mettre à jour les sites (fusion avec les existants pour éviter d'écraser
     // les sites manuels et ceux d'Archipelago / Multiworld)
     const existingManualSites = (game.resources?.sites || [])
-      .filter(s => s.source !== 'rando-list');
+      .filter(s => s.source !== SOURCE);
     const allSites = [...sites];
     // Ajouter les sites manuels qui n'existent pas déjà
     for (const manualSite of existingManualSites) {
@@ -372,13 +436,35 @@ async function updateGameResources(seriesData, dryRun = false) {
       }
     }
     
+    // A game created from rando-list back on it (or still there)
+    if (origin === SOURCE) {
+      if (!game.integrations?.randoList?.enabled) updates['integrations.randoList.enabled'] = true;
+      if (game.integrations?.randoList?.leftAt) unset['integrations.randoList.leftAt'] = '';
+    }
+    
     if (dryRun) {
       console.log(`  📋 [DRY-RUN] ${game.id}: ${allSites.length} site(s)${isManuallyLinked ? ' (liaison manuelle)' : ''}`);
     } else {
-      const randoListNames = randoListNamesUpdate(game, matchedNames);
-      Object.assign(updates, randoListNames.$set);
-      await Game.updateOne({ id: game.id }, { $set: updates, ...(randoListNames.$addToSet && { $addToSet: randoListNames.$addToSet }) });
+      const namesUpdate = randoListNamesUpdate(game, matchedNames);
+      Object.assign(updates, namesUpdate.$set);
+      await Game.updateOne({ id: game.id }, {
+        $set: updates,
+        ...(Object.keys(unset).length && { $unset: unset }),
+        ...(namesUpdate.$addToSet && { $addToSet: namesUpdate.$addToSet })
+      });
       stats.updated++;
+    }
+  }
+  
+  if (leaving.length > MAX_LEAVING_PER_RUN) {
+    console.log(`\n⚠️ ${leaving.length} fiches créées depuis rando-list n’y sont plus (${leaving.map(l => l.game.id).join(', ')}) : ` +
+      `plus de ${MAX_LEAVING_PER_RUN} d’un coup, aucune n’est touchée, à vérifier`);
+  } else if (leaving.length) {
+    console.log('\n📤 Fiches créées depuis rando-list qui n’y sont plus (liens rando-list retirés) :');
+    for (const { game, set } of leaving) {
+      console.log(`  - ${game.id} — ${game.name}`);
+      if (!dryRun) await Game.updateOne({ id: game.id }, { $set: set });
+      stats.left.push(game.id);
     }
   }
   
@@ -416,252 +502,164 @@ function extractDomainName(url) {
 }
 
 /**
- * Détecte les nouveaux JEUX (pas randomizers) non encore en BDD
- * Un jeu = une entrée dans games de rando-list
+ * Games of rando-list, by normalized name: { name, series, seriesFile, randomizers }
+ * (a game listed in several series gathers their randomizers)
  */
-async function detectNewGames(seriesData) {
-  console.log('\n🆕 Détection des nouveaux jeux...');
-  
-  // Récupérer tous les jeux existants et leurs noms connus
-  const existingGames = await Game.find({}).select('id name displayName officialName integrations.randoList integrations.twitch.categoryName').lean();
-  
-  // Index des noms de jeux existants (normalisés)
-  const existingNames = new Set();
-  for (const game of existingGames) {
-    existingNames.add(normalizeGameName(game.id));
-    if (game.name) existingNames.add(normalizeGameName(game.name));
-    if (game.displayName) existingNames.add(normalizeGameName(game.displayName));
-    if (game.officialName) existingNames.add(normalizeGameName(game.officialName));
-    if (game.integrations?.randoList?.gameName) {
-      existingNames.add(normalizeGameName(game.integrations.randoList.gameName));
-    }
-    for (const name of game.integrations?.randoList?.gameNames || []) {
-      existingNames.add(normalizeGameName(name));
-    }
-    const title = hackTitle(game);
-    if (title) existingNames.add(normalizeGameName(title));
-  }
-  
-  // Collecter tous les jeux uniques de rando-list
-  const allGamesFromRandoList = new Map(); // gameName normalisé -> infos du jeu
-  
+function collectRandoListGames(seriesData) {
+  const all = new Map();
   for (const series of seriesData) {
-    // series.games est un TABLEAU d'objets {name, genres, platforms, ...}
     for (const gameData of series.games) {
-      const gameName = gameData.name;
-      const normalizedName = normalizeGameName(gameName);
-      
-      if (!allGamesFromRandoList.has(normalizedName)) {
-        // Trouver les randomizers pour ce jeu
-        const gameRandomizers = series.randomizers.filter(r => 
-          r.games.some(g => normalizeGameName(g) === normalizedName)
-        );
-        
-        allGamesFromRandoList.set(normalizedName, {
-          name: gameName,
-          series: series.seriesName,
-          seriesFile: series.seriesFile,
-          genres: gameData.genres || [],
-          platforms: gameData.platforms || [],
-          releaseDate: gameData.releaseDate,
-          randomizers: gameRandomizers.map(r => ({
-            identifier: r.identifier,
-            url: r.url,
-            name: r.name,
-            isArchipelago: r.isArchipelago || false,
-            obsolete: r.obsolete || false,
-            opensource: r.opensource || false
-          }))
-        });
-      } else {
-        // Fusionner les randomizers si le jeu existe déjà dans une autre série
-        const existing = allGamesFromRandoList.get(normalizedName);
-        const gameRandomizers = series.randomizers.filter(r => 
-          r.games.some(g => normalizeGameName(g) === normalizedName)
-        );
-        for (const r of gameRandomizers) {
-          if (!existing.randomizers.find(er => er.identifier === r.identifier)) {
-            existing.randomizers.push({
-              identifier: r.identifier,
-              url: r.url,
-              name: r.name,
-              isArchipelago: r.isArchipelago || false,
-              obsolete: r.obsolete || false,
-              opensource: r.opensource || false
-            });
-          }
-        }
+      const key = normalizeGameName(gameData.name);
+      const entry = all.get(key) || { name: gameData.name, series: series.seriesName, seriesFile: series.seriesFile, randomizers: [] };
+      for (const r of series.randomizers) {
+        if (!r.games.some(g => normalizeGameName(g) === key)) continue;
+        if (!entry.randomizers.some(er => er.identifier === r.identifier && er.url === r.url)) entry.randomizers.push(r);
       }
+      all.set(key, entry);
     }
   }
-  
-  // Trouver les jeux qui ne sont pas en BDD
+  return all;
+}
+
+/**
+ * rando-list games no game of the site goes by, with at least one active randomizer
+ */
+function findNewGames(seriesData, games) {
+  const known = new Set();
+  for (const game of games) {
+    known.add(normalizeGameName(game.id));
+    for (const name of randoListNames(game)) known.add(normalizeGameName(name));
+  }
   const newGames = [];
-  for (const [normalizedName, gameInfo] of allGamesFromRandoList) {
-    if (!existingNames.has(normalizedName)) {
-      // Ne garder que les jeux qui ont au moins un randomizer actif
-      const activeRandomizers = gameInfo.randomizers.filter(r => !r.obsolete);
-      if (activeRandomizers.length > 0) {
-        newGames.push({
-          ...gameInfo,
-          activeRandomizers
-        });
-      }
-    }
+  for (const [key, entry] of collectRandoListGames(seriesData)) {
+    if (known.has(key)) continue;
+    if (!entry.randomizers.some(r => !r.obsolete)) continue;
+    newGames.push(entry);
   }
-  
-  if (newGames.length > 0) {
-    console.log(`  📋 ${newGames.length} nouveau(x) jeu(x) détecté(s):`);
-    newGames.slice(0, 15).forEach(g => {
-      console.log(`    - ${g.name} (${g.series}) - ${g.activeRandomizers.length} randomizer(s)`);
-    });
-    if (newGames.length > 15) {
-      console.log(`    ... et ${newGames.length - 15} autres`);
-    }
-  } else {
-    console.log('  ✓ Aucun nouveau jeu');
-  }
-  
   return newGames;
 }
 
 /**
- * Génère un rapport des nouveaux jeux pour création manuelle
+ * What to do with the new games: { create: [{ name, entries }], review: [{ entry, candidates }],
+ * skipped: [entry] }. A name only a looser form of it ties to a game (without
+ * brackets, subtitle, main title, other spelling) goes to review: no guess.
  */
-async function generateNewGamesReport(newGames, outputPath = null) {
-  if (newGames.length === 0) {
-    console.log('\n✅ Aucun nouveau jeu à rapporter');
-    return;
-  }
-  
-  console.log('\n📝 Génération du rapport des nouveaux jeux...');
-  
-  const report = {
-    generatedAt: new Date().toISOString(),
-    totalNewGames: newGames.length,
-    games: newGames.map(g => {
-      // Générer des suggestions d'ID
-      const suggestedId = generateGameId(g.name);
-      
-      return {
-        originalName: g.name,
-        series: g.series,
-        suggestedId: suggestedId,
-        // Les champs que l'utilisateur doit remplir:
-        id: suggestedId, // À modifier si besoin
-        displayName: g.name, // Le titre du jeu
-        randomizerName: `${g.name} Randomizer`,
-        randomizerShortName: `${suggestedId.toUpperCase()} Rando`,
-        randomizerTinyName: suggestedId.toUpperCase(),
-        platforms: g.platforms,
-        genres: g.genres,
-        randomizers: g.activeRandomizers.map(r => ({
-          name: r.identifier,
-          url: r.url,
-          isArchipelago: r.isArchipelago,
-          isMain: false // À définir par l'utilisateur
-        }))
-      };
-    })
-  };
-  
-  // Afficher dans la console
-  console.log('\n--- NEW_GAMES_REPORT ---');
-  console.log(JSON.stringify(report, null, 2));
-  console.log('--- END_NEW_GAMES_REPORT ---');
-  
-  // Sauvegarder dans un fichier si demandé
-  if (outputPath) {
-    const fs = require('fs');
-    fs.writeFileSync(outputPath, JSON.stringify(report, null, 2));
-    console.log(`\n📄 Rapport sauvegardé: ${outputPath}`);
-  }
-  
-  return report;
-}
-
-/**
- * Génère un ID de jeu à partir du nom
- */
-function generateGameId(gameName) {
-  // Extraire les initiales si le nom est long
-  const words = gameName
-    .replace(/[():\-–—]/g, ' ')
-    .replace(/[^a-zA-Z0-9\s]/g, '')
-    .split(/\s+/)
-    .filter(w => w.length > 0);
-  
-  // Si le nom est court, utiliser le nom complet
-  if (words.length <= 2) {
-    return words.join('-').toLowerCase();
-  }
-  
-  // Sinon, générer des initiales
-  const significantWords = words.filter(w => 
-    !['the', 'a', 'an', 'of', 'and', 'in', 'on', 'at', 'to', 'for'].includes(w.toLowerCase())
-  );
-  
-  if (significantWords.length <= 4) {
-    return significantWords.map(w => w.charAt(0).toLowerCase()).join('');
-  }
-  
-  // Prendre les premières lettres
-  return words.slice(0, 4).map(w => w.charAt(0).toLowerCase()).join('');
-}
-
-/**
- * Détecte les nouveaux randomizers non encore en BDD (ancienne fonction, conservée pour compatibilité)
- */
-async function detectNewRandomizers(seriesData) {
-  console.log('\n🆕 Détection des nouveaux randomizers...');
-  
-  const existingGames = await Game.find({}).select('id integrations.randoList.randomizerIdentifier').lean();
-  
-  const existingIds = new Set();
-  for (const game of existingGames) {
-    existingIds.add(game.id.toLowerCase());
-    if (game.integrations?.randoList?.randomizerIdentifier) {
-      existingIds.add(game.integrations.randoList.randomizerIdentifier.toLowerCase());
-    }
-  }
-  
-  const newRandomizers = [];
-  
-  for (const series of seriesData) {
-    for (const rando of series.randomizers) {
-      if (rando.obsolete) continue;
-      
-      const identifier = (rando.identifier || '').toLowerCase();
-      if (identifier && !existingIds.has(identifier)) {
-        newRandomizers.push({
-          identifier: rando.identifier,
-          url: rando.url,
-          name: rando.name,
-          games: rando.games,
-          series: series.seriesName,
-          seriesFile: series.seriesFile,
-          isArchipelago: rando.isArchipelago,
-          opensource: rando.opensource,
-          addedDate: rando.addedDate,
-          multiworld: rando.multiworld
-        });
+function classifyNewGames(newGames, games) {
+  const strong = new Map();
+  const weak = new Map();
+  const add = (map, key, game) => key && map.set(key, new Set([...(map.get(key) || []), game.id]));
+  const existingIds = new Set(games.map(g => g.id));
+  for (const game of games) {
+    for (const name of new Set([...gameNames(game), ...randoListNames(game)])) {
+      add(strong, norm(name), game);
+      for (const loose of [subtitle(name), mainTitle(name), withoutBrackets(name)]) {
+        if (loose && norm(loose) !== norm(name)) add(weak, norm(loose), game);
       }
     }
+    add(weak, norm(game.id), game);
   }
-  
-  if (newRandomizers.length > 0) {
-    console.log(`  📋 ${newRandomizers.length} nouveau(x) randomizer(s) détecté(s):`);
-    newRandomizers.slice(0, 10).forEach(r => {
-      console.log(`    - ${r.identifier} (${r.series}): ${r.games.join(', ')}`);
-    });
-    if (newRandomizers.length > 10) {
-      console.log(`    ... et ${newRandomizers.length - 10} autres`);
+
+  const result = { create: [], review: [], skipped: [] };
+  const byName = new Map();
+  for (const entry of newGames) {
+    const override = OVERRIDES[entry.name];
+    if (override === false || (override && !existingIds.has(override))) {
+      result.skipped.push(entry);
+      continue;
     }
-  } else {
-    console.log('  ✓ Aucun nouveau randomizer');
+    if (override !== null) {
+      const candidates = new Set();
+      for (const form of [entry.name, withoutBrackets(entry.name), subtitle(entry.name), mainTitle(entry.name)]) {
+        if (!form) continue;
+        for (const index of [strong, weak]) {
+          for (const id of index.get(norm(form)) || []) candidates.add(id);
+        }
+      }
+      if (candidates.size) {
+        result.review.push({ entry, candidates: [...candidates] });
+        continue;
+      }
+    }
+    const name = NEW_GAME_NAMES[entry.name] || entry.name;
+    const group = byName.get(name) || { name, entries: [] };
+    group.entries.push(entry);
+    byName.set(name, group);
   }
-  
-  return newRandomizers;
+  result.create = [...byName.values()];
+  return result;
+}
+
+function newGameDoc(id, name, entries, now) {
+  return {
+    id,
+    name,
+    official: { name },
+    randomizer: {
+      displayName: `${name} Randomizer`,
+      ...randomizerShortNames(name, id),
+      name: `${name} Randomizer`,
+      opensource: null
+    },
+    resources: { sites: [], trackers: [], guides: [], other: [] },
+    integrations: {
+      // The schema's default confidence ("manual") would keep enrich-twitch.js away
+      twitch: { confidence: 'auto' },
+      randoList: {
+        enabled: true,
+        seriesFile: entries[0].seriesFile,
+        gameName: entries[0].name,
+        gameNames: entries.slice(1).map(e => e.name),
+        confidence: 'auto',
+        lastSync: now
+      }
+    },
+    source: { origin: SOURCE, importedAt: now },
+    enabled: true,
+    categories: []
+  };
+}
+
+/**
+ * New games of rando-list: created (their links come next, from updateGameResources),
+ * names to check listed. Returns the ids created.
+ */
+async function createNewGames(seriesData, options, now) {
+  console.log('\n🆕 Nouveaux jeux...');
+  const games = await Game.find({}).select('id name official randomizer integrations').lean();
+  const { create, review, skipped } = classifyNewGames(findNewGames(seriesData, games), games);
+
+  for (const { entry, candidates } of review) {
+    console.log(`  🔎 « ${entry.name} » : nom approchant de ${candidates.join(', ')}, à vérifier (OVERRIDES)`);
+  }
+  for (const entry of skipped) console.log(`  ⏭️ « ${entry.name} » écarté (OVERRIDES)`);
+  if (!create.length) {
+    console.log('  ✓ Aucun jeu à créer');
+    return [];
+  }
+
+  console.log(`  ${options.create && !options.dryRun ? 'Jeux créés' : 'Jeux à créer (non écrits)'} :`);
+  const takenIds = new Set(games.map(g => g.id));
+  const created = [];
+  for (const { name, entries } of create) {
+    const id = NEW_GAME_IDS[name] && !takenIds.has(NEW_GAME_IDS[name]) ? NEW_GAME_IDS[name] : newGameId(name, takenIds);
+    takenIds.add(id);
+    const doc = newGameDoc(id, name, entries, now);
+    const labels = entries.map(e => `« ${e.name} » [${e.randomizers.filter(r => !r.obsolete).map(r => r.name || r.identifier).join(', ')}]`).join(' + ');
+    console.log(`  + ${id} — ${name} (${doc.randomizer.shortName}) ${labels}`);
+    if (!options.create || options.dryRun) continue;
+    await Game.create(doc);
+    created.push(id);
+  }
+  return created;
+}
+
+function parseArgs(args) {
+  return {
+    dryRun: args.includes('--dry-run'),
+    create: !args.includes('--no-create'),
+    enrich: !args.includes('--no-enrich'),
+    updateResourcesOnly: args.includes('--update-resources')
+  };
 }
 
 async function main() {
@@ -672,34 +670,25 @@ async function main() {
 Usage: node sync-rando-list.js [options]
 
 Options:
-  --link-games       Lier automatiquement les Games existants
-  --detect-new       Détecter les nouveaux jeux et générer un rapport
-  --report-path      Chemin du fichier de rapport (défaut: tmp/new-games-report.json)
-  --update-resources Mettre à jour uniquement les ressources
   --dry-run          Mode simulation
+  --no-create        Lister les jeux à créer sans les créer
+  --no-enrich        Ne pas chercher catégorie Twitch, année et jaquette des jeux créés
+  --update-resources Ne pas mettre à jour le cache rando_list_cache
   --help             Affiche cette aide
 
-Workflow recommandé:
-  1. node sync-rando-list.js --detect-new     # Voir les nouveaux jeux
-  2. Relire le rapport généré
-  3. Créer les jeux retenus depuis le panneau admin
+Un nom rando-list que seule une forme approchante relie à une fiche est signalé
+à vérifier : on tranche dans OVERRIDES (id du jeu, null = jeu à part, false = écarté).
 `);
     process.exit(0);
   }
   
-  const linkGames = args.includes('--link-games');
-  const detectNew = args.includes('--detect-new');
-  const updateResourcesOnly = args.includes('--update-resources');
-  const dryRun = args.includes('--dry-run');
-  
-  // Chemin du rapport
-  const reportPathIndex = args.indexOf('--report-path');
-  const reportPath = reportPathIndex > -1 && args[reportPathIndex + 1] 
-    ? args[reportPathIndex + 1] 
-    : path.join(__dirname, 'tmp', 'new-games-report.json');
+  const options = parseArgs(args);
+  const now = new Date();
   
   console.log('🔄 Sync Rando-List\n');
+  if (options.dryRun) console.log('ℹ️ Simulation (--dry-run) : rien n’est écrit');
   
+  let created = [];
   try {
     // 1. Sync repo
     const commitHash = syncRepo();
@@ -715,42 +704,22 @@ Workflow recommandé:
     // 3. Connexion MongoDB
     await connectDB();
     
-    // 4. Sauvegarder dans le cache (sauf si update-resources only)
-    if (!updateResourcesOnly) {
+    // 4. Créer les nouveaux jeux
+    created = await createNewGames(seriesData, options, now);
+    
+    // 5. Mettre à jour les ressources des jeux (dont ceux créés à l'instant)
+    await updateGameResources(seriesData, options.dryRun, now);
+    
+    // 6. Fiches créées depuis rando-list qui l'ont quittée depuis une semaine
+    await deleteOrphans({ origin: SOURCE, integration: 'randoList', listLabel: 'de rando-list', now, dryRun: options.dryRun });
+    
+    // 7. Sauvegarder dans le cache, en dernier : son commit dit à la tâche
+    // quotidienne que tout est fait (check-rando-list-changes.js)
+    if (!options.updateResourcesOnly && !options.dryRun) {
       await saveToCacheCollection(seriesData, commitHash);
     }
     
-    // 5. Mettre à jour les ressources des jeux existants
-    await updateGameResources(seriesData, dryRun);
-    
-    // 6. Détecter les nouveaux jeux (pas les randomizers)
-    const newGames = await detectNewGames(seriesData);
-    
-    // 7. Générer le rapport si demandé
-    if (detectNew && newGames.length > 0) {
-      // Créer le dossier tmp si nécessaire
-      const tmpDir = path.dirname(reportPath);
-      if (!fs.existsSync(tmpDir)) {
-        fs.mkdirSync(tmpDir, { recursive: true });
-      }
-      await generateNewGamesReport(newGames, reportPath);
-    }
-    
-    console.log('\n✅ Sync terminé avec succès');
-    
-    // Résumé lisible par machine, dans le journal de la tâche
-    if (newGames.length > 0) {
-      console.log('\n--- SYNC_RESULTS_JSON ---');
-      console.log(JSON.stringify({
-        newGamesCount: newGames.length,
-        newGames: newGames.slice(0, 20).map(g => ({
-          name: g.name,
-          series: g.series,
-          randomizersCount: g.activeRandomizers.length
-        }))
-      }));
-      console.log('--- END_SYNC_RESULTS_JSON ---');
-    }
+    console.log(`\n✅ Sync terminé avec succès${created.length ? ` (${created.length} jeu(x) créé(s) : ${created.join(', ')})` : ''}`);
     
   } catch (error) {
     console.error('\n❌ Erreur:', error);
@@ -758,10 +727,15 @@ Workflow recommandé:
   } finally {
     await mongoose.disconnect();
   }
+  
+  if (options.enrich && created.length) runEnrichment(created);
 }
 
 if (require.main === module) {
   main();
 }
 
-module.exports = { syncRepo, parseSeriesFiles, buildRandomizerIndex, normalizeGameName, randoListNamesUpdate, hackTitle };
+module.exports = {
+  syncRepo, parseSeriesFiles, buildRandomizerIndex, normalizeGameName, randoListNamesUpdate, hackTitle,
+  randoListNames, leavingUpdate, collectRandoListGames, findNewGames, classifyNewGames, newGameDoc
+};

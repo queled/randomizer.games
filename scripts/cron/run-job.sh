@@ -95,7 +95,7 @@ run_rando_list() {
     return 0
   fi
 
-  RANDO_LIST_DIR="$dir" timeout 15m node scripts/sync-rando-list.js --detect-new
+  RANDO_LIST_DIR="$dir" timeout 15m node scripts/sync-rando-list.js
 }
 
 run_archipelago() {

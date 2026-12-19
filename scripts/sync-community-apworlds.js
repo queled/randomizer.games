@@ -38,13 +38,13 @@
  *   node scripts/sync-community-apworlds.js --verbose     # every row and its game
  */
 
-const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
 
 const connectDB = require('../config/database');
-const { Game, Tournament, MarathonRun, Race } = require('../models');
+const { Game } = require('../models');
+const { deleteOrphans } = require('../services/orphan-games');
 const { fetchCommunityWorlds } = require('../services/community-apworlds');
 const { norm, withoutBrackets, subtitle, mainTitle, gameNames, pickCandidate, newGameId, randomizerShortNames, runEnrichment } = require('../services/game-names');
 
@@ -406,64 +406,6 @@ function newGameDoc(id, name, rows, now) {
   };
 }
 
-// Days a game created for rows stays after they left the list: a row renamed
-// or put back meanwhile finds it again, with its cover and history
-const ORPHAN_GRACE_DAYS = 7;
-// More orphans at once: the list is more likely broken than emptied, none goes
-const MAX_ORPHANS_PER_RUN = 30;
-const OTHER_INTEGRATIONS = ['racetime', 'randoList', 'archipelago', 'multiworld', 'speedrun', 'startgg', 'challonge'];
-
-// What still holds a game besides its rows (its Twitch category alone does not)
-async function holds(game) {
-  const i = game.integrations || {};
-  if (i.apworld?.confidence === 'manual') return 'APWorld rattaché à la main';
-  const integration = OTHER_INTEGRATIONS.find(k => i[k]?.enabled);
-  if (integration) return `intégration ${integration}`;
-  if (i.racetime?.gameSlug || i.racetime?.gameSlugs?.length) return 'catégorie racetime';
-  const list = ['sites', 'trackers', 'guides', 'other'].find(k => game.resources?.[k]?.length);
-  if (list) return `resources.${list}`;
-  if (game.resources?.officialSite?.url) return 'site officiel';
-  if (await Tournament.exists({ $or: [{ game: game._id }, { gameId: game.id }, { gameSlug: game.id }] })) return 'tournoi';
-  if (await MarathonRun.exists({ game: game._id })) return 'run de marathon';
-  if (await Race.exists({ games: game.id })) return 'course multiworld';
-  return null;
-}
-
-/**
- * Games the sync created whose rows left the list ORPHAN_GRACE_DAYS ago, with
- * nothing else on them: deleted, with their cover and history (publish-assets
- * commits their removal).
- */
-async function deleteOrphans(now, options) {
-  const before = new Date(now - ORPHAN_GRACE_DAYS * 24 * 3600 * 1000);
-  const candidates = await Game.find({
-    'source.origin': SOURCE,
-    'integrations.apworld.enabled': { $ne: true },
-    'integrations.apworld.leftAt': { $lte: before }
-  }).lean();
-  const orphans = [];
-  for (const game of candidates) {
-    const reason = await holds(game);
-    if (reason) console.log(`  ↪ ${game.id} sorti du tableur, gardé : ${reason}`);
-    else orphans.push(game);
-  }
-  if (!orphans.length) return;
-  if (orphans.length > MAX_ORPHANS_PER_RUN) {
-    console.log(`\n⚠️ ${orphans.length} fiches sans rien de rattaché (${orphans.map(g => g.id).join(', ')}) : ` +
-      `plus de ${MAX_ORPHANS_PER_RUN} d’un coup, aucune supprimée, à vérifier`);
-    return;
-  }
-  console.log(`\n🗑️ Fiches supprimées (sorties du tableur depuis ${ORPHAN_GRACE_DAYS} jours, plus rien de rattaché) :`);
-  for (const game of orphans) {
-    console.log(`  - ${game.id} — ${game.name}`);
-    if (options.dryRun) continue;
-    await Game.deleteOne({ _id: game._id });
-    for (const file of [`assets/covers/${game.id}.webp`, `data/history/${game.id}.json`]) {
-      fs.rmSync(path.join(__dirname, '..', 'public', file), { force: true });
-    }
-  }
-}
-
 async function main() {
   const options = parseArgs();
   const now = new Date();
@@ -599,7 +541,7 @@ async function main() {
     `à vérifier : ${report.review.length + report.ambiguous.length}`);
   if (stats.removed.length) console.log(`Sortis du tableur : ${stats.removed.join(', ')}`);
 
-  await deleteOrphans(now, options);
+  await deleteOrphans({ origin: SOURCE, integration: 'apworld', listLabel: 'du tableur', now, dryRun: options.dryRun });
 
   await mongoose.disconnect();
 

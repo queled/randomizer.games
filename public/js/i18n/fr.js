@@ -348,7 +348,6 @@ const fr = {
         roundNumber: "Tour",
         provisionalRank: "Classement provisoire, d’après les résultats actuels",
         finalStage: "Phase finale — Simple élimination",
-        groupStage: "Phase de groupes",
         group: "Groupe",
         pool: "Pool",
         match1: "Match 1",

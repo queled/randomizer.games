@@ -1,7 +1,6 @@
 // Footer component - Dynamically inject the footer into all pages
 function createFooter() {
     // Wait for i18n to be ready
-    const lang = window.i18n ? window.i18n.getLanguage() : 'en';
     const getText = window.i18n ? window.i18n.t : (key, opts, fallback) => (typeof fallback !== 'undefined' ? fallback : key);
     
     const footer = document.createElement('footer');

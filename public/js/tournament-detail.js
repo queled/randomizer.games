@@ -1256,7 +1256,7 @@ function displayParticipants(participants, matches = [], options = {}) {
       : participant.members
       ? `<div style="font-weight: bold; color: white; margin-bottom: 0.125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escHtml(participant.name)}</div>${renderTeamMembers(participant.members, 'font-size: 0.875rem;')}`
       : `${playerNameLinks(participant.displayName || participant.name, 'style="font-weight: bold; color: white; margin-bottom: 0.125rem; cursor: pointer; text-decoration: none; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"')}
-        ${participant.name !== participant.displayName && participant.displayName ? `<div style=\"color: #9ca3af; font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;\">${escHtml(participant.name)}</div>` : ''}`;
+        ${participant.name !== participant.displayName && participant.displayName ? `<div style="color: #9ca3af; font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escHtml(participant.name)}</div>` : ''}`;
 
     row.innerHTML = `
       <span class="spoiler-block">${rankBadge}</span>
@@ -3072,7 +3072,7 @@ function goToMatchById(id) {
       try {
         if (typeof CSS !== 'undefined' && CSS.escape) return CSS.escape(s);
       } catch (e) {}
-      return s.replace(/([ #;?%&,.+*~\':"!^$\[\]()=>|\/\\])/g, '\\$1');
+      return s.replace(/([ #;?%&,.+*~':"!^$[\]()=>|/\\])/g, '\\$1');
     };
     let el = null;
     try {
@@ -4602,7 +4602,7 @@ function drawBracketConnectors(bracketContainer, svg, bracketType = 'winner', is
   setupPathHighlighting(bracketContainer);
 }
 
-function drawConnector(fromMatch, toMatch, svg, bracketRect, position = 'middle') {
+function drawConnector(fromMatch, toMatch, svg, bracketRect) {
   if (!fromMatch || !toMatch) return;
   
   const fromRect = fromMatch.getBoundingClientRect();
@@ -4826,7 +4826,7 @@ function setupPathHighlighting(bracketContainer) {
     // Get the two player rows (the divs directly inside the card)
     const playerRows = matchCard.querySelectorAll(':scope > div');
     
-    playerRows.forEach((row, rowIndex) => {
+    playerRows.forEach((row) => {
       // Find player name in this row
       const nameSpan = row.querySelector('span > span[title]');
       let playerName = null;

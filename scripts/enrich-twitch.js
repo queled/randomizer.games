@@ -58,56 +58,6 @@ async function getTwitchAccessToken() {
   return accessToken;
 }
 
-/**
- * Rechercher une catégorie Twitch par nom
- */
-async function searchTwitchCategory(gameName) {
-  const token = await getTwitchAccessToken();
-  
-  try {
-    // D'abord essayer une recherche exacte
-    const exactResponse = await axios.get('https://api.twitch.tv/helix/games', {
-      headers: {
-        'Client-ID': TWITCH_CLIENT_ID,
-        'Authorization': `Bearer ${token}`
-      },
-      params: {
-        name: gameName
-      }
-    });
-    
-    if (exactResponse.data.data && exactResponse.data.data.length > 0) {
-      return exactResponse.data.data[0];
-    }
-    
-    // Sinon faire une recherche par mot-clé
-    const searchResponse = await axios.get('https://api.twitch.tv/helix/search/categories', {
-      headers: {
-        'Client-ID': TWITCH_CLIENT_ID,
-        'Authorization': `Bearer ${token}`
-      },
-      params: {
-        query: gameName,
-        first: 5
-      }
-    });
-    
-    if (searchResponse.data.data && searchResponse.data.data.length > 0) {
-      // Prendre le premier résultat
-      return searchResponse.data.data[0];
-    }
-    
-    return null;
-  } catch (error) {
-    if (error.response?.status === 401) {
-      // Token expiré, le renouveler
-      accessToken = null;
-      return searchTwitchCategory(gameName);
-    }
-    throw error;
-  }
-}
-
 function normalizeName(value) {
   return String(value || '')
     .normalize('NFD')

@@ -670,7 +670,7 @@ async function renderPage(route, siteUrl) {
   const resolver = DETAIL_RESOLVERS[file];
   if (resolver) {
     const hasParams = ['id', 'name', 'url'].some((key) => query[key]);
-    let detail = null;
+    let detail;
     try {
       detail = hasParams ? await resolver(query, siteUrl, lang) : null;
     } catch (error) {

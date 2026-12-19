@@ -208,7 +208,8 @@ const validateProxyUrl = (req, res, next) => {
 };
 
 // Secure error handler (don't leak stack traces in production)
-const errorHandler = (err, req, res, next) => {
+// Express reconnaît un gestionnaire d'erreurs à ses 4 paramètres : `_next` doit rester
+const errorHandler = (err, req, res, _next) => {
   console.error('Error:', {
     message: err.message,
     stack: err.stack,

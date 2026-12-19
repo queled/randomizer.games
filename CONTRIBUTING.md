@@ -27,6 +27,7 @@ Follow [Running it locally](README.md#running-it-locally) in the README. [docs/A
    - scripts that write to the database should offer a `--dry-run` mode.
 4. Check your change:
    - run `npm test` (the helpers' tests in `test/`; add one when you change their logic);
+   - run `npm run lint` (ESLint; `npm run lint:fix` applies the automatic fixes);
    - run the site (`npm run dev`) and go through the pages you touched, in a narrow (mobile) window as well;
    - run `npm run check-security`;
    - for a script, run it with `--dry-run` first.

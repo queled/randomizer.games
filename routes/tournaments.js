@@ -304,7 +304,6 @@ router.get('/:id/matches', validateObjectId('id'), async (req, res, next) => {
               // to assign scores correctly
               const norm = s => (s || '').toLowerCase().trim();
               const dsN1 = norm(dsName1);
-              const dsN2 = norm(dsName2);
               const matchP1 = norm(player1Name);
               const matchP2 = norm(player2Name);
               

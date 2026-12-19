@@ -653,7 +653,7 @@ class StartGGAPI {
   static extractSlugFromUrl(url) {
     // https://www.start.gg/tournament/my-tournament/events
     // => tournament/my-tournament
-    const match = url.match(/start\.gg\/(tournament\/[^\/]+)/);
+    const match = url.match(/start\.gg\/(tournament\/[^/]+)/);
     return match ? match[1] : null;
   }
 }

@@ -11,7 +11,7 @@
   const MIN_RUN = 4;
   const MIN_RUN_PREFIXED = 3;
   // Games whose hash is a few common words (names): only right after "Hash:"
-  const AFTER_HASH = /hash(?:\s+(?:items?|is))?\s*[:=\-]*\s*[[("]*\s*$/i;
+  const AFTER_HASH = /hash(?:\s+(?:items?|is))?\s*[:=-]*\s*[[("]*\s*$/i;
 
   let manifestPromise = null;
   const matchers = {};
@@ -133,7 +133,7 @@
   // such as "(AB12CD34)" or the line end) becomes its icon, words the list
   // doesn't know stay as they are
   function hashSegmentsToHtml(matcher, str) {
-    const segment = /(hash(?:\s+(?:items?|is))?\s*[:=\-]*)([^|\n]*?)(?=\||\n|https?:\/\/|$)/gi;
+    const segment = /(hash(?:\s+(?:items?|is))?\s*[:=-]*)([^|\n]*?)(?=\||\n|https?:\/\/|$)/gi;
     // Seed code in capitals after the words: "Hash: A B C (AB12CD34) Preset: ..."
     const code = /\([A-Z0-9]{6,}\)/;
     // Brackets around the words go with them: (A) (B) -> icons only

@@ -341,7 +341,6 @@ function newGameName(worldsBySite) {
 }
 
 function newGameDoc(id, worldsBySite, now) {
-  const world = worldsBySite.archipelago || worldsBySite.multiworld;
   const name = newGameName(worldsBySite);
   // The schema's default confidence ("manual") would keep enrich-twitch.js away
   const integrations = { twitch: { confidence: 'auto' } };

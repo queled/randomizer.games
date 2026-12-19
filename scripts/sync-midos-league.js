@@ -34,7 +34,6 @@ const scheduleSites = require('../services/schedule-sites');
 
 const SERIES = 'league';
 const GAME_ID = 'oot';
-const RACETIME = 'https://racetime.gg';
 // Seasons are numbered from 1; Mido's House knows them from season 4
 const MAX_SEASON = 50;
 // A season is over once its last race is that old and nothing is scheduled

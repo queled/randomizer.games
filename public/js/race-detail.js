@@ -75,7 +75,7 @@
   let currentTournament = null;
 
   // Event listener for spoiler mode changes
-  window.addEventListener('spoilerModeChanged', function(e) {
+  window.addEventListener('spoilerModeChanged', function() {
     updateParticipantsTitle();
     renderParticipants(currentEntrants);
     refreshDateTimeFields();
@@ -575,7 +575,7 @@
       });
     }
 
-    const html = sorted.map((e, idx) => {
+    const html = sorted.map((e) => {
       const name = escapeHtml(e.userName || unknown);
       // Team of a team race, after the name
       const team = e.team ? `<span style="color:#9ca3af;margin-left:0.35rem;white-space:nowrap;">(${escapeHtml(e.team)})</span>` : '';

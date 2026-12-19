@@ -220,8 +220,6 @@
     avatarEl.src = '/api/avatar?racetime=' + encodeURIComponent(racetimeAccount) + '&twitch=' + encodeURIComponent(twitch);
   }
 
-  function formatDate(d){ if(!d) return '-'; const t = new Date(d); return t.toLocaleString(); }
-
   function formatRank(n){
     if (n === null || typeof n === 'undefined' || n === '') return '-';
     const num = Number(n);

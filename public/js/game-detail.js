@@ -1,13 +1,6 @@
 (function(){
   function qs(name){ return window.SiteUrls.param(name); }
   const id = qs('id');
-  const idLower = id ? id.toLowerCase() : '';
-  // Canonical short names to display on the second line when needed
-  const CANONICAL_GAME_NAMES = {
-    'kh2fm': 'Kingdom Hearts II Final Mix',
-    'kh2r': 'Kingdom Hearts II Final Mix',
-    'kh2fmr': 'Kingdom Hearts II Final Mix'
-  };
   const titleEl = document.getElementById('game-title');
   const posterEl = document.getElementById('game-poster');
   const metaEl = document.getElementById('game-meta');
@@ -43,90 +36,6 @@
       locale = localeMap[lang] || 'en-US';
     }
     return new Date(d).toLocaleString(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  }
-
-  // Get last match completion date from tournament (prefer race end times)
-  async function getLastMatchDate(tournamentId) {
-    try {
-      const matchesResponse = await fetch(`/api/tournaments/${tournamentId}/matches`);
-      if (!matchesResponse.ok) return null;
-      const matchesData = await matchesResponse.json();
-      const matches = matchesData.matches || [];
-      if (matches.length === 0) return null;
-      
-      // Load races for this tournament
-      let races = [];
-      try {
-        const racesRes = await fetch(`/api/tournaments/${tournamentId}/races`);
-        if (racesRes.ok) {
-          const racesJson = await racesRes.json();
-          races = racesJson.races || [];
-        }
-      } catch (e) {
-        // ignore
-      }
-      
-      // Build quick lookup for races
-      const byMatchId = new Map();
-      const byUrl = new Map();
-      const normalizeUrl = (u) => (u || '').toString().replace(/^\/+/, '').toLowerCase();
-      races.forEach(r => {
-        if (r.matchId) byMatchId.set(String(r.matchId), r);
-        const ru = normalizeUrl(r.url);
-        if (ru) byUrl.set(ru, r);
-      });
-      
-      let lastTimestamp = 0;
-      let lastDate = null;
-      
-      matches.forEach(match => {
-        let candidate = null;
-        
-        // Prefer race endedAt if race exists
-        let race = null;
-        const mid = match._id || match.id || null;
-        if (mid && byMatchId.has(String(mid))) race = byMatchId.get(String(mid));
-        if (!race && match.raceUrl) {
-          const mu = normalizeUrl(match.raceUrl);
-          race = byUrl.get(mu);
-          if (!race) {
-            const slug = mu.split('/').filter(Boolean).pop();
-            for (const [ru, r] of byUrl.entries()) {
-              if (ru.endsWith(slug)) { race = r; break; }
-            }
-          }
-        }
-        
-        if (race) {
-          candidate = race.endedAt || null;
-          if (!candidate && race.entrants) {
-            let maxFin = 0;
-            race.entrants.forEach(e => {
-              if (e && e.finishedAt) {
-                const t = new Date(e.finishedAt).getTime();
-                if (t > maxFin) maxFin = t;
-              }
-            });
-            if (maxFin) candidate = new Date(maxFin).toISOString();
-          }
-        }
-        
-        if (!candidate) candidate = match.completedAt || match.startedAt || null;
-        
-        if (candidate) {
-          const ts = new Date(candidate).getTime();
-          if (ts > lastTimestamp) {
-            lastTimestamp = ts;
-            lastDate = candidate;
-          }
-        }
-      });
-      
-      return lastDate;
-    } catch (e) {
-      console.error('Error fetching last match date:', e);
-      return null;
-    }
   }
 
   function getStatusText(status, isTournament = false) {

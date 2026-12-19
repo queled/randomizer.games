@@ -1478,7 +1478,7 @@ const admin = {
     }
   },
 
-  async replaceResources(resourcesPayload, successMsg = 'Ressources mises à jour', errorMsg = 'Erreur lors de la mise à jour') {
+  async replaceResources(resourcesPayload, successMsg = 'Ressources mises à jour') {
     const response = await fetch(`/api/admin/games/${this.currentGame.id}/resources`, {
       method: 'PUT',
       headers: {
@@ -3911,7 +3911,6 @@ const admin = {
 
   rlAutoLinkUpdateCount() {
     const checked = document.querySelectorAll('.rl-autolink-cb:checked').length;
-    const total = document.querySelectorAll('.rl-autolink-cb').length;
     const confirmBtn = document.getElementById('rl-autolink-confirm');
     confirmBtn.disabled = checked === 0;
     confirmBtn.textContent = `✅ Valider ${checked} association${checked > 1 ? 's' : ''}`;

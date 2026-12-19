@@ -384,7 +384,6 @@ const pt = {
         roundNumber: "Rodada",
         provisionalRank: "Classificação provisória, com base nos resultados atuais",
         finalStage: "Finais — Eliminação Simples",
-        groupStage: "Fase de Grupos",
         group: "Grupo",
         pool: "Pool",
         match1: "Partida 1",

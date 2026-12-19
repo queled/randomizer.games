@@ -297,9 +297,9 @@ async function findRestreams(opts, stats) {
     const isLive = LIVE_STATUSES.includes(race.status);
     let found = 0;
     for (const login of channels) {
-      let title = null;
+      let title;
       let vodUrl = null;
-      let languageCode = null;
+      let languageCode;
       if (isLive) {
         const stream = live.get(login);
         if (!stream) continue;

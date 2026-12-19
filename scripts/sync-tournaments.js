@@ -26,10 +26,9 @@ const mongoose = require('mongoose');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
 
 const connectDB = require('../config/database');
-const { Game, Tournament, Match, Race } = require('../models');
+const { Tournament, Match, Race } = require('../models');
 const StartGGAPI = require('../services/startgg');
 const challongeAPI = require('../services/challonge');
-const findGameForTournament = require('../helpers/find-game-for-tournament');
 const sanitizeHtml = require('sanitize-html');
 const { saveGroupedChallongeBracket } = require('../services/challonge-bracket-groups');
 const { fillMissingFinalRanks, computeEliminationRanks, computeChallongeProvisionalRanks } = require('../helpers/bracket-ranks');
@@ -117,8 +116,6 @@ async function updateActiveTournaments({ dryRun, challongeHours }) {
 
         const slug = tournament.startggSlug;
         if (!slug) { stats.skipped++; continue; }
-
-        const fullSlug = slug.startsWith('tournament/') ? slug : `tournament/${slug}`;
 
         if (dryRun) {
           console.log(`   📋 [DRY-RUN] Would update start.gg: ${tournament.name}`);
@@ -401,7 +398,7 @@ async function discoverNewTournaments({ days, dryRun }) {
   const cmd = `node "${scriptPath}" --since ${sinceStr} --max-pages 3${dryRun ? ' --dry-run' : ''}`;
 
   try {
-    const output = execSync(cmd, {
+    execSync(cmd, {
       cwd: path.join(__dirname, '..'),
       stdio: 'inherit',
       timeout: 300000 // 5 minute timeout

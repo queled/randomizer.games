@@ -27,13 +27,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   let gamesData = [];
   let streamStats = {}; // { gameId: { streamers: number, viewers: number } }
   
-  // Canonical display names for certain games
-  const CANONICAL_GAME_NAMES = {
-    'kh2fm': 'Kingdom Hearts II Final Mix',
-    'kh2r': 'Kingdom Hearts II Final Mix',
-    'kh2fmr': 'Kingdom Hearts II Final Mix'
-  };
-  
   // A missing cover hides the image and shows the id instead (data-fallback)
   function getGameImage(game) {
     return `/assets/covers/${encodeURIComponent((game.id || '').toLowerCase())}.webp`;

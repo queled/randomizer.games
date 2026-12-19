@@ -1360,9 +1360,6 @@ function formatBytes(bytes) {
 
 const {
   scoreRaceAgainstMatch,
-  rankMatchesForRace,
-  selectBestCandidate,
-  getMatchPlayers,
   extractRaceEntrants,
   getRaceLabel,
   parseRaceStageInfo

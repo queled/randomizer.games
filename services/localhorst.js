@@ -38,6 +38,8 @@ async function get(path, params, attempt = 0) {
   lastRequestAt = Date.now();
   try {
     const { data } = await http.get(path, { params });
+    // Caractères de contrôle volontaires : le JSON renvoyé en contient de bruts
+    // eslint-disable-next-line no-control-regex
     return JSON.parse(String(data).replace(/[\u0000-\u001f]+/g, ' '));
   } catch (error) {
     if (error.response && error.response.status === 429 && attempt < 3) {

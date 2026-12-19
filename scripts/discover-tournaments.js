@@ -393,7 +393,7 @@ function cleanDescription(description) {
 // ─── Start.gg Discovery ─────────────────────────────────────────────────────
 
 // `candidates`: tournament previews listed elsewhere (an organiser's tournaments), sorted like search results
-async function discoverStartGG({ searchTerms, keywords, maxPages, since, dryRun, games, tournamentSlugs = [], candidates = null, discoveredVia = null, trustSource = false, forceGame = false, reimport = false }) {
+async function discoverStartGG({ keywords, maxPages, since, dryRun, games, tournamentSlugs = [], candidates = null, discoveredVia = null, trustSource = false, forceGame = false, reimport = false }) {
   if (!process.env.STARTGG_API_TOKEN) {
     console.warn('⚠️  STARTGG_API_TOKEN not set – skipping start.gg discovery');
     return { found: 0, imported: 0, skipped: 0, errors: 0 };
@@ -1067,7 +1067,7 @@ async function fetchMidosStartGGSlugs() {
 
   for (const page of ['/', '/archive']) {
     const { data } = await axios.get(`${MIDOS_BASE_URL}${page}`, http);
-    for (const match of String(data).matchAll(/href="(\/event\/[^"\/#?]+\/[^"\/#?]+)"/g)) eventPaths.add(match[1]);
+    for (const match of String(data).matchAll(/href="(\/event\/[^"/#?]+\/[^"/#?]+)"/g)) eventPaths.add(match[1]);
   }
 
   const slugs = new Map();
@@ -1320,7 +1320,7 @@ async function main() {
 
   await connectDB();
 
-  const { searchTerms, gameMap, games } = await buildSearchTerms(opts.game);
+  const { searchTerms, games } = await buildSearchTerms(opts.game);
   console.log(`\n📚 Loaded ${games?.length || 0} games → ${searchTerms.length} search terms`);
 
   const results = {};

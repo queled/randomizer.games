@@ -37,7 +37,7 @@ function parseVsText(text) {
   const raw = String(text || '').trim();
   if (!raw) return null;
 
-  const vsRe = /([^\n\r:|\t\-]{1,40})\s+(?:vs|v|vs\.|:)\s+([^\n\r]{1,40})/i;
+  const vsRe = /([^\n\r:|\t-]{1,40})\s+(?:vs|v|vs\.|:)\s+([^\n\r]{1,40})/i;
   const dashRe = /([^\n\r:|\t]{1,40})\s+-\s+([^\n\r]{1,40})/i;
   const match = vsRe.exec(raw) || dashRe.exec(raw);
   if (!match) return null;

@@ -69,18 +69,6 @@ const en = {
         participants: "participants"
     },
     
-    // Status labels (unified)
-    status: {
-        upcoming: "Upcoming",
-        inProgress: "In Progress",
-        ongoing: "Ongoing",
-        finished: "Finished",
-        completed: "Completed",
-        open: "Open",
-        invitational: "Invitational",
-        cancelled: "Cancelled"
-    },
-    
     // Games page
     games: {
         heading: "Randomizer Games",
@@ -360,7 +348,6 @@ const en = {
         roundNumber: "Round",
         provisionalRank: "Provisional rank, from the results so far",
         finalStage: "Finals — Single Elimination",
-        groupStage: "Group Stage",
         group: "Group",
         pool: "Pool",
         match1: "Match 1",

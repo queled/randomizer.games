@@ -137,26 +137,6 @@ class ChallongeAPI {
   }
 
   /**
-   * Get participants of a specific group
-   */
-  async getGroupParticipants(tournamentId, groupId) {
-    try {
-      const data = await this.get(`/tournaments/${tournamentId}/participants.json`);
-      // Filter participants by group_player_ids that match the group
-      const allParticipants = data.map(p => ({
-        ...this.formatParticipant(p.participant),
-        groupPlayerIds: p.participant.group_player_ids || []
-      }));
-      
-      // For each group participant ID in matches, we need to map to actual participant
-      return allParticipants;
-    } catch (error) {
-      console.error(`Error fetching group participants for ${tournamentId}:`, error.message);
-      throw error;
-    }
-  }
-
-  /**
    * Format tournament data
    */
   formatTournament(tournament) {

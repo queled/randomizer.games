@@ -267,13 +267,13 @@
     highlightBetter('stat-dnf-1', 'stat-dnf-2', pl.player1.dnf, pl.player2.dnf, true);
 
     // Common tournaments
-    renderCommonTournaments(data.commonTournaments, p1, p2);
+    renderCommonTournaments(data.commonTournaments);
 
     // Game breakdown
-    renderGameBreakdown(data.gameBreakdown, p1, p2);
+    renderGameBreakdown(data.gameBreakdown);
 
     // Race list
-    renderRaceList(data.races, p1, p2);
+    renderRaceList(data.races);
   }
 
   function highlightBetter(id1, id2, val1, val2, lowerIsBetter) {
@@ -308,7 +308,7 @@
     return `<span class="compare-tour-rank ${cls}">${medal}#${rank}</span>${of}`;
   }
 
-  function renderCommonTournaments(common, p1Name, p2Name) {
+  function renderCommonTournaments(common) {
     const section = document.getElementById('common-tournaments-section');
     const tournaments = common?.tournaments || [];
     if (!tournaments.length) { section.style.display = 'none'; return; }
@@ -382,7 +382,7 @@
     });
   }
 
-  function renderGameBreakdown(games, p1Name, p2Name) {
+  function renderGameBreakdown(games) {
     const container = document.getElementById('game-breakdown');
     if (!games.length) {
       container.innerHTML = `<p style="color:#9ca3af">${t('common.noResults', 'No results')}</p>`;
@@ -411,7 +411,7 @@
     }).join('');
   }
 
-  function renderRaceList(races, p1Name, p2Name) {
+  function renderRaceList(races) {
     const container = document.getElementById('common-races-list');
     if (!races.length) {
       container.innerHTML = `<p style="color:#9ca3af">${t('common.noResults', 'No results')}</p>`;

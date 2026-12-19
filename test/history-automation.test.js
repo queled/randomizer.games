@@ -44,3 +44,13 @@ test('history-candidates finds the GitHub repositories of a game, the Archipelag
     { url: 'https://discord.gg/abc' }
   ]), ['someone/MoonDiverAP', 'other/tracker']);
 });
+
+test('history-candidates finds the GitLab projects of a game, subgroups included', () => {
+  const { gitlabRepos } = require('../scripts/history-candidates');
+  assert.deepEqual(gitlabRepos([
+    { url: 'https://gitlab.com/someone/moon-diver-apworld/-/releases' },
+    { url: 'https://gitlab.com/someone/moon-diver-apworld' },
+    { url: 'https://gitlab.com/group/sub/tracker.git' },
+    { url: 'https://github.com/someone/other' }
+  ]), ['someone/moon-diver-apworld', 'group/sub/tracker']);
+});

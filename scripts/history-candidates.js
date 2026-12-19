@@ -6,9 +6,9 @@
  * database: the weekly scheduled task that writes the histories runs it.
  *
  * Its cloud session cannot reach api.github.com, so the server gathers what
- * GitHub says of the next games' repositories (creation date, releases,
- * README) once a day (--dossiers, cron task history-dossiers) into a static
- * file of the site; the list attaches it to each game ("github").
+ * GitHub and GitLab say of the next games' repositories (creation date,
+ * releases, README) once a day (--dossiers, cron task history-dossiers) into a
+ * static file of the site; the list attaches it to each game ("repos").
  *
  * Usage:
  *   node scripts/history-candidates.js             # JSON, 15 games at most
@@ -34,6 +34,8 @@ const RELEASE_NOTES_MAX = 600;
 // The Archipelago core: its releases say nothing of one world
 const IGNORED_REPOS = new Set(['archipelagomw/archipelago']);
 const REPO_RE = /^https?:\/\/(?:www\.)?github\.com\/([^/?#]+)\/([^/?#]+)/i;
+// gitlab.com/<group>[/<subgroup>…]/<project>, up to "/-/"
+const GITLAB_RE = /^https?:\/\/(?:www\.)?gitlab\.com\/((?:[^/?#-][^/?#]*\/)+[^/?#]+?)(?:\.git)?(?:\/-\/|[?#]|\/?$)/i;
 
 function pending(games, historyIds, skippedIds) {
   return games
@@ -78,6 +80,22 @@ function githubRepos(links) {
   return repos;
 }
 
+// GitLab projects ("group/project") a game's links point to
+function gitlabRepos(links) {
+  const repos = [];
+  for (const { url } of links) {
+    const m = String(url || '').match(GITLAB_RE);
+    if (m && !repos.some(r => r.toLowerCase() === m[1].toLowerCase())) repos.push(m[1]);
+  }
+  return repos;
+}
+
+// Every repository of a game: [{ host, repo }]
+const gameRepos = links => [
+  ...githubRepos(links).map(repo => ({ host: 'github', repo })),
+  ...gitlabRepos(links).map(repo => ({ host: 'gitlab', repo }))
+];
+
 function readLocal() {
   const historyIds = new Set(fs.readdirSync(HISTORY_DIR).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5).toLowerCase()));
   const skippedIds = new Set(Object.keys(JSON.parse(fs.readFileSync(SKIPPED, 'utf8')).games || {}));
@@ -96,6 +114,10 @@ async function fetchGames() {
  * api.remaining tracks the rate limit: under 3 requests left, nothing more is asked.
  */
 async function githubDossier(repo, api) {
+  return { host: 'github', ...(await githubData(repo, api)) };
+}
+
+async function githubData(repo, api) {
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'randomizer-games-history' };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const get = async url => {
@@ -135,6 +157,43 @@ async function githubDossier(repo, api) {
   }
 }
 
+// What GitLab says of a project (public API, no key)
+async function gitlabDossier(repo) {
+  const get = async url => {
+    const response = await fetch(`https://gitlab.com/api/v4/projects/${encodeURIComponent(repo)}${url}`);
+    if (!response.ok) throw new Error(`gitlab.com/api/v4/projects/${repo}${url} : HTTP ${response.status}`);
+    return response.json();
+  };
+  try {
+    const meta = await get('');
+    const releases = await get('/releases?per_page=100');
+    let readme = null;
+    const raw = await fetch(`${meta.web_url}/-/raw/${meta.default_branch}/README.md`);
+    if (raw.ok) readme = (await raw.text()).slice(0, README_MAX);
+    return {
+      host: 'gitlab',
+      repo: meta.path_with_namespace,
+      url: meta.web_url,
+      createdAt: meta.created_at,
+      pushedAt: meta.last_activity_at,
+      description: meta.description,
+      archived: meta.archived,
+      fork: Boolean(meta.forked_from_project),
+      parent: meta.forked_from_project?.path_with_namespace,
+      releases: releases.map(r => ({
+        tag: r.tag_name,
+        name: r.name,
+        publishedAt: r.released_at,
+        prerelease: r.upcoming_release,
+        notes: r.description ? r.description.slice(0, RELEASE_NOTES_MAX) : null
+      })),
+      readme
+    };
+  } catch (error) {
+    return { host: 'gitlab', repo, error: error.message };
+  }
+}
+
 async function writeDossiers(out) {
   const { historyIds, skippedIds } = readLocal();
   const list = pending(await fetchGames(), historyIds, skippedIds).slice(0, DOSSIER_GAMES).map(describe);
@@ -142,14 +201,16 @@ async function writeDossiers(out) {
   const games = {};
   for (const game of list) {
     games[game.id] = [];
-    for (const repo of githubRepos(game.links)) games[game.id].push(await githubDossier(repo, api));
+    for (const { host, repo } of gameRepos(game.links)) {
+      games[game.id].push(host === 'gitlab' ? await gitlabDossier(repo) : await githubDossier(repo, api));
+    }
   }
   const dossiers = { generatedAt: new Date().toISOString(), games };
   const target = path.resolve(out);
   fs.writeFileSync(`${target}.tmp`, JSON.stringify(dossiers));
   fs.renameSync(`${target}.tmp`, target);
   const errors = Object.values(games).flat().filter(d => d.error);
-  console.log(`Dossiers GitHub : ${Object.keys(games).length} fiches, ${Object.values(games).flat().length} dépôts, ${errors.length} en erreur`);
+  console.log(`Dossiers GitHub/GitLab : ${Object.keys(games).length} fiches, ${Object.values(games).flat().length} dépôts, ${errors.length} en erreur`);
   for (const e of errors) console.log(`  ⚠️ ${e.repo} : ${e.error}`);
 }
 
@@ -186,9 +247,9 @@ async function main() {
   const dossiers = await fetchDossiers();
   const games = list.slice(0, limit).map(game => {
     const described = describe(game);
-    const repos = githubRepos(described.links);
+    const repos = gameRepos(described.links);
     // No dossier for a repository: the server has not gathered it yet (not a lack of sources)
-    if (repos.length) described.github = dossiers[game.id] || repos.map(repo => ({ repo, error: 'pas encore de dossier du serveur' }));
+    if (repos.length) described.repos = dossiers[game.id] || repos.map(r => ({ ...r, error: 'pas encore de dossier du serveur' }));
     return described;
   });
   console.log(JSON.stringify({ waiting: list.length, games }, null, 2));
@@ -201,4 +262,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { pending, describe, githubRepos };
+module.exports = { pending, describe, githubRepos, gitlabRepos };

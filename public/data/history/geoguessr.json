@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "Geoguessr a son APWorld pour Archipelago, réalisé par remigranotier.",
+    "en": "Geoguessr has its APWorld for Archipelago, made by remigranotier."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Le dépôt",
+        "en": "The repository"
+      },
+      "text": {
+        "fr": "Le 25 septembre 2026, remigranotier crée le dépôt du client et de l'APWorld pour Geoguessr.",
+        "en": "On September 25, 2026, remigranotier creates the repository of the client and APWorld for Geoguessr."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Une première version",
+        "en": "A first release"
+      },
+      "text": {
+        "fr": "Le 3 novembre 2026, la version v0.1.0 est publiée. Le randomizer s'appuie sur une extension de navigateur qui crée un mode de jeu pour Archipelago : les médailles gagnées sur des cartes du monde, de continents ou de pays sont les emplacements.",
+        "en": "On November 3, 2026, version v0.1.0 is released. The randomizer relies on a browser extension that creates a game mode for Archipelago: the medals earned on world, continent or country maps are the locations."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — geoguessr-archipelago",
+      "url": "https://github.com/remigranotier/geoguessr-archipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/remigranotier/geoguessr-archipelago/releases"
+    }
+  ]
+}

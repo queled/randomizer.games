@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Re-Volt a son APWorld pour Archipelago, réalisé par HansyRod.",
+    "en": "Re-Volt has its APWorld for Archipelago, made by HansyRod."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "La première version",
+        "en": "The initial release"
+      },
+      "text": {
+        "fr": "Le 17 novembre 2026, HansyRod publie la version v0.1.0 de l'APWorld pour Re-Volt (RVGL). Elle gère le jeu de base et le contenu Dreamcast, quatre objectifs de victoire et trois niveaux de difficulté de logique.",
+        "en": "On November 17, 2026, HansyRod releases version v0.1.0 of the APWorld for Re-Volt (RVGL). It covers the base game and Dreamcast content, four victory goals and three logic difficulty levels."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Archipelago-RVGL",
+      "url": "https://github.com/HansyRod/Archipelago-RVGL"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/HansyRod/Archipelago-RVGL/releases"
+    }
+  ]
+}

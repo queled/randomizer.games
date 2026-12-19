@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "ONE PIECE: Unlimited Cruise 1: The Treasure Beneath The Waves a son APWorld pour Archipelago, réalisé par captpurpleheart.",
+    "en": "ONE PIECE: Unlimited Cruise 1: The Treasure Beneath The Waves has its APWorld for Archipelago, made by captpurpleheart."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Une première version alpha",
+        "en": "A first alpha build"
+      },
+      "text": {
+        "fr": "Le 21 octobre 2026, captpurpleheart crée le dépôt et publie le build alpha v0.15.0, « The Wooded Isle Scope ». Le projet associe un monde Archipelago et un client Dolphin pour la version Wii PAL du jeu.",
+        "en": "On October 21, 2026, captpurpleheart creates the repository and publishes alpha build v0.15.0, “The Wooded Isle Scope”. The project pairs an Archipelago world with a Dolphin client for the PAL Wii version of the game."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Le premier build complet",
+        "en": "The first feature-complete build"
+      },
+      "text": {
+        "fr": "Le 14 novembre 2026, la version v1.0.0 est publiée sous le nom « First Feature Complete Build ».",
+        "en": "On November 14, 2026, version v1.0.0 is released under the name “First Feature Complete Build”."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — opuc1-archipelago",
+      "url": "https://github.com/captpurpleheart/opuc1-archipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/captpurpleheart/opuc1-archipelago/releases"
+    }
+  ]
+}

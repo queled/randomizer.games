@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Homura-Hime a son APWorld pour Archipelago, réalisé par Kevanderson97.",
+    "en": "Homura-Hime has its APWorld for Archipelago, made by Kevanderson97."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Le dépôt et une première version",
+        "en": "Repository and a first release"
+      },
+      "text": {
+        "fr": "Le 14 octobre 2026, Kevanderson97 crée le dépôt de l'APWorld non officiel de Homura-Hime et publie une première version le jour même. Le projet associe un plugin BepInEx 5 pour le jeu et un monde Archipelago en Python.",
+        "en": "On October 14, 2026, Kevanderson97 creates the repository of the unofficial Homura-Hime APWorld and publishes a first release the same day. The project pairs a BepInEx 5 plugin for the game with a Python Archipelago world."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — homura-hime-archipelago",
+      "url": "https://github.com/Kevanderson97/homura-hime-archipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/Kevanderson97/homura-hime-archipelago/releases"
+    }
+  ]
+}

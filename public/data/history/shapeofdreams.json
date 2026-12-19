@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Shape of Dreams a son APWorld pour Archipelago, réalisé par FruityShuffles.",
+    "en": "Shape of Dreams has its APWorld for Archipelago, made by FruityShuffles."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Le dépôt et une première version",
+        "en": "Repository and a first release"
+      },
+      "text": {
+        "fr": "Le 28 septembre 2026, FruityShuffles crée le dépôt de l'APWorld de Shape of Dreams, avec son mod client, et publie la version v0.2.0 le jour même. Succès, victoires de monde, achats en boutique et quêtes y sont les emplacements.",
+        "en": "On September 28, 2026, FruityShuffles creates the repository of the Shape of Dreams APWorld, with its client mod, and publishes version v0.2.0 the same day. Achievements, world clears, shop purchases and quests are its locations."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — SoDArchipelago",
+      "url": "https://github.com/FruityShuffles/SoDArchipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/FruityShuffles/SoDArchipelago/releases"
+    }
+  ]
+}

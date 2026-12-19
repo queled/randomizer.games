@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "Derail Valley a son APWorld pour Archipelago, réalisé par Bacucysone.",
+    "en": "Derail Valley has its APWorld for Archipelago, made by Bacucysone."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Le dépôt et une version bêta",
+        "en": "The repository and a beta release"
+      },
+      "text": {
+        "fr": "Le 17 mars 2026, Bacucysone crée le dépôt de l'implémentation Archipelago de Derail Valley. Le 22 mars 2026, la version v0.1.0-beta est publiée : une première version peu testée. Le projet comprend l'APWorld et un mod installé avec Unity Mod Manager.",
+        "en": "On March 17, 2026, Bacucysone creates the repository of the Archipelago implementation for Derail Valley. On March 22, 2026, version v0.1.0-beta is released: a first, lightly tested version. The project includes the APWorld and a mod installed with Unity Mod Manager."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Une carte pour Universal Tracker",
+        "en": "A map for Universal Tracker"
+      },
+      "text": {
+        "fr": "Le 17 octobre 2026, la version v0.4.0 intègre une carte pour Universal Tracker, avec l'aide de FarisTheAncient.",
+        "en": "On October 17, 2026, version v0.4.0 adds a map integration for Universal Tracker, with help from FarisTheAncient."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — DvMod-Randomizer",
+      "url": "https://github.com/Bacucysone/DvMod-Randomizer"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/Bacucysone/DvMod-Randomizer/releases"
+    }
+  ]
+}

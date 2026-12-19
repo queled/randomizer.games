@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Well Dweller a son APWorld pour Archipelago, réalisé par OSoffocles.",
+    "en": "Well Dweller has its APWorld for Archipelago, made by OSoffocles."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Une première version alpha",
+        "en": "A first alpha release"
+      },
+      "text": {
+        "fr": "Le 5 octobre 2026, OSoffocles crée le dépôt et publie la version v0.1.0-alpha. Le projet comprend un APWorld avec son client et un mod pour le jeu, via Aurie et YYToolkit. Le dépôt le présente comme un build de test public en alpha.",
+        "en": "On October 5, 2026, OSoffocles creates the repository and publishes version v0.1.0-alpha. The project includes an APWorld with its client and a game mod, built on Aurie and YYToolkit. The repository presents it as a public alpha test build."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Well-Dweller-APWorld",
+      "url": "https://github.com/OSoffocles/Well-Dweller-APWorld"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/OSoffocles/Well-Dweller-APWorld/releases"
+    }
+  ]
+}

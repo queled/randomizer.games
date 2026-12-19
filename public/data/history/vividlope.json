@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "VIVIDLOPE a son APWorld pour Archipelago, réalisé par EmilyEmmi.",
+    "en": "VIVIDLOPE has its APWorld for Archipelago, made by EmilyEmmi."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "La première version",
+        "en": "The initial release"
+      },
+      "text": {
+        "fr": "Le 12 novembre 2026, EmilyEmmi crée le dépôt de l'APWorld de VIVIDLOPE et publie la version v1.0.0, présentée comme la première version. Pour jouer, il faut aussi installer le mod du jeu, publié dans un autre dépôt du même compte.",
+        "en": "On November 12, 2026, EmilyEmmi creates the repository of the VIVIDLOPE APWorld and publishes version v1.0.0, described as the initial release. Playing also requires the game mod, published in another repository under the same account."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — VIVIDLOPE-AP-WORLD",
+      "url": "https://github.com/EmilyEmmi/VIVIDLOPE-AP-WORLD"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/EmilyEmmi/VIVIDLOPE-AP-WORLD/releases"
+    }
+  ]
+}

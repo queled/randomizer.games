@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Red Dead Redemption a son APWorld pour Archipelago, réalisé par DoctorSpechemen.",
+    "en": "Red Dead Redemption has its APWorld for Archipelago, made by DoctorSpechemen."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Une première version bêta",
+        "en": "A first beta release"
+      },
+      "text": {
+        "fr": "Le 4 novembre 2026, DoctorSpechemen crée le dépôt et publie la « Beta 2 » le jour même. Le projet est un APWorld, un plugin RedHook et un client pour Red Dead Redemption sur PC. Le dépôt le présente comme une bêta.",
+        "en": "On November 4, 2026, DoctorSpechemen creates the repository and publishes “Beta 2” the same day. The project is an APWorld, a RedHook plugin and a client for Red Dead Redemption on PC. The repository presents it as a beta."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — RDR-AP",
+      "url": "https://github.com/DoctorSpechemen/RDR-AP"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/DoctorSpechemen/RDR-AP/releases"
+    }
+  ]
+}

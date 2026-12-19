@@ -3206,7 +3206,8 @@ function findEntrantTime(race, playerName){
   if (best.entrant && best.score >= 150) {
     if (best.entrant.finishTimeMs) return formatMs(best.entrant.finishTimeMs);
     if (best.entrant.finishTime) return prettifyDurationString(best.entrant.finishTime);
-    // Entrant matched but no finish time available -> consider DNF
+    // Entrant matched but no finish time: still running while the race is live, DNF once it is over
+    if (['open', 'invitational', 'in_progress'].includes(race.status)) return null;
     return 'DNF';
   }
   return null;

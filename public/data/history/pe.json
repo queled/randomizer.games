@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Parasite Eve, sur PlayStation, a son randomizer d'objets : Randomize Eve, d'E.Limes.",
+    "en": "Parasite Eve, on PlayStation, has its item randomizer: Randomize Eve, by E.Limes."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Randomize Eve",
+        "en": "Randomize Eve"
+      },
+      "text": {
+        "fr": "Le 4 décembre 2026, E.Limes publie Randomize Eve, en version 1.1 « Launch Edition ». Il mélange le contenu des coffres et crée des copies randomisées des deux disques (version USA) à jouer sur émulateur. On choisit un mélange équilibré, qui garde armes et armures proches de leur puissance d'origine, ou « Open the Floodgates », qui disperse partout l'équipement puissant du Chrysler Building.",
+        "en": "On December 4, 2026, E.Limes releases Randomize Eve, as version 1.1 “Launch Edition”. It shuffles chest contents and makes randomized copies of both discs (USA release) to play on an emulator. Players pick a fair shuffle, which keeps weapons and armor close to their usual strength, or “Open the Floodgates”, which scatters the Chrysler Building's powerful gear everywhere."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Randomize-Eve",
+      "url": "https://github.com/E-Limes69/Randomize-Eve"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/E-Limes69/Randomize-Eve/releases"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "intro": {
+    "fr": "Suikoden I & II HD Remaster a son randomizer : Stars of Destiny, qui couvre les deux jeux.",
+    "en": "Suikoden I & II HD Remaster has its randomizer: Stars of Destiny, which covers both games."
+  },
+  "events": [
+    {
+      "date": {
+        "fr": "Avant",
+        "en": "Before"
+      },
+      "title": {
+        "fr": "Un randomizer de personnages",
+        "en": "A character randomizer"
+      },
+      "text": {
+        "fr": "Stars of Destiny commence par un générateur web pour Suikoden I seul, toujours en ligne dans sa version 0.8.14 : il mélange les héros jouables ou compose une équipe de six autour de Tir.",
+        "en": "Stars of Destiny starts as a web generator for Suikoden I alone, still online in its 0.8.14 version: it shuffles the playable heroes or builds a party of six around Tir."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Les deux jeux",
+        "en": "Both games"
+      },
+      "text": {
+        "fr": "En novembre 2026, le projet ouvre son dépôt GitHub et publie ses versions 0.14, pour Suikoden I et II, avec un lanceur. Le 22 novembre sort aussi une première alpha pour les versions PlayStation d'origine.",
+        "en": "In November 2026, the project opens its GitHub repository and releases its 0.14 versions, for Suikoden I and II, with a launcher. On November 22, a first alpha for the original PlayStation releases comes out too."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Version 1.0",
+        "en": "Version 1.0"
+      },
+      "text": {
+        "fr": "Le 12 décembre 2026 sort la version 1.0, avec le mode Seven Seals (explorer Toran librement et réunir sept sceaux pour entrer dans le palais), le mode Shuffle (difficulté des ennemis et des boss, trésors, boutiques, mort permanente en option) et un suivi PopTracker.",
+        "en": "On December 12, 2026, version 1.0 comes out, with the Seven Seals mode (explore Toran freely and gather seven seals to enter the palace), the Shuffle mode (enemy and boss difficulty, treasure, shops, optional Permanent Death) and PopTracker support."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "Stars of Destiny — site officiel",
+      "url": "https://suikodenrand.github.io/"
+    },
+    {
+      "label": "Stars of Destiny — générateur 0.8.14 (Suikoden I)",
+      "url": "https://suikodenrand.github.io/legacy/0.8.14/index.html"
+    },
+    {
+      "label": "GitHub — versions de suikodenrando",
+      "url": "https://github.com/suikodenrand/suikodenrando/releases"
+    }
+  ]
+}

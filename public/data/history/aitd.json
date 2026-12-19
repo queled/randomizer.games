@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "Alone in the Dark, dans sa version DOS de 1992, a son randomizer, réalisé par opusliews.",
+    "en": "Alone in the Dark, in its 1992 DOS release, has its randomizer, made by opusliews."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Le randomizer",
+        "en": "The randomizer"
+      },
+      "text": {
+        "fr": "Fin octobre 2026, opusliews publie un randomizer pour la version DOS de 1992. Il crée des seeds reproductibles, vérifie que le placement des objets permet de finir la partie et s'installe dans la copie GOG ou Steam du joueur. Le même outil installe les correctifs du moteur ReHaunted, du même auteur, et un pack de textures HD en option.",
+        "en": "In late October 2026, opusliews releases a randomizer for the 1992 DOS release. It makes reproducible seeds, checks that the item placement can be completed and installs into the player's own GOG or Steam copy. The same tool installs the fixes of the ReHaunted engine, by the same author, and an optional HD texture pack."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Sur ReHaunted 2.5",
+        "en": "On ReHaunted 2.5"
+      },
+      "text": {
+        "fr": "Le 1er novembre 2026, la version 31.3 passe sur ReHaunted 2.5.",
+        "en": "On November 1, 2026, version 31.3 moves to ReHaunted 2.5."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — AITD-Randomizer-And-Rehaunted-HD-Patcher",
+      "url": "https://github.com/opusliews/AITD-Randomizer-And-Rehaunted-HD-Patcher"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/opusliews/AITD-Randomizer-And-Rehaunted-HD-Patcher/releases"
+    }
+  ]
+}

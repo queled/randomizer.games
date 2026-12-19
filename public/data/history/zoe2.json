@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Zone of the Enders: The 2nd Runner, dans sa version M∀RS sur PC, a son randomizer : ADA, de misterproton864-spec.",
+    "en": "Zone of the Enders: The 2nd Runner, in its M∀RS PC release, has its randomizer: ADA, by misterproton864-spec."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Bêta expérimentale",
+        "en": "Experimental beta"
+      },
+      "text": {
+        "fr": "Le 17 novembre 2026, misterproton864-spec publie la première bêta expérimentale d'ADA, pour la version Steam de The 2nd Runner M∀RS. Il mélange les ennemis de l'histoire, les boss et les sous-armes obtenues, avec en option les niveaux et la santé des ennemis, la musique et les dialogues d'ADA, ainsi que les modes Boss Battles, Survival et Extra Missions. Des versions de test suivent jusqu'en décembre.",
+        "en": "On November 17, 2026, misterproton864-spec releases ADA's first experimental beta, for the Steam version of The 2nd Runner M∀RS. It shuffles story enemies, bosses and subweapon rewards, with optional enemy levels and health, music and ADA's dialogue, and the Boss Battles, Survival and Extra Missions modes. Test builds follow into December."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — ADA-ZOE2-Randomiser",
+      "url": "https://github.com/misterproton864-spec/ADA-ZOE2-Randomiser"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/misterproton864-spec/ADA-ZOE2-Randomiser/releases"
+    }
+  ]
+}

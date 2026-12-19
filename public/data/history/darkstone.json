@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "Darkstone a son randomizer, réalisé par bladesilburwolf-star, pour la version PlayStation puis aussi pour la version PC.",
+    "en": "Darkstone has its randomizer, made by bladesilburwolf-star, for the PlayStation release and then the PC release too."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Premières versions",
+        "en": "First builds"
+      },
+      "text": {
+        "fr": "Le 23 août 2026, bladesilburwolf-star publie une première version du randomizer, pour l'image disque PlayStation (USA) : un mélange de base, avec une interface en JavaFX. Les versions suivantes, publiées dans les jours qui suivent, ajoutent les donjons et intérieurs, le butin et les objets de quête, les palettes de couleurs, puis l'audio et la vidéo.",
+        "en": "On August 23, 2026, bladesilburwolf-star releases a first build of the randomizer, for the PlayStation (USA) disc image: a basic shuffle, with a JavaFX interface. The builds released over the following days add dungeons and interiors, loot and quest items, colour palettes, then audio and video."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Version PC",
+        "en": "PC version"
+      },
+      "text": {
+        "fr": "Le 14 septembre 2026, une nouvelle version 1.0 sépare la version PlayStation de la version PC, avec une interface revue, le mélange des modèles, des objets des donjons et des familles d'ennemis.",
+        "en": "On September 14, 2026, a new version 1.0 splits the PlayStation and PC versions, with a reworked interface and shuffles of models, dungeon objects and enemy families."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — darkstone_randomizer_fx",
+      "url": "https://github.com/bladesilburwolf-star/darkstone_randomizer_fx"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/bladesilburwolf-star/darkstone_randomizer_fx/releases"
+    }
+  ]
+}

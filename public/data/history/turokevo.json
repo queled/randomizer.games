@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Turok: Evolution est pris en charge, en aperçu, par Komodo Core Randomizer, un randomizer multi-jeux de bladesilburwolf-star pour des jeux Acclaim.",
+    "en": "Turok: Evolution is supported, as a preview, by Komodo Core Randomizer, a multi-game randomizer by bladesilburwolf-star for Acclaim games."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Komodo Core Randomizer",
+        "en": "Komodo Core Randomizer"
+      },
+      "text": {
+        "fr": "Le 14 septembre 2026, bladesilburwolf-star publie Komodo Core Randomizer 1.0, un outil commun à plusieurs jeux Acclaim (Turok, Shadow Man, South Park…). Turok 1, Turok 2 et Turok: Evolution y figurent en versions d'aperçu, comme Shadow Man.",
+        "en": "On September 14, 2026, bladesilburwolf-star releases Komodo Core Randomizer 1.0, one tool for several Acclaim games (Turok, Shadow Man, South Park…). Turok 1, Turok 2 and Turok: Evolution are included as early previews, as is Shadow Man."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — komodo_core_randomizer",
+      "url": "https://github.com/bladesilburwolf-star/komodo_core_randomizer"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/bladesilburwolf-star/komodo_core_randomizer/releases"
+    }
+  ]
+}

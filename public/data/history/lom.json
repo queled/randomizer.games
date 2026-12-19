@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "Legend of Mana, dans sa version PlayStation, a son randomizer : RandLom, de jupmorenor.",
+    "en": "Legend of Mana, in its PlayStation release, has its randomizer: RandLom, by jupmorenor."
+  },
+  "events": [
+    {
+      "date": "2024",
+      "title": {
+        "fr": "Débuts",
+        "en": "Beginnings"
+      },
+      "text": {
+        "fr": "En mars 2024, jupmorenor crée RandLom et publie une première version 0.0.5.",
+        "en": "In March 2024, jupmorenor creates RandLom and releases a first version 0.0.5."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Version 1.0",
+        "en": "Version 1.0"
+      },
+      "text": {
+        "fr": "Le 7 novembre 2026 sort la version 1.0 : une application de bureau, en anglais, espagnol et japonais, qui modifie l'image disque PlayStation du joueur. Elle mélange coffres, butin des ennemis, boutiques, artefacts, niveaux des terres et transitions entre les scènes, avec plusieurs modes, du mélange local au mélange global de toutes les sorties.",
+        "en": "On November 7, 2026, version 1.0 comes out: a desktop application, in English, Spanish and Japanese, that modifies the player's PlayStation disc image. It shuffles chests, enemy drops, shops, artifacts, land levels and scene transitions, with several modes, from a local shuffle to a global shuffle of every exit."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — randLom",
+      "url": "https://github.com/jupmorenor/randLom"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/jupmorenor/randLom/releases"
+    }
+  ]
+}

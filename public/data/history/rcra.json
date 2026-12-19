@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "Ratchet & Clank: Rift Apart, sur PC, a son randomizer, réalisé par ultramegaray0-lgtm.",
+    "en": "Ratchet & Clank: Rift Apart, on PC, has its randomizer, made by ultramegaray0-lgtm."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première bêta",
+        "en": "First beta"
+      },
+      "text": {
+        "fr": "Le 14 novembre 2026, ultramegaray0-lgtm publie la version 0.55 bêta, pour la version Steam du jeu. Armes, gadgets, armures et coordonnées des planètes sont mélangés entre boulons d'or, missions, activités annexes, capsules d'armure et boutique de Mme Zurkon ; un solveur vérifie que chaque seed peut être terminée.",
+        "en": "On November 14, 2026, ultramegaray0-lgtm releases version 0.55 beta, for the game's Steam version. Weapons, gadgets, armor and planet coordinates are shuffled across Gold Bolts, missions, side activities, armor pods and Ms. Zurkon's shop; a solver checks that every seed can be finished."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Version 1.5",
+        "en": "Version 1.5"
+      },
+      "text": {
+        "fr": "Le 18 décembre 2026 sort la version 1.5, toujours en bêta.",
+        "en": "On December 18, 2026, version 1.5 comes out, still in beta."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — RatchetRA",
+      "url": "https://github.com/ultramegaray0-lgtm/RatchetRA"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/ultramegaray0-lgtm/RatchetRA/releases"
+    }
+  ]
+}

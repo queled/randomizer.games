@@ -14,7 +14,7 @@
 #   players               joueurs et profils racetime.gg, comptes des participants (tous les jours)
 #   challonge-check       une requête pour savoir si le quota Challonge est revenu (tous les jours)
 #   backup                mongodump avec rotation                   (toutes les nuits)
-#   publish-assets        commite et pousse les jaquettes et histoires écrites sur le serveur (tous les jours, après archipelago)
+#   publish-assets        récupère les jaquettes et histoires poussées sur main, commite et pousse celles écrites sur le serveur (tous les jours, après archipelago)
 #   indexnow              signale à Bing, Yandex… les pages nouvelles ou modifiées du sitemap (tous les jours)
 #
 # Chaque tâche écrit dans $LOG_DIR/<tâche>.log (~/logs par défaut). Un verrou
@@ -132,12 +132,36 @@ run_backup() {
 # git pull ne bute pas sur ces fichiers et que le dépôt les garde.
 PUBLISHED_PATHS=(public/assets/covers public/data/history)
 
+# Commits de main pas encore déployés qui ne touchent que des jaquettes et des
+# histoires (histoires écrites par la tâche planifiée hebdomadaire) : récupérés
+# tout de suite, sans attendre un déploiement. Dès qu'il y a du code, rien ne
+# bouge. Un fichier écrit sur le serveur au même endroit bloque aussi la
+# récupération (git refuse de l'écraser) : on attend alors le déploiement.
+deploy_assets_only() {
+  local head base other
+  head="$(git rev-parse HEAD)"
+  base="$(git rev-parse origin/main)"
+  [ "$head" != "$base" ] || return 0
+  git merge-base --is-ancestor "$head" "$base" || return 0
+  other="$(git diff --name-only "$head" "$base" | grep -v -e '^public/assets/covers/' -e '^public/data/history/')"
+  if [ -n "$other" ]; then
+    log "main a des commits de code pas encore déployés : jaquettes et histoires récupérées au prochain déploiement"
+    return 0
+  fi
+  if git merge -q --ff-only "$base"; then
+    log "jaquettes et histoires de main récupérées : $(git rev-parse --short "$base")"
+  else
+    log "jaquettes et histoires de main non récupérées (fichiers du serveur au même endroit) : à déployer à la main"
+  fi
+}
+
 run_publish_assets() {
+  git fetch -q origin main || return 1
+  deploy_assets_only
   if [ -z "$(git status --porcelain -- "${PUBLISHED_PATHS[@]}")" ]; then
     log "rien à publier"
     return 0
   fi
-  git fetch -q origin main || return 1
   local head base
   head="$(git rev-parse HEAD)"
   base="$(git rev-parse origin/main)"

@@ -1,0 +1,145 @@
+{
+  "_comment": "Fiches examinées sans source exploitable pour une histoire : la tâche planifiée hebdomadaire ne les retente pas. Retirer une ligne pour la faire retenter.",
+  "games": {
+    "bm": {
+      "name": "Blaster Master",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "btsiiyh": {
+      "name": "Boktai: The Sun Is in Your Hand",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "cod": {
+      "name": "Curse of Darkness",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "ct3hr": {
+      "name": "Crazy Taxi 3: High Roller",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "dmw2": {
+      "name": "Digimon World 2",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "dr1": {
+      "name": "Dead Rising",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "ee": {
+      "name": "Empire Earth",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "loi": {
+      "name": "Lament of Innocence",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "mmbcc": {
+      "name": "Mega Man Battle Chip Challenge",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "mpr": {
+      "name": "Metroid Prime Remastered",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "nrftw": {
+      "name": "No Rest for the Wicked",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "omori": {
+      "name": "OMORI",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "opentyrian": {
+      "name": "OpenTyrian (Tyrian open source port)",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "pe2": {
+      "name": "Parasite Eve II",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "pg": {
+      "name": "Password Game",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "pkmnmdrrt": {
+      "name": "Pokémon Mystery Dungeon: Red Rescue Team",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "pmw2": {
+      "name": "Pac-Man World 2",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "rtw": {
+      "name": "Rome: Total War",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "sc": {
+      "name": "Super C (NES)",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "sf": {
+      "name": "Shining Force",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "soulofdreamer": {
+      "name": "Soul of Dreamer",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "sowg": {
+      "name": "Scourge of War: Gettysburg",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "sudoku": {
+      "name": "Sudoku",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "swat4": {
+      "name": "SWAT4",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "tetris": {
+      "name": "Tetris (NES Nintendo)",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "twrr": {
+      "name": "Total War: Rome Remastered",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "vardrain": {
+      "name": "vardrain--",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    },
+    "vrchat": {
+      "name": "VRChat",
+      "checked": "2026-10",
+      "reason": "sources insuffisantes lors de la passe d’octobre 2026"
+    }
+  }
+}

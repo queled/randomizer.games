@@ -220,7 +220,7 @@ router.get('/:id/tournaments', async (req, res, next) => {
   }
 });
 
-// Randomizer runs of speedrun marathons (GDQ), newest first
+// Randomizer runs of speedrun marathons (GDQ, ESA…), newest first
 router.get('/:id/marathon-runs', async (req, res, next) => {
   try {
     const { MarathonRun, Player } = require('../models');

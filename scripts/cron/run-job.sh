@@ -68,6 +68,7 @@ run_tournaments_discover() {
   timeout 5m node scripts/sync-alttpr-asyncs.js || status=$?
   timeout 10m node scripts/sync-alttpr-league.js --current || status=$?
   timeout 5m node scripts/sync-gdq-runs.js || status=$?
+  timeout 5m node scripts/sync-esa-runs.js || status=$?
   timeout 5m node scripts/sync-marathon-restreams.js || status=$?
   timeout 15m node scripts/discover-youtube-restreamers.js --max-searches 40 || status=$?
   return "$status"

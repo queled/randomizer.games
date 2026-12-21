@@ -662,9 +662,9 @@ raceSchema.index({ startedAt: -1 });
 playerSchema.index({ name: 1 });
 playerSchema.index({ aliases: 1 });
 
-// Randomizer runs of speedrun marathons (scripts/sync-gdq-runs.js), shown on the game page
+// Randomizer runs of speedrun marathons (scripts/sync-gdq-runs.js, sync-esa-runs.js), shown on the game page
 const marathonRunSchema = new mongoose.Schema({
-  // 'gdq'
+  // 'gdq', 'esa', 'youtube' (runs imported by hand)
   source: { type: String, required: true },
   // The run's id at the source
   externalId: { type: String, required: true },

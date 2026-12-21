@@ -267,7 +267,10 @@ app.use(async (req, res, next) => {
       // Always a path of this site: "//host" or "/\host" would leave it
       if (!/^\/(?![/\\])/.test(route.redirect)) return next();
       const query = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
-      return res.redirect(301, `${route.redirect}${query}`);
+      // In production the address starts with the site's own origin, so it
+      // cannot lead elsewhere; locally SITE_URL may name the production site
+      const origin = process.env.NODE_ENV === 'production' ? SITE_URL : '';
+      return res.redirect(301, `${origin}${route.redirect}${query}`);
     }
     const page = await seoPages.renderPage({ ...route, params: { ...req.query, ...route.params } }, SITE_URL);
     if (!page) return next();

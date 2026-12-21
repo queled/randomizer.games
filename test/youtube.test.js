@@ -123,3 +123,20 @@ test('late uploads without a schedule: the bracket\'s teams, else the series of 
     upload('v6', 'Alpha vs Bravo. Example Tournament', '2026-01-01T12:00:00Z')
   ], null, { races: mainRaces }).map(f => [f.video.id, f.roomUrl]).sort(), [['v4', '/game/f2'], ['v5', '/game/group']]);
 });
+
+test('a late upload of another kind of event, or naming a team\'s runner', () => {
+  const upload = (id, title, publishedAt) => ({ id, snippet: { title, publishedAt } });
+  const race = (url, startedAt, ...names) => ({ url, startedAt, entrants: names.map(userName => ({ userName })) });
+  const main = { name: 'Example Rando Main Tournament 2025' };
+  const races = [race('/game/one', '2025-05-01T20:00:00Z', 'Alpha', 'Bravo')];
+  assert.deepEqual(matchScheduleUploads(main, [upload('v1', 'Example Rando Crosskeys Tournament 2025: Alpha vs Bravo', '2025-08-01T12:00:00Z')], null, { races }), []);
+  assert.deepEqual(matchScheduleUploads(main, [upload('v2', 'Alpha vs Bravo. SGLIVE 2025 Example Rando', '2025-08-01T12:00:00Z')], null, { races }), []);
+
+  const league = {
+    name: 'Example Rando League Season 3',
+    matches: [{ raceUrls: ['/game/a', '/game/b'], player1: { name: 'Red Team' }, player2: { name: 'Blue Team' } }]
+  };
+  const leagueRaces = [race('/game/a', '2025-03-01T20:00:00Z', 'Alpha', 'Charlie'), race('/game/b', '2025-03-04T20:00:00Z', 'Bravo', 'Delta')];
+  assert.deepEqual(matchScheduleUploads(league, [upload('v3', 'Example Rando League Season 3 Week 1: Red Team (@Bravo) vs. Blue Team', '2025-03-10T12:00:00Z')],
+    null, { races: leagueRaces }).map(f => f.roomUrl), ['/game/b']);
+});

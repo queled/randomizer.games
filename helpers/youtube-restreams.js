@@ -5,7 +5,7 @@
  */
 
 const youtube = require('../services/youtube');
-const { normalizeName, titleFitsEvent, titleNamesRace } = require('./restream-titles');
+const { normalizeName, titleFitsEvent, titleNamesRace, countNamedPlayers } = require('./restream-titles');
 
 const SAME_RACE_MS = 3600 * 1000;
 // An upload comes within weeks of the race
@@ -126,6 +126,11 @@ const ROUND_GAME_RE = /\b(?:(?:semi|quarter)-?\s?finals?|finals?|playoffs?)\s*(?
 const REUPLOAD_MAX_GAP_S = 10;
 const PART_RE = /\bpart\s*(\d+)\b/i;
 const SEASON_RE = /\b(?:s|season|saison)\s?(\d{1,2})\b/i;
+// Kinds of event a title names, the tournament's name has to name too: "Crosskeys Tournament
+// 2021" is not the main tournament of 2021, "SGLIVE 2025" not the season's league
+const EVENT_KINDS = [/\bcross ?keys\b/, /\bkeysanity\b/, /\bboots\b/, /\bco-?op\b/, /\bx?d ?hunt\b/, /\bmystery\b/, /\bspoiler\b/,
+  /\bswordless\b/, /\bleague\b/, /\benemizer\b/, /\bno ?logic\b/, /\bmentor\b/, /\bmulti ?world\b/, /\bbingo\b/, /\brookie\b/,
+  /\bsg ?l(?:ive)?\s?(?:20)?\d*\b|\bspeedgaming live\b/];
 // Words of a tournament name that tell no tournament apart
 const GENERIC_WORDS = new Set(['the', 'tournament', 'tournoi', 'community', 'season', 'saison', 'league', 'open', 'cup', 'winter', 'spring', 'summer', 'fall', 'autumn', 'main', 'edition']);
 
@@ -153,6 +158,20 @@ function tournamentScore(title, name) {
   if (season && titleSeason && +season !== +titleSeason) return 0;
   const named = new Set(own.filter(w => words.some(t => t === w || (w.length >= 4 && t.startsWith(w))))).size;
   return named && named + (year && words.includes(year) ? 1 : 0) + (season && titleSeason ? 1 : 0);
+}
+
+// A title without the names of both sides ("I Like Big Boots" names no boots tournament)
+function withoutNames(title, names) {
+  return names.reduce((rest, name) => {
+    const escaped = String(name).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return escaped ? rest.replace(new RegExp(escaped, 'gi'), ' ') : rest;
+  }, String(title));
+}
+
+// The title names a kind of event the tournament's name does not give
+function otherEventKind(rest, name) {
+  const lowerName = String(name).toLowerCase();
+  return EVENT_KINDS.some(kind => kind.test(rest.toLowerCase()) && !kind.test(lowerName));
 }
 
 const roomPath = url => String(url || '').replace(/^https?:\/\/(?:www\.)?racetime\.gg/i, '').toLowerCase();
@@ -183,7 +202,8 @@ function scheduleEntries(tournament, language, races) {
     const urls = (m.raceUrls && m.raceUrls.length ? m.raceUrls : [m.raceUrl]).filter(Boolean);
     urls.forEach((url, i) => {
       const race = byRoom.get(roomPath(url));
-      if (race) fromMatches.push({ roomUrl: race.url, start: new Date(race.startedAt).getTime(), names, game: urls.length > 1 ? i + 1 : null });
+      if (race) fromMatches.push({ roomUrl: race.url, start: new Date(race.startedAt).getTime(), names, game: urls.length > 1 ? i + 1 : null,
+        players: (race.entrants || []).map(e => [e.userName]) });
     });
   }
   if (fromMatches.length) return fromMatches;
@@ -228,8 +248,10 @@ function matchScheduleUploads(tournament, videos, language, { races, taken } = {
     if ((part && +part[1] > 1) || !score) continue;
     const key = [...pairs.keys()].find(k => titleNamesRace(title, pairs.get(k)));
     if (!key) continue;
+    const rest = withoutNames(title, pairs.get(key).flat());
+    if (otherEventKind(rest, tournament.name)) continue;
     const list = byPair.get(key) || [];
-    list.push({ video, score, published: new Date(video.snippet.publishedAt).getTime(),
+    list.push({ video, score, rest, published: new Date(video.snippet.publishedAt).getTime(),
       game: +((title.match(GAME_RE) || title.match(ROUND_GAME_RE) || [])[1]) || null,
       length: seconds(video.contentDetails && video.contentDetails.duration) });
     byPair.set(key, list);
@@ -242,12 +264,17 @@ function matchScheduleUploads(tournament, videos, language, { races, taken } = {
       && Math.abs(v.length - o.length) <= REUPLOAD_MAX_GAP_S && v.game === o.game));
     const free = entries.filter(e => e.key === key);
     const fitsTime = (e, video) => e.start < video.published && video.published - e.start < SCHEDULE_UPLOAD_MAX_DELAY_MS;
-    const take = (video, index) => {
-      if (index >= 0) found.push({ roomUrl: free.splice(index, 1)[0].roomUrl, video: video.video, score: video.score });
+    // Among the races it may be, those of a player the title names (a team's runner)
+    const take = (video, fits, last) => {
+      const fitting = free.filter(e => fits(e) && fitsTime(e, video));
+      const named = fitting.filter(e => e.players && countNamedPlayers(video.rest, e.players));
+      const pool = named.length ? named : fitting;
+      const entry = last ? pool[pool.length - 1] : pool[0];
+      if (entry) found.push({ roomUrl: free.splice(free.indexOf(entry), 1)[0].roomUrl, video: video.video, score: video.score });
     };
     // A numbered game: of the last series before the upload (the playoffs after the regular season)
-    kept.filter(v => v.game).forEach(v => take(v, free.findLastIndex(e => e.game === v.game && fitsTime(e, v))));
-    kept.filter(v => !v.game).forEach(v => take(v, free.findIndex(e => fitsTime(e, v))));
+    kept.filter(v => v.game).forEach(v => take(v, e => e.game === v.game, true));
+    kept.filter(v => !v.game).forEach(v => take(v, () => true, false));
   }
   return found;
 }

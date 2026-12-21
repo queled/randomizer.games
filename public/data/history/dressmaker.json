@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "Dressmaker a son APWorld pour Archipelago, réalisé par Cocoayashi.",
+    "en": "Dressmaker has its APWorld for Archipelago, made by Cocoayashi."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version",
+        "en": "First release"
+      },
+      "text": {
+        "fr": "Le 14 novembre 2026, Cocoayashi publie la première version de l'APWorld de Dressmaker (v0.2.2). Il faut le jeu de l'éditeur Free Lives.",
+        "en": "On November 14, 2026, Cocoayashi publishes the first release of the Dressmaker APWorld (v0.2.2). It requires the game from publisher Free Lives."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Version 1.0.0",
+        "en": "Version 1.0.0"
+      },
+      "text": {
+        "fr": "Le 5 décembre 2026, la version 1.0.0 s'adapte à la mise à jour du jeu du 5 décembre et ajoute des vérifications liées aux tissus, activables ou non.",
+        "en": "On December 5, 2026, version 1.0.0 follows the game's December 5 update and adds fabric checks that can be turned on or off."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — DressmakerArchipelago",
+      "url": "https://github.com/Cocoayashi/DressmakerArchipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/Cocoayashi/DressmakerArchipelago/releases"
+    }
+  ]
+}

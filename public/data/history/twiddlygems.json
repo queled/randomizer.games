@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Twiddly Gems a son APWorld pour Archipelago, réalisé par mooinglemur.",
+    "en": "Twiddly Gems has its APWorld for Archipelago, made by mooinglemur."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Création et première version",
+        "en": "Creation and first release"
+      },
+      "text": {
+        "fr": "Le dépôt est créé le 4 octobre 2026, et sa première version publiée, la 0.1.1, sort le même jour. Twiddly Gems est un jeu de puzzle de type match-3 jouable dans un navigateur, qui est aussi un monde Archipelago.",
+        "en": "The repository is created on October 4, 2026, and its first published release, 0.1.1, comes out the same day. Twiddly Gems is a match-3 puzzle game playable in a browser that is also an Archipelago world."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — twiddlygems",
+      "url": "https://github.com/mooinglemur/twiddlygems"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/mooinglemur/twiddlygems/releases"
+    }
+  ]
+}

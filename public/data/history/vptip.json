@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "Viva Piñata: Trouble in Paradise a son APWorld pour Archipelago, réalisé par dlueben1.",
+    "en": "Viva Piñata: Trouble in Paradise has its APWorld for Archipelago, made by dlueben1."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Création du dépôt",
+        "en": "Repository created"
+      },
+      "text": {
+        "fr": "Le dépôt est créé le 18 octobre 2026. Selon son README, il apporte la prise en charge d'Archipelago au jeu grâce à ReTiP.",
+        "en": "The repository is created on October 18, 2026. According to its README, it brings Archipelago support to the game through ReTiP."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version alpha",
+        "en": "First alpha release"
+      },
+      "text": {
+        "fr": "Le 29 novembre 2026, dlueben1 publie la version 0.0.1-alpha, décrite comme instable car c'est la toute première : en théorie terminable, mais avec une première ébauche de la logique.",
+        "en": "On November 29, 2026, dlueben1 releases version 0.0.1-alpha, described as unstable because it is the very first: theoretically completable, but with a first draft of the logic."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Viva-Pinata-TiP-Archipelago",
+      "url": "https://github.com/dlueben1/Viva-Pinata-TiP-Archipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/dlueben1/Viva-Pinata-TiP-Archipelago/releases"
+    }
+  ]
+}

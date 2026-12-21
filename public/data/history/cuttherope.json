@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Cut the Rope a son APWorld pour Archipelago, réalisé par soopercool101.",
+    "en": "Cut the Rope has its APWorld for Archipelago, made by soopercool101."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version",
+        "en": "First release"
+      },
+      "text": {
+        "fr": "Le 27 novembre 2026, soopercool101 publie la version alpha 0.1.0 de l'APWorld de Cut the Rope, marquée « Initial release » dans ses notes.",
+        "en": "On November 27, 2026, soopercool101 releases alpha version 0.1.0 of the Cut the Rope APWorld, labeled \"Initial release\" in its notes."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Archipelago (fork de soopercool101)",
+      "url": "https://github.com/soopercool101/Archipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/soopercool101/Archipelago/releases"
+    }
+  ]
+}

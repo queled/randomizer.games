@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "Bomberman Land Touch! 2 a son APWorld pour Archipelago, réalisé par frieseca.",
+    "en": "Bomberman Land Touch! 2 has its APWorld for Archipelago, made by frieseca."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Création du dépôt",
+        "en": "Repository created"
+      },
+      "text": {
+        "fr": "Le dépôt de l'APWorld est créé le 13 novembre 2026, sous forme de fork d'Archipelago.",
+        "en": "The APWorld repository is created on November 13, 2026, as a fork of Archipelago."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Version 1.0.0",
+        "en": "Version 1.0.0"
+      },
+      "text": {
+        "fr": "Le 1er décembre 2026, frieseca publie la version 1.0.0. Elle permet de jouer le jeu complet, jusqu'à la sortie du palais maléfique et la cinématique de fin.",
+        "en": "On December 1, 2026, frieseca releases version 1.0.0. It supports playing through the full game, ending when leaving the evil palace and triggering the end cutscene."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — APBombermanLand2Touch",
+      "url": "https://github.com/frieseca/APBombermanLand2Touch"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/frieseca/APBombermanLand2Touch/releases"
+    }
+  ]
+}

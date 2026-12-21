@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "Sonic Generations a son APWorld pour Archipelago, réalisé par absoluteSpacehead.",
+    "en": "Sonic Generations has its APWorld for Archipelago, made by absoluteSpacehead."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première bêta",
+        "en": "First beta"
+      },
+      "text": {
+        "fr": "Le 11 février 2026, absoluteSpacehead publie la version 1.0-pre1, présentée comme la bêta initiale de l'APWorld.",
+        "en": "On February 11, 2026, absoluteSpacehead releases version 1.0-pre1, described as the initial beta of the APWorld."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Deuxième préversion",
+        "en": "Second pre-release"
+      },
+      "text": {
+        "fr": "Le 19 décembre 2026, la version 1.0-pre2 ajoute notamment les emplacements des actes défi, des boss en mode difficile et des anneaux étoiles rouges.",
+        "en": "On December 19, 2026, version 1.0-pre2 adds challenge act locations, hard mode boss locations and red star ring locations, among other things."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Archipelago (fork d'absoluteSpacehead)",
+      "url": "https://github.com/absoluteSpacehead/Archipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/absoluteSpacehead/Archipelago/releases"
+    }
+  ]
+}

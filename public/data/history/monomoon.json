@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "MONOMOON a son APWorld pour Archipelago, réalisé par chickentuna.",
+    "en": "MONOMOON has its APWorld for Archipelago, made by chickentuna."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Création du dépôt",
+        "en": "Repository created"
+      },
+      "text": {
+        "fr": "Le dépôt de l'APWorld de MONOMOON est créé le 16 novembre 2026.",
+        "en": "The MONOMOON APWorld repository is created on November 16, 2026."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Un mod compagnon",
+        "en": "A companion mod"
+      },
+      "text": {
+        "fr": "Le 19 décembre 2026, la version 0.2.0 est publiée avec un lien vers un mod de XuaTheGrate, compatible avec les versions 0.2.x.",
+        "en": "On December 19, 2026, version 0.2.0 is published with a link to a mod by XuaTheGrate, compatible with versions 0.2.x."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — MonomoonApworld",
+      "url": "https://github.com/chickentuna/MonomoonApworld"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/chickentuna/MonomoonApworld/releases"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Luftrausers a son APWorld pour Archipelago, réalisé par Lindenk.",
+    "en": "Luftrausers has its APWorld for Archipelago, made by Lindenk."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version jouable",
+        "en": "First playable release"
+      },
+      "text": {
+        "fr": "Le dépôt est créé le 8 novembre 2026. Le même jour, la version 0.1.0 est publiée, présentée comme la première itération jouable de l'APWorld.",
+        "en": "The repository is created on November 8, 2026. The same day, version 0.1.0 is published, described as the first playable iteration of the APWorld."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — luftrapelago",
+      "url": "https://github.com/Lindenk/luftrapelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/Lindenk/luftrapelago/releases"
+    }
+  ]
+}

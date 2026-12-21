@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Megabonk a son APWorld pour Archipelago, réalisé par Tuchan.",
+    "en": "Megabonk has its APWorld for Archipelago, made by Tuchan."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version publique",
+        "en": "First public release"
+      },
+      "text": {
+        "fr": "Le 29 novembre 2026, Tuchan publie la version 0.7.0 de Bonkipelago, présentée comme la première version publique.",
+        "en": "On November 29, 2026, Tuchan publishes version 0.7.0 of Bonkipelago, described as the first public release."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Bonkipelago",
+      "url": "https://github.com/Tuchan/Bonkipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/Tuchan/Bonkipelago/releases"
+    }
+  ]
+}

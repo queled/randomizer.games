@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "Gravity Circuit a son APWorld pour Archipelago, réalisé par MuratDev41.",
+    "en": "Gravity Circuit has its APWorld for Archipelago, made by MuratDev41."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version publique",
+        "en": "First public release"
+      },
+      "text": {
+        "fr": "Le 2 octobre 2026, MuratDev41 publie la version 0.9.0, sa première version publique. Le jeu se connecte lui-même au serveur Archipelago, sans client externe.",
+        "en": "On October 2, 2026, MuratDev41 releases version 0.9.0, the first public release. The game connects to the Archipelago server by itself, with no external client."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Version 1.0.0",
+        "en": "Version 1.0.0"
+      },
+      "text": {
+        "fr": "Le 23 novembre 2026, la version 1.0.0 introduit notamment le Knockback Link.",
+        "en": "On November 23, 2026, version 1.0.0 introduces the Knockback Link, among other things."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — gravity-circuit-ap",
+      "url": "https://github.com/MuratDev41/gravity-circuit-ap"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/MuratDev41/gravity-circuit-ap/releases"
+    }
+  ]
+}

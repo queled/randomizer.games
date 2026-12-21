@@ -5,7 +5,7 @@
 
 const express = require('express');
 const router = express.Router();
-const { recordView } = require('../services/audience');
+const { recordView, NOT_AUDIENCE_COOKIE } = require('../services/audience');
 
 const SITE_HOST = new URL(process.env.SITE_URL || 'https://randomizer.games').host;
 
@@ -15,8 +15,8 @@ const SITE_HOST = new URL(process.env.SITE_URL || 'https://randomizer.games').ho
 router.post('/', async (req, res) => {
   // Always answered at once: the page does not wait for it
   res.status(204).end();
-  // The admin's own browsing is not audience
-  if (req.cookies?.adminSession) return;
+  // The admin's own browsing is not audience, logged in or not
+  if (req.cookies?.adminSession || req.cookies?.[NOT_AUDIENCE_COOKIE]) return;
   const { path, referrer } = req.body || {};
   if (typeof path !== 'string' || path.length > 300) return;
   try {

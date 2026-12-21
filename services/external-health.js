@@ -1,6 +1,7 @@
 const axios = require('axios');
 const youtube = require('./youtube');
 const searchConsole = require('./search-console');
+const bingWebmaster = require('./bing-webmaster');
 const { getAppToken } = require('./twitch-vods');
 
 /**
@@ -86,6 +87,19 @@ const CHECKS = {
     } catch (error) {
       return { ...failure(error, 'accès refusé'), note };
     }
+  },
+
+  // The key must still open the verified site
+  async bingWebmaster() {
+    const note = 'accès au site vérifié';
+    if (!bingWebmaster.hasKey()) return { status: 'warning', detail: 'clé absente', note };
+    try {
+      await bingWebmaster.ping();
+      return { status: 'ok', note };
+    } catch (error) {
+      if (!error.response && !error.request) return { status: 'error', detail: 'site absent ou non vérifié', note };
+      return { ...failure(error, 'clé refusée'), note };
+    }
   }
 };
 
@@ -112,14 +126,15 @@ function challongeFromJob(job) {
 
 // In the order of the monitoring page
 async function getExternalHealth(jobs = []) {
-  const [racetime, startgg, twitch, youtubeState, searchConsoleState] = await Promise.all(['racetime', 'startgg', 'twitch', 'youtube', 'searchConsole'].map(cached));
+  const [racetime, startgg, twitch, youtubeState, searchConsoleState, bingState] = await Promise.all(['racetime', 'startgg', 'twitch', 'youtube', 'searchConsole', 'bingWebmaster'].map(cached));
   return [
     { name: 'racetime.gg API', ...racetime },
     { name: 'Challonge API', ...challongeFromJob(jobs.find(job => job.name === 'challonge-check')) },
     { name: 'start.gg API', ...startgg },
     { name: 'Twitch API', ...twitch },
     { name: 'YouTube API', ...youtubeState },
-    { name: 'Search Console API', ...searchConsoleState }
+    { name: 'Search Console API', ...searchConsoleState },
+    { name: 'Bing Webmaster API', ...bingState }
   ];
 }
 

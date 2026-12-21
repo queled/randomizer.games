@@ -163,4 +163,7 @@ async function summarize(days, now = new Date()) {
   };
 }
 
-module.exports = { isBot, deviceOf, browserOf, dayOf, referrerOf, describeView, recordView, summarize };
+// Set on a browser the admin used (routes/admin.js): its views are not counted
+const NOT_AUDIENCE_COOKIE = 'notAudience';
+
+module.exports = { NOT_AUDIENCE_COOKIE, isBot, deviceOf, browserOf, dayOf, referrerOf, describeView, recordView, summarize };

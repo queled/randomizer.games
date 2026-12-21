@@ -32,7 +32,9 @@ const { buildCategoryQuery, buildCategoryResolutionContext } = require('../helpe
 const { MULTIWORLD_CATEGORIES } = require('../helpers/multiworld-races');
 const { validateObjectId } = require('../middleware/security');
 const audience = require('../services/audience');
+const { NOT_AUDIENCE_COOKIE } = audience;
 const searchConsole = require('../services/search-console');
+const bingWebmaster = require('../services/bing-webmaster');
 const crawlLog = require('../services/crawl-log');
 
 function escapeRegex(value) {
@@ -64,6 +66,17 @@ router.use('/games', (req, res, next) => {
 });
 
 // ==================== AUTH ====================
+
+// A browser the admin used is never counted in the audience, even logged out
+// (routes/audience.js); renewed at each visit of the admin
+function markNotAudience(res) {
+  res.cookie(NOT_AUDIENCE_COOKIE, '1', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 365 * 24 * 60 * 60 * 1000
+  });
+}
 
 /**
  * POST /api/admin/login
@@ -98,6 +111,7 @@ router.post('/login', adminLoginLimiter, async (req, res, next) => {
     sameSite: 'strict',
     maxAge: 24 * 60 * 60 * 1000 // 24 hours
   });
+  markNotAudience(res);
   
   res.json({ 
     success: true, 
@@ -129,6 +143,7 @@ router.post('/logout', requireAdmin, async (req, res, next) => {
  * Check if current session is valid
  */
 router.get('/session', requireAdmin, (req, res) => {
+  markNotAudience(res);
   res.json({ 
     valid: true, 
     session: {
@@ -944,6 +959,22 @@ router.get('/search-console', requireAdmin, async (req, res, next) => {
   } catch (error) {
     // The audience of the site shows without Google
     if (error.response || error.request) return res.status(502).json({ error: 'Search Console unavailable' });
+    next(error);
+  }
+});
+
+/**
+ * GET /api/admin/bing-webmaster?days=30
+ * Bing Search figures of the site, for the Audience tab. A day asks for the week,
+ * as for Google.
+ */
+router.get('/bing-webmaster', requireAdmin, async (req, res, next) => {
+  try {
+    const days = [7, 30, 90, 365].includes(Number(req.query.days)) ? Number(req.query.days) : Number(req.query.days) === 1 ? 7 : 30;
+    res.json(await bingWebmaster.summarize(days));
+  } catch (error) {
+    // The audience of the site shows without Bing
+    if (error.response || error.request) return res.status(502).json({ error: 'Bing Webmaster Tools unavailable' });
     next(error);
   }
 });

@@ -4035,7 +4035,7 @@ const admin = {
       <div class="card mt-4">
         <h3 class="card-title">📅 Visites par jour</h3>
         ${this.renderAudienceDays(data)}
-        <p class="text-muted audience-note">Mesure sans cookie depuis le ${new Date(data.firstViewAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. Une visite = un visiteur sur une journée ; robots et navigation de l’admin exclus.</p>
+        <p class="text-muted audience-note">Mesure sans cookie depuis le ${new Date(data.firstViewAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. Une visite = un visiteur sur une journée  ; robots et navigateurs de l’admin exclus, même déconnectés.</p>
       </div>`;
 
     document.getElementById('audience-details').innerHTML = `
@@ -4085,8 +4085,9 @@ const admin = {
     chart.addEventListener('mouseleave', () => { tooltip.hidden = true; });
   },
 
-  // Google under the audience, loaded apart: Search Console and the crawl log each
-  // show without the other, and an answer for another period is dropped
+  // Google and Bing under the audience, loaded apart: Search Console, Bing Webmaster
+  // Tools and the crawl log each show without the others, and an answer for another
+  // period is dropped
   async loadSearchConsole(days) {
     const container = document.getElementById('audience-search');
     const get = async (path) => {
@@ -4094,14 +4095,31 @@ const admin = {
       if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
       return response.json();
     };
-    const [search, crawl] = await Promise.allSettled([get('/api/admin/search-console'), get('/api/admin/crawlers')]);
+    const [search, bing, crawl] = await Promise.allSettled([get('/api/admin/search-console'), get('/api/admin/bing-webmaster'), get('/api/admin/crawlers')]);
     if (document.getElementById('audience-days').value !== days) return;
     if (search.status === 'rejected') console.error('Error loading Search Console:', search.reason);
+    if (bing.status === 'rejected') console.error('Error loading Bing Webmaster Tools:', bing.reason);
     if (crawl.status === 'rejected') console.error('Error loading crawlers:', crawl.reason);
-    container.innerHTML = this.renderGoogle(
-      search.status === 'fulfilled' ? search.value : { failed: true },
-      crawl.status === 'fulfilled' ? crawl.value : null
-    );
+    const crawlData = crawl.status === 'fulfilled' ? crawl.value : null;
+    container.innerHTML = this.renderGoogle(search.status === 'fulfilled' ? search.value : { failed: true }, crawlData)
+      + this.renderBing(bing.status === 'fulfilled' ? bing.value : { failed: true }, crawlData);
+  },
+
+  // What the Google and Bing blocks share: dates, numbers, tables of queries or pages
+  searchHelpers() {
+    const dayLabel = (day, opts = {}) => new Date(`${day}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC', ...opts });
+    const decimal = value => value === null || value === undefined ? '–' : value.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const count = value => value === null || value === undefined ? '–' : this.formatNumber(value);
+    const cell = value => value ? this.formatNumber(value) : '<span class="text-muted">·</span>';
+    const read = r => r?.distinct ? `<span title="${this.formatNumber(r.pages)} lectures de pages, ${this.formatNumber(r.api)} appels à l’API pendant le rendu">${this.formatNumber(r.distinct)}</span>` : cell(0);
+    const table = (rows, head, label) => rows.length ? `
+      <div class="table-container search-table-wrap"><table class="table table-plain search-table">
+        <thead><tr><th>${head}</th><th class="table-number"><span class="th-full">Affichages</span><span class="th-short" title="Affichages">Affich.</span></th><th class="table-number">Clics</th><th class="table-number"><span class="th-full">Position</span><span class="th-short" title="Position moyenne">Pos.</span></th></tr></thead>
+        <tbody>${rows.map(r => `<tr><td class="search-key">${label(r.key)}</td><td class="table-number">${this.formatNumber(r.impressions)}</td><td class="table-number">${this.formatNumber(r.clicks)}</td><td class="table-number">${decimal(r.position)}</td></tr>`).join('')}</tbody>
+      </table></div>` : '<p class="text-muted">Rien sur la période</p>';
+    const path = (url) => { try { return new URL(url).pathname; } catch { return url; } };
+    const pageLink = k => `<a href="${this.escapeHtml(k)}" target="_blank" rel="noopener">${this.escapeHtml(path(k))}</a>`;
+    return { dayLabel, decimal, count, cell, read, table, pageLink };
   },
 
   // Google, step by step: pages read by its crawler, shown in its results, clicked,
@@ -4111,9 +4129,7 @@ const admin = {
     if (!hasSearch && !crawl) {
       return search.failed ? '<div class="card"><h3 class="card-title">🔎 Google</h3><p class="text-muted">Search Console et le suivi des robots ne répondent pas pour l’instant.</p></div>' : '';
     }
-    const dayLabel = (day, opts = {}) => new Date(`${day}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC', ...opts });
-    const decimal = value => value === null || value === undefined ? '–' : value.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    const count = value => value === null || value === undefined ? '–' : this.formatNumber(value);
+    const { dayLabel, decimal, count, cell, read, table, pageLink } = this.searchHelpers();
     const total = hasSearch ? search.total : null;
     const googleCrawl = crawl?.totals.find(t => t.engine === 'google');
     const googleVisits = crawl ? crawl.googleVisits.reduce((sum, d) => sum + d.visits, 0) : null;
@@ -4122,12 +4138,10 @@ const admin = {
     // Days with anything, latest first
     const byDay = new Map();
     const row = day => byDay.get(day) || byDay.set(day, { day }).get(day);
-    for (const r of crawl?.daily || []) if (r.engine === 'google' || r.engine === 'bing') row(r.day)[r.engine] = r;
+    for (const r of crawl?.daily || []) if (r.engine === 'google') row(r.day).google = r;
     for (const r of hasSearch ? search.daily : []) if (r.impressions || r.clicks) row(r.key).search = r;
     for (const r of crawl?.googleVisits || []) row(r.day).visits = r.visits;
     const days = [...byDay.values()].sort((x, y) => y.day.localeCompare(x.day));
-    const cell = value => value ? this.formatNumber(value) : '<span class="text-muted">·</span>';
-    const read = r => r?.distinct ? `<span title="${this.formatNumber(r.pages)} lectures de pages, ${this.formatNumber(r.api)} appels à l’API pendant le rendu">${this.formatNumber(r.distinct)}</span>` : cell(0);
 
     const REGIONS = {
       fra: 'FR', bel: 'BE', che: 'CH', can: 'CA', lux: 'LU', usa: 'US', gbr: 'GB', irl: 'IE', aus: 'AU', nzl: 'NZ',
@@ -4139,12 +4153,6 @@ const admin = {
     };
     const countries = new Intl.DisplayNames(['fr'], { type: 'region' });
     const countryLabel = code => REGIONS[code] ? countries.of(REGIONS[code]) : code.toUpperCase();
-    const table = (rows, head, label) => rows.length ? `
-      <div class="table-container search-table-wrap"><table class="table table-plain search-table">
-        <thead><tr><th>${head}</th><th class="table-number"><span class="th-full">Affichages</span><span class="th-short" title="Affichages">Affich.</span></th><th class="table-number">Clics</th><th class="table-number"><span class="th-full">Position</span><span class="th-short" title="Position moyenne">Pos.</span></th></tr></thead>
-        <tbody>${rows.map(r => `<tr><td class="search-key">${label(r.key)}</td><td class="table-number">${this.formatNumber(r.impressions)}</td><td class="table-number">${this.formatNumber(r.clicks)}</td><td class="table-number">${decimal(r.position)}</td></tr>`).join('')}</tbody>
-      </table></div>` : '<p class="text-muted">Rien sur la période</p>';
-    const path = (url) => { try { return new URL(url).pathname; } catch { return url; } };
     const sitemap = hasSearch ? search.sitemap : null;
 
     return `
@@ -4180,7 +4188,6 @@ const admin = {
             <th class="table-number"><span class="th-full">Affichages</span><span class="th-short" title="Affichages dans Google">Affich.</span></th>
             <th class="table-number">Clics</th>
             <th class="table-number"><span class="th-full">Visites</span><span class="th-short" title="Visites venues de Google">Visites</span></th>
-            <th class="table-number"><span class="th-full">Bing : lues</span><span class="th-short" title="Pages différentes lues par Bing">Bing</span></th>
           </tr></thead>
           <tbody>${days.map(d => `<tr>
             <td class="google-day">${dayLabel(d.day, { weekday: 'short' })}</td>
@@ -4188,10 +4195,9 @@ const admin = {
             <td class="table-number">${cell(d.search?.impressions)}</td>
             <td class="table-number">${cell(d.search?.clicks)}</td>
             <td class="table-number">${cell(d.visits)}</td>
-            <td class="table-number">${read(d.bing)}</td>
           </tr>`).join('')}</tbody>
         </table></div>` : '<p class="text-muted">Rien sur la période</p>'}
-        <p class="text-muted audience-note">Une page doit d’abord être lue par Google, puis indexée, avant d’être affichée dans ses résultats. « Pages lues » ne compte que les robots dont l’adresse appartient vraiment à Google ou à Bing (beaucoup de scanners se font passer pour Googlebot), depuis le 24 novembre 2026. Jours de Google (heure du Pacifique) ; affichages et clics arrivent avec un à deux jours de retard.</p>
+        <p class="text-muted audience-note">Une page doit d’abord être lue par Google, puis indexée, avant d’être affichée dans ses résultats. « Pages lues » ne compte que les robots dont l’adresse appartient vraiment à Google (beaucoup de scanners se font passer pour Googlebot), depuis le 24 novembre 2026. Jours de Google (heure du Pacifique) ; affichages et clics arrivent avec un à deux jours de retard.</p>
       </div>
 
       ${hasSearch ? `
@@ -4202,7 +4208,7 @@ const admin = {
         </div>
         <div class="card">
           <h3 class="card-title">📄 Pages affichées</h3>
-          ${table(search.pages, 'Page', k => `<a href="${this.escapeHtml(k)}" target="_blank" rel="noopener">${this.escapeHtml(path(k))}</a>`)}
+          ${table(search.pages, 'Page', pageLink)}
         </div>
         <div class="card">
           <h3 class="card-title">🌍 Pays</h3>
@@ -4211,6 +4217,92 @@ const admin = {
       </div>
       <p class="text-muted audience-note">Chiffres de Google Search Console, relus une fois par heure. Google ne détaille pas les recherches trop rares : leur total peut être inférieur aux affichages.${sitemap?.submitted ? ` Sitemap : ${this.formatNumber(sitemap.submitted)} pages envoyées${sitemap.lastDownloaded ? `, lu par Google le ${new Date(sitemap.lastDownloaded).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : ''}.` : ''}</p>` : `
       <p class="text-muted audience-note">${search.failed ? 'Search Console ne répond pas pour l’instant : affichages et clics manquent.' : 'Search Console n’est pas configurée.'}</p>`}`;
+  },
+
+  // Bing, step by step as for Google. Its results also feed DuckDuckGo, Yahoo and
+  // Ecosia: the visits count them all
+  renderBing(bing, crawl) {
+    const hasBing = bing.configured === true;
+    if (!hasBing && !crawl) {
+      return bing.failed ? '<div class="card mt-4"><h3 class="card-title">🔎 Bing</h3><p class="text-muted">Bing Webmaster Tools et le suivi des robots ne répondent pas pour l’instant.</p></div>' : '';
+    }
+    const { dayLabel, decimal, count, cell, read, table, pageLink } = this.searchHelpers();
+    const total = hasBing ? bing.total : null;
+    const bingCrawl = crawl?.totals.find(t => t.engine === 'bing');
+    const bingVisits = crawl?.bingVisits ? crawl.bingVisits.reduce((sum, d) => sum + d.visits, 0) : null;
+    const crawlSince = crawl?.since && crawl.since > crawl.from ? `depuis le ${dayLabel(crawl.since, { month: 'long' })}` : 'pages différentes';
+
+    // Days with anything, latest first. Crawl and visits are in Google's days
+    // (Pacific time), Bing's figures in UTC days: close enough side by side
+    const byDay = new Map();
+    const row = day => byDay.get(day) || byDay.set(day, { day }).get(day);
+    for (const r of crawl?.daily || []) if (r.engine === 'bing') row(r.day).bing = r;
+    for (const r of hasBing ? bing.daily : []) row(r.key).search = r;
+    for (const r of crawl?.bingVisits || []) row(r.day).visits = r.visits;
+    const days = [...byDay.values()].sort((x, y) => y.day.localeCompare(x.day));
+    const sitemap = hasBing ? bing.sitemap : null;
+    const sitemapNote = !sitemap?.count ? ' Aucun sitemap n’est déclaré chez Bing.'
+      : sitemap.lastCrawled ? ` Sitemap : ${this.formatNumber(sitemap.urls)} pages trouvées, lu par Bing le ${new Date(sitemap.lastCrawled).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}.`
+      : ' Sitemap déclaré, pas encore lu par Bing.';
+
+    return `
+      <div class="section-header mt-4">
+        <h2 class="section-title">🔎 Bing : de l’exploration à la visite</h2>
+        ${hasBing ? `<span class="text-muted">du ${dayLabel(bing.startDate)} au ${dayLabel(bing.endDate)}</span>` : ''}
+      </div>
+      <div class="stats-grid google-steps">
+        <div class="stat-card"><div class="stat-icon">🕷️</div><div>
+          <div class="stat-value">${count(bingCrawl ? bingCrawl.distinct : crawl ? 0 : null)}</div><div class="stat-label">Pages lues par Bing</div>
+          <div class="stat-sub">${crawl ? crawlSince : 'suivi indisponible'}</div>
+        </div></div>
+        <div class="stat-card"><div class="stat-icon">👁️</div><div>
+          <div class="stat-value">${count(total?.impressions)}</div><div class="stat-label">Affichages</div>
+          <div class="stat-sub">${total ? (total.position ? `position moyenne ${decimal(total.position)}` : 'dans Bing') : bing.failed ? 'Bing ne répond pas' : 'non configuré'}</div>
+        </div></div>
+        <div class="stat-card"><div class="stat-icon">🖱️</div><div>
+          <div class="stat-value">${count(total?.clicks)}</div><div class="stat-label">Clics</div>
+          <div class="stat-sub">${total?.impressions ? `${decimal(100 * total.clicks / total.impressions)} % des affichages` : ''}</div>
+        </div></div>
+        <div class="stat-card"><div class="stat-icon">🚪</div><div>
+          <div class="stat-value">${count(bingVisits)}</div><div class="stat-label">Visites venues de Bing</div>
+          <div class="stat-sub">avec DuckDuckGo, Yahoo, Ecosia</div>
+        </div></div>
+      </div>
+
+      <div class="card mt-4">
+        <h3 class="card-title">📆 Jour par jour</h3>
+        ${days.length ? `<div class="table-container search-table-wrap"><table class="table table-plain search-table google-days">
+          <thead><tr>
+            <th>Jour</th>
+            <th class="table-number"><span class="th-full">Pages lues</span><span class="th-short" title="Pages différentes lues par Bing">Lues</span></th>
+            <th class="table-number"><span class="th-full">Affichages</span><span class="th-short" title="Affichages dans Bing">Affich.</span></th>
+            <th class="table-number">Clics</th>
+            <th class="table-number"><span class="th-full">Visites</span><span class="th-short" title="Visites venues de Bing, DuckDuckGo, Yahoo ou Ecosia">Visites</span></th>
+          </tr></thead>
+          <tbody>${days.map(d => `<tr>
+            <td class="google-day">${dayLabel(d.day, { weekday: 'short' })}</td>
+            <td class="table-number">${read(d.bing)}</td>
+            <td class="table-number">${cell(d.search?.impressions)}</td>
+            <td class="table-number">${cell(d.search?.clicks)}</td>
+            <td class="table-number">${cell(d.visits)}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>` : '<p class="text-muted">Rien sur la période</p>'}
+        <p class="text-muted audience-note">DuckDuckGo, Yahoo et Ecosia affichent les résultats de Bing : les visites venues d’eux sont comptées avec celles de Bing, mais leurs affichages et clics n’apparaissent pas dans Bing Webmaster Tools. Bing envoie ses chiffres avec deux ou trois jours de retard.</p>
+      </div>
+
+      ${hasBing ? `
+      <div class="stats-columns mt-4">
+        <div class="card">
+          <h3 class="card-title">💬 Recherches</h3>
+          ${table(bing.queries, 'Recherche', k => this.escapeHtml(k))}
+        </div>
+        <div class="card">
+          <h3 class="card-title">📄 Pages affichées</h3>
+          ${table(bing.pages, 'Page', pageLink)}
+        </div>
+      </div>
+      <p class="text-muted audience-note">Chiffres de Bing Webmaster Tools, relus une fois par heure. Bing compte les recherches et les pages par semaine : les semaines à cheval sur le début de la période sont comptées en entier. Il ne donne pas de répartition par pays.${sitemapNote}</p>` : `
+      <p class="text-muted audience-note">${bing.failed ? 'Bing Webmaster Tools ne répond pas pour l’instant : affichages et clics manquent.' : 'Bing Webmaster Tools n’est pas configuré.'}</p>`}`;
   },
 
   // Columns of visits per day, days without visits included

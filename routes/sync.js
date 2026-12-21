@@ -233,6 +233,9 @@ router.post('/race', async (req, res, next) => {
   try {
     const { category, raceId, tournamentId } = req.body;
     if (!category || !raceId) return res.status(400).json({ error: 'category and raceId required' });
+    if (typeof category !== 'string' || typeof raceId !== 'string' || (tournamentId && typeof tournamentId !== 'string')) {
+      return res.status(400).json({ error: 'category, raceId and tournamentId must be strings' });
+    }
 
     const raceData = await racetimeAPI.getRace(category, raceId);
     if (!raceData) return res.status(404).json({ error: 'race not found' });

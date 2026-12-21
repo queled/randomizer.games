@@ -287,6 +287,10 @@ async function applyQualifiers({ tournament, raceUrls, Race, Player }) {
   const errors = [];
 
   for (const raceUrl of raceUrls) {
+    if (typeof raceUrl !== 'string') {
+      errors.push('Invalid race URL');
+      continue;
+    }
     try {
       let race = await Race.findOne({ url: raceUrl });
       if (!race) {

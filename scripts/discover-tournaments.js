@@ -33,6 +33,7 @@ const { Game, Tournament, Match, Race, DiscoverySkip } = require('../models');
 const StartGGAPI = require('../services/startgg');
 const challongeAPI = require('../services/challonge');
 const findGameForTournament = require('../helpers/find-game-for-tournament');
+const { removeTags } = require('../helpers/remove-tags');
 const { playerKey, findProbableDuplicate, startggExclusion } = require('../helpers/tournament-duplicates');
 const duplicates = require('../helpers/tournament-duplicates');
 const findChallongeDuplicate = args => duplicates.findChallongeDuplicate(Tournament, args);
@@ -822,7 +823,7 @@ async function fetchSpeedGamingBrackets() {
 
   const entries = [];
   for (const block of String(html).matchAll(/<p>([\s\S]*?)<\/p>/gi)) {
-    const title = decodeEntities((block[1].match(/<a[^>]*>([\s\S]*?)<\/a>/i) || [])[1] || '').replace(/<[^>]+>/g, '').trim();
+    const title = removeTags(decodeEntities((block[1].match(/<a[^>]*>([\s\S]*?)<\/a>/i) || [])[1] || '')).trim();
     for (const anchor of block[1].matchAll(/<a[^>]+href="([^"]*)"[^>]*>\s*Bracket\/standings\s*<\/a>/gi)) {
       // One href can hold several brackets ("Upper: <url> - Middle: <url>"): they share the event title as group
       const links = [...decodeEntities(anchor[1]).matchAll(/(?:([A-Za-z][A-Za-z ]*?):\s*)?(https?:\/\/[^\s"'<>]+)/g)];

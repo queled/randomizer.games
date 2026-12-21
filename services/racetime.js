@@ -29,7 +29,7 @@ class RacetimeAPI {
       );
       return this.formatRace(response.data);
     } catch (error) {
-      console.error(`Error fetching race ${category}/${raceId}:`, error.message);
+      console.error('Error fetching race %s/%s:', category, raceId, error.message);
       throw error;
     }
   }
@@ -91,7 +91,7 @@ class RacetimeAPI {
         numPages: data.num_pages || null
       };
     } catch (error) {
-      console.error(`❌ Error fetching races for ${category} page ${page}:`, error.message);
+      console.error('❌ Error fetching races for %s page %s:', category, page, error.message);
       if (error.response) {
         console.error(`   Status: ${error.response.status}`);
         console.error(`   Content-Type: ${error.response.headers['content-type']}`);

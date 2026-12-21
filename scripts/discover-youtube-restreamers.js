@@ -55,6 +55,17 @@ const MANUAL_CHANNELS = {
 // Searches of a tournament: its name, then with each restream language
 const QUERY_LANGUAGES = ['', 'français', 'deutsch', 'español', 'português'];
 
+// A channel handle given as "@name", "name" or the address of its page
+function handleOf(value) {
+  const text = value.trim();
+  try {
+    const url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
+    const host = url.hostname.toLowerCase().replace(/^(?:www|m)\./, '');
+    if (host === 'youtube.com') return url.pathname.replace(/^\/+/, '').replace(/^@/, '');
+  } catch { /* not an address */ }
+  return text.replace(/^@/, '');
+}
+
 function parseArgs() {
   const args = process.argv.slice(2);
   const opts = { dryRun: false, maxSearches: 45, revalidate: false, rejected: false, handles: [] };
@@ -64,7 +75,7 @@ function parseArgs() {
       case '--revalidate': opts.revalidate = true; break;
       case '--rejected': opts.rejected = true; break;
       case '--max-searches': opts.maxSearches = Math.max(0, parseInt(args[++i], 10) || 0); break;
-      case '--handles': opts.handles = String(args[++i] || '').split(',').map(h => h.trim().replace(/^.*youtube\.com\//i, '').replace(/^@/, '')).filter(Boolean); break;
+      case '--handles': opts.handles = String(args[++i] || '').split(',').map(handleOf).filter(Boolean); break;
     }
   }
   return opts;

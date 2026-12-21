@@ -15,6 +15,7 @@
  */
 
 const axios = require('axios');
+const { removeTags } = require('../helpers/remove-tags');
 
 const SITES = {
   midos: { key: 'midos', name: "Mido's House", baseUrl: 'https://midos.house' },
@@ -66,7 +67,7 @@ function decodeEntities(str) {
 }
 
 function stripTags(html) {
-  return decodeEntities(String(html || '').replace(/<[^>]*>/g, '')).trim();
+  return decodeEntities(removeTags(html)).trim();
 }
 
 function eventUrl(siteKey, series, event) {

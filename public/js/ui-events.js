@@ -73,7 +73,8 @@
     if (!img || img.tagName !== 'IMG') return;
 
     var fallbackSrc = img.getAttribute('data-fallback-src');
-    if (fallbackSrc) {
+    // An image only: inline picture, web address or path of this site
+    if (fallbackSrc && /^(?:data:image\/|https?:\/\/|\/(?![/\\]))/i.test(fallbackSrc)) {
       img.removeAttribute('data-fallback-src'); // only once, like this.onerror=null
       img.src = fallbackSrc;
       return;

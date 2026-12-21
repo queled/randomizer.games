@@ -130,6 +130,9 @@ function mergeCategories(target, source) {
  * Returns the number of resources added to the target.
  */
 async function mergeGames(targetId, sourceId) {
+  if (typeof targetId !== 'string' || typeof sourceId !== 'string') {
+    throw Object.assign(new Error('Game ids must be strings'), { status: 400 });
+  }
   if (sourceId === targetId) throw Object.assign(new Error('Cannot merge a game with itself'), { status: 400 });
 
   const [target, source] = await Promise.all([
@@ -183,6 +186,9 @@ async function mergeGames(targetId, sourceId) {
  * Changes a game's id (immutable in the schema) and the tournaments that point to it.
  */
 async function changeGameId(oldId, newId) {
+  if (typeof oldId !== 'string' || typeof newId !== 'string') {
+    throw Object.assign(new Error('Game ids must be strings'), { status: 400 });
+  }
   if (await Game.exists({ id: newId })) {
     throw Object.assign(new Error(`A game with ID "${newId}" already exists`), { status: 409 });
   }

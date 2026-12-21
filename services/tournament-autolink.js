@@ -766,6 +766,11 @@ async function applyAutoLinkProposals({ tournament, proposals, Race, Match }) {
   const touchedStartggSetIds = new Set();
 
   for (const proposal of proposals) {
+    // Proposals may come back from the admin page: only plain strings reach the queries
+    if (typeof proposal?.raceUrl !== 'string') {
+      errors.push('Invalid race URL');
+      continue;
+    }
     try {
       const race = await Race.findOne({ url: proposal.raceUrl });
       if (!race) {
@@ -790,7 +795,7 @@ async function applyAutoLinkProposals({ tournament, proposals, Race, Match }) {
         }
 
         if (proposal.replacesRaceUrl) {
-          const replaced = await Race.findOne({ url: proposal.replacesRaceUrl });
+          const replaced = typeof proposal.replacesRaceUrl === 'string' ? await Race.findOne({ url: proposal.replacesRaceUrl }) : null;
           if (!replaced || String(replaced.startggSetId || '') !== String(embeddedMatch.startggSetId) || !(Number(replaced.matchConfidence) < MANUAL_LINK_CONFIDENCE)) {
             errors.push(`Race ${proposal.replacesRaceUrl} can no longer be replaced on match ${proposal.matchId}`);
             continue;
@@ -840,7 +845,7 @@ async function applyAutoLinkProposals({ tournament, proposals, Race, Match }) {
         tournamentDirty = true;
         touchedStartggSetIds.add(String(embeddedMatch.startggSetId || proposal.matchId || ''));
       } else {
-        const matchDoc = await Match.findById(proposal.matchId);
+        const matchDoc = typeof proposal.matchId === 'string' ? await Match.findById(proposal.matchId) : null;
         if (!matchDoc) {
           errors.push(`Match ${proposal.matchId} not found`);
           continue;

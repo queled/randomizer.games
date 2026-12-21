@@ -1077,7 +1077,7 @@ async function fetchRacetimeLiveStreamsForGame(gameDoc, gameIdLower) {
     }
     return streams;
   } catch (error) {
-    console.warn(`Racetime live augmentation failed for ${gameIdLower}:`, error?.message || error);
+    console.warn('Racetime live augmentation failed for %s:', gameIdLower, error?.message || error);
     return [];
   }
 }

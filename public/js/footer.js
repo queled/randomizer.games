@@ -81,7 +81,9 @@ function initLanguageSelector() {
     
     // Handle language change
     selector.addEventListener('change', (e) => {
-        const lang = e.target.value;
+        // Only one of the selector's languages goes into the new address
+        const lang = ['en', 'fr', 'es', 'de', 'it', 'pt'].find(code => code === e.target.value);
+        if (!lang) return;
         
         // Saved, then the page reloads at its address in that language (/fr/...)
         try { localStorage.setItem('preferred-language', lang); } catch (err) { /* private mode */ }

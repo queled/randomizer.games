@@ -1,21 +1,26 @@
 const { Game } = require('../models');
 
 async function findGameForTournament({ providedGameSlug, providedGameId, tournamentName, tournamentDescription }) {
+  // Only plain values reach the queries: the ids may come from a request body.
+  // A number stays accepted (Challonge's own game id) and is looked up as text.
+  const gameSlug = typeof providedGameSlug === 'string' ? providedGameSlug : null;
+  const gameId = typeof providedGameId === 'string' || typeof providedGameId === 'number' ? String(providedGameId) : null;
+
   // 1) explicit slug param
-  if (providedGameSlug) {
-    const g = await Game.findOne({ id: providedGameSlug });
+  if (gameSlug) {
+    const g = await Game.findOne({ id: gameSlug });
     if (g) return { gameId: g._id, gameSlug: g.id };
   }
 
   // 2) legacy/objectId
-  if (providedGameId && /^[a-f0-9]{24}$/.test(String(providedGameId))) {
-    const g = await Game.findById(providedGameId);
+  if (gameId && /^[a-f0-9]{24}$/.test(gameId)) {
+    const g = await Game.findById(gameId);
     if (g) return { gameId: g._id, gameSlug: g.id };
   }
 
   // 3) try find by slug equal to providedGameId
-  if (providedGameId) {
-    const g = await Game.findOne({ id: providedGameId });
+  if (gameId) {
+    const g = await Game.findOne({ id: gameId });
     if (g) return { gameId: g._id, gameSlug: g.id };
   }
 

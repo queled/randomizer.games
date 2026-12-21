@@ -82,7 +82,7 @@ class ChallongeAPI {
         matches
       };
     } catch (error) {
-      console.error(`Error fetching tournament ${tournamentId}:`, error.message);
+      console.error('Error fetching tournament %s:', tournamentId, error.message);
       throw error;
     }
   }

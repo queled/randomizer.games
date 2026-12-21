@@ -11,6 +11,7 @@
  */
 
 const axios = require('axios');
+const { removeTags } = require('../helpers/remove-tags');
 
 const BASE_URL = 'https://speedgaming.org';
 const REQUEST_DELAY_MS = 1000;
@@ -47,7 +48,7 @@ async function getEvents() {
   for (const block of String(html).matchAll(/<p>([\s\S]*?)<\/p>/gi)) {
     const schedule = block[1].match(/<a[^>]+href="https?:\/\/(?:www\.)?speedgaming\.org\/([A-Za-z0-9_-]+)\/?"[^>]*>\s*Schedule\s*<\/a>/i);
     if (!schedule) continue;
-    const title = decodeEntities((block[1].match(/<a[^>]*>([\s\S]*?)<\/a>/i) || [])[1] || '').replace(/<[^>]+>/g, '').trim();
+    const title = removeTags(decodeEntities((block[1].match(/<a[^>]*>([\s\S]*?)<\/a>/i) || [])[1] || '')).trim();
     const brackets = [...block[1].matchAll(/<a[^>]+href="([^"]*)"[^>]*>\s*Bracket\/standings\s*<\/a>/gi)]
       .flatMap(a => [...decodeEntities(a[1]).matchAll(/https?:\/\/[^\s"'<>]+/g)].map(m => m[0]));
     events.push({ title, slug: schedule[1].toLowerCase(), brackets });

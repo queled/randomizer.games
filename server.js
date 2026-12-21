@@ -264,6 +264,8 @@ app.use(async (req, res, next) => {
     const route = parseSitePath(req.path);
     if (!route) return next();
     if (route.redirect) {
+      // Always a path of this site: "//host" or "/\host" would leave it
+      if (!/^\/(?![/\\])/.test(route.redirect)) return next();
       const query = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
       return res.redirect(301, `${route.redirect}${query}`);
     }

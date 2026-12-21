@@ -292,6 +292,9 @@ router.post('/games', requireAdmin, async (req, res, next) => {
         error: 'Missing required fields: id, name, randomizer.shortName' 
       });
     }
+    if (typeof id !== 'string') {
+      return res.status(400).json({ error: 'id must be a string' });
+    }
     
     // Check if ID already exists
     const existing = await Game.findOne({ id });
@@ -1088,10 +1091,12 @@ router.get('/jobs', requireAdmin, async (req, res, next) => {
  * The log of the task's last run
  */
 router.get('/jobs/:name/log', requireAdmin, (req, res) => {
-  if (!JOBS.some(job => job.name === req.params.name)) {
+  // The name read is the one of the task list, never the address's own text
+  const job = JOBS.find(entry => entry.name === req.params.name);
+  if (!job) {
     return res.status(404).json({ error: 'Unknown task' });
   }
-  res.json({ lines: readJobLog(req.params.name) });
+  res.json({ lines: readJobLog(job.name) });
 });
 
 /**
@@ -1101,7 +1106,8 @@ router.get('/jobs/:name/log', requireAdmin, (req, res) => {
  */
 router.post('/jobs/:name/run', requireAdmin, (req, res, next) => {
   try {
-    if (!JOBS.some(job => job.name === req.params.name)) {
+    const job = JOBS.find(entry => entry.name === req.params.name);
+    if (!job) {
       return res.status(404).json({ error: 'Unknown task' });
     }
     const { spawn } = require('child_process');
@@ -1109,12 +1115,12 @@ router.post('/jobs/:name/run', requireAdmin, (req, res, next) => {
     // The crontab has no TMPDIR: the lock must be the same file as its runs'
     const env = { ...process.env };
     delete env.TMPDIR;
-    const child = spawn(path.join(__dirname, '..', 'scripts', 'cron', 'run-job.sh'), [req.params.name], {
+    const child = spawn(path.join(__dirname, '..', 'scripts', 'cron', 'run-job.sh'), [job.name], {
       detached: true,
       stdio: 'ignore',
       env
     });
-    child.on('error', error => console.error(`Task ${req.params.name}: ${error.message}`));
+    child.on('error', error => console.error(`Task ${job.name}: ${error.message}`));
     child.unref();
     res.json({ success: true, pid: child.pid });
   } catch (error) {
@@ -1729,6 +1735,9 @@ router.post('/tournaments/:id/link-race', requireAdmin, async (req, res, next) =
   try {
     const { raceUrl, matchId, isQualifier } = req.body;
     if (!raceUrl) return res.status(400).json({ error: 'raceUrl is required' });
+    if (typeof raceUrl !== 'string' || (matchId && typeof matchId !== 'string')) {
+      return res.status(400).json({ error: 'raceUrl and matchId must be strings' });
+    }
 
     const tournament = await Tournament.findById(req.params.id);
     if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
@@ -1826,7 +1835,7 @@ router.post('/tournaments/:id/link-race', requireAdmin, async (req, res, next) =
 router.post('/tournaments/:id/unlink-race', requireAdmin, async (req, res, next) => {
   try {
     const { raceUrl } = req.body;
-    if (!raceUrl) return res.status(400).json({ error: 'raceUrl is required' });
+    if (typeof raceUrl !== 'string' || !raceUrl) return res.status(400).json({ error: 'raceUrl is required' });
 
     const tournament = await Tournament.findById(req.params.id);
     if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
@@ -2128,7 +2137,7 @@ router.get('/tournaments-mgmt', requireAdmin, async (req, res, next) => {
       query.challongeId = null;
     }
 
-    if (game) {
+    if (typeof game === 'string' && game) {
       const gameDoc = await Game.findOne({ id: game }).select('_id').lean();
       query.$and = [{ $or: [{ gameSlug: game }, ...(gameDoc ? [{ otherGames: gameDoc._id }] : [])] }];
     }
@@ -2316,7 +2325,7 @@ router.post('/tournaments-mgmt/import', requireAdmin, async (req, res, next) => 
   try {
     const { url, gameSlug } = req.body;
     if (!url) return res.status(400).json({ error: 'URL requise' });
-    if (!gameSlug) return res.status(400).json({ error: 'Jeu requis' });
+    if (!gameSlug || typeof gameSlug !== 'string') return res.status(400).json({ error: 'Jeu requis' });
 
     const game = await Game.findOne({ id: gameSlug });
     if (!game) return res.status(404).json({ error: `Jeu "${gameSlug}" introuvable` });
@@ -2478,6 +2487,7 @@ router.put('/tournaments-mgmt/:id/game', requireAdmin, async (req, res, next) =>
     }
 
     if (gameSlug) {
+      if (typeof gameSlug !== 'string') return res.status(400).json({ error: 'Jeu invalide' });
       const game = await Game.findOne({ id: gameSlug });
       if (!game) return res.status(404).json({ error: `Jeu "${gameSlug}" introuvable` });
       tournament.game = game._id;

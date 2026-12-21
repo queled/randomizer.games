@@ -106,7 +106,8 @@ async function loadStreams() {
                 e.preventDefault();
                 e.stopPropagation();
                 const gameId = gameLink.getAttribute('data-game-id');
-                if (gameId) {
+                // Already encoded when the card was built: only its characters are accepted
+                if (gameId && /^[\w%.!~*'()-]+$/.test(gameId)) {
                     window.location.href = '/games/' + gameId;
                 }
             });

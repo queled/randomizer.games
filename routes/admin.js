@@ -1807,7 +1807,7 @@ router.post('/tournaments/:id/link-race', requireAdmin, async (req, res, next) =
       tournament.updatedAt = new Date();
       await tournament.save();
     } else {
-      const matchDoc = await Match.findById(matchId);
+      const matchDoc = typeof matchId === 'string' ? await Match.findById(matchId) : null;
       if (!matchDoc) return res.status(404).json({ error: 'Match not found' });
 
       race.tournamentId = tournament._id;

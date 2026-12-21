@@ -23,7 +23,7 @@ router.get('/', async (req, res, next) => {
     
     // A game id resolves to all of its racetime categories, using the same rules as the game pages,
     // and to the multiworld races played with it
-    if (category) {
+    if (typeof category === 'string' && category) {
       const categoryLower = String(category).toLowerCase().trim();
       const games = await Game.find().select('id integrations.racetime').lean();
       const gameDoc = games.find(g => String(g.id || '').toLowerCase() === categoryLower);

@@ -241,7 +241,7 @@ router.post('/race', async (req, res, next) => {
     if (!raceData) return res.status(404).json({ error: 'race not found' });
 
     // Optionally attach to tournament
-    const tournament = tournamentId ? await Tournament.findById(tournamentId) : null;
+    const tournament = typeof tournamentId === 'string' && tournamentId ? await Tournament.findById(tournamentId) : null;
 
     const race = await Race.findOneAndUpdate(
       { url: raceData.url },

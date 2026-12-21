@@ -790,8 +790,8 @@ async function importStartGGTournament(api, tournamentPreview, { game = null, di
 
 function decodeEntities(value) {
   return String(value || '')
-    .replace(/&amp;/g, '&').replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    .replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 }
 
 /** Challonge URL → API identifier (`subdomain-slug` for organisation brackets). */

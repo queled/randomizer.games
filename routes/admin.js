@@ -2032,7 +2032,7 @@ function parseChallongeId(url) {
   try {
     const parsed = new URL(url);
     const host = parsed.hostname.replace(/^www\./, '');
-    if (!host.endsWith('challonge.com')) return null;
+    if (host !== 'challonge.com' && !host.endsWith('.challonge.com')) return null;
     const parts = parsed.pathname.split('/').filter(Boolean);
     // Skip language codes like 'fr', 'en', etc.
     const filtered = parts.filter(p => !/^[a-z]{2}$/.test(p) && p !== 'tournaments');

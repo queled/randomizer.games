@@ -36,8 +36,8 @@ async function get(path, params) {
 
 function decodeEntities(value) {
   return String(value || '')
-    .replace(/&amp;/g, '&').replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    .replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 }
 
 /** Events listed on speedgaming.org/events: [{ title, slug, brackets: [url] }], those with a schedule */

@@ -25,7 +25,7 @@ class RacetimeAPI {
   async getRace(category, raceId) {
     try {
       const response = await axios.get(
-        `${this.baseURL}/${category}/${raceId}/data`
+        `${this.baseURL}/${encodeURIComponent(category)}/${encodeURIComponent(raceId)}/data`
       );
       return this.formatRace(response.data);
     } catch (error) {
@@ -63,7 +63,7 @@ class RacetimeAPI {
   async getPastRaces(category, page = 1, { showEntrants = true } = {}) {
     try {
       const response = await axios.get(
-        `${this.baseURL}/${category}/races/data`,
+        `${this.baseURL}/${encodeURIComponent(category)}/races/data`,
         {
           params: {
             show_entrants: showEntrants,

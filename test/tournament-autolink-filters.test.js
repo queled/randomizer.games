@@ -248,6 +248,10 @@ test('weeks before the match opened, a room of another event is not one of its g
   // Its own event, named or by its initials
   assert.equal(otherEventBeforeMatch(race('Example Main Tournament: Semifinal - Alpha vs Bravo', { startedAt: day(-20) }), match, 'Example Main Tournament 2025'), false);
   assert.equal(otherEventBeforeMatch(race('ToT GRAND FINAL - Alpha Vs Bravo', { startedAt: day(-20) }), match, 'Tournament of Truth Season 1'), false);
+  // No event named: a friendly, or an async of another match's seed
+  assert.equal(otherEventBeforeMatch(race('Alpha vs. Bravo', { startedAt: day(-16) }), match, 'Example Rando Season 3'), true);
+  assert.equal(otherEventBeforeMatch(race('Bravo vs. Alpha - Async of Charlie vs. Delta Tournament Match', { startedAt: day(-16) }), match, 'Example Rando Season 3'), true);
+  assert.equal(otherEventBeforeMatch(race('', { startedAt: day(-16) }), match, 'Example Rando Season 3'), false);
   // Days before only, or no date of opening
   assert.equal(otherEventBeforeMatch(race('Mystery Series XI: [FN] Alpha vs Bravo', { startedAt: day(-5) }), match, 'Example Main Tournament 2025'), false);
   assert.equal(otherEventBeforeMatch(race('Mystery Series XI: [FN] Alpha vs Bravo', { startedAt: day(-20) }), { ...match, startedAt: null }, 'Example Main Tournament 2025'), false);

@@ -463,18 +463,28 @@ function nameInitials(name) {
   return initials;
 }
 
-// A room played more than a week before the match was opened, whose label names another
-// event ("Mystery Series XI: [FN] A vs B", "Step Ladder Series"): the same players met
-// elsewhere, even when the label names both of them
+// A room played more than a week before the match was opened is not one of its games,
+// even when its label names both players, unless the label names this tournament: it names
+// another event ("Mystery Series XI: [FN] A vs B", "Step Ladder Series"), or none (a
+// friendly, an async of another match's seed, or an earlier meeting of the same players)
 const OTHER_EVENT_BEFORE_MATCH_MS = 7 * 24 * 60 * 60 * 1000;
+
+function labelNamesTournament(label, tournamentName) {
+  const event = label.split(/\s+(?:vs\.?|v\.?)\s+/i)[0];
+  return goalsLookAlike(event, tournamentName) ||
+    nameInitials(tournamentName).some((initials) => new RegExp(`\\b${initials}\\b`, 'i').test(event));
+}
 
 function otherEventBeforeMatch(race, match, tournamentName) {
   const raceAt = new Date(race?.startedAt || 0).getTime();
   const openedAt = new Date(match?.startedAt || 0).getTime();
   if (!raceAt || !openedAt || openedAt - raceAt <= OTHER_EVENT_BEFORE_MATCH_MS) return false;
-  const label = getRaceLabel(race);
+  // Without a label, nothing to go by
+  const label = String(race?.info || '').split('\n')[0].trim();
+  if (!label) return false;
   return namesOtherEventSeries(label, tournamentName) ||
-    namesOtherEvent(label, `${match.player1Name || ''} vs ${match.player2Name || ''}`, tournamentName);
+    namesOtherEvent(label, `${match.player1Name || ''} vs ${match.player2Name || ''}`, tournamentName) ||
+    !labelNamesTournament(label, tournamentName);
 }
 
 /**

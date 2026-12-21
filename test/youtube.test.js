@@ -131,6 +131,9 @@ test('a late upload of another kind of event, or naming a team\'s runner', () =>
   const races = [race('/game/one', '2025-05-01T20:00:00Z', 'Alpha', 'Bravo')];
   assert.deepEqual(matchScheduleUploads(main, [upload('v1', 'Example Rando Crosskeys Tournament 2025: Alpha vs Bravo', '2025-08-01T12:00:00Z')], null, { races }), []);
   assert.deepEqual(matchScheduleUploads(main, [upload('v2', 'Alpha vs Bravo. SGLIVE 2025 Example Rando', '2025-08-01T12:00:00Z')], null, { races }), []);
+  // SpeedGaming Live names its event by the game only
+  assert.deepEqual(matchScheduleUploads({ name: '(online) Example Rando - SGL 2025' }, [upload('v2', 'Alpha vs Bravo. SGLIVE 2025 Online Example Rando Spoiler Log', '2025-08-01T12:00:00Z')],
+    null, { races }).map(f => f.video.id), ['v2']);
 
   const league = {
     name: 'Example Rando League Season 3',

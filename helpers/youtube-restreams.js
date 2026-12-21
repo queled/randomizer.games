@@ -128,9 +128,9 @@ const PART_RE = /\bpart\s*(\d+)\b/i;
 const SEASON_RE = /\b(?:s|season|saison)\s?(\d{1,2})\b/i;
 // Kinds of event a title names, the tournament's name has to name too: "Crosskeys Tournament
 // 2021" is not the main tournament of 2021, "SGLIVE 2025" not the season's league
+const SGL_RE = /\bsg ?l(?:ive)?\s?(?:20)?\d*\b|\bspeedgaming live\b/;
 const EVENT_KINDS = [/\bcross ?keys\b/, /\bkeysanity\b/, /\bboots\b/, /\bco-?op\b/, /\bx?d ?hunt\b/, /\bmystery\b/, /\bspoiler\b/,
-  /\bswordless\b/, /\bleague\b/, /\benemizer\b/, /\bno ?logic\b/, /\bmentor\b/, /\bmulti ?world\b/, /\bbingo\b/, /\brookie\b/,
-  /\bsg ?l(?:ive)?\s?(?:20)?\d*\b|\bspeedgaming live\b/];
+  /\bswordless\b/, /\bleague\b/, /\benemizer\b/, /\bno ?logic\b/, /\bmentor\b/, /\bmulti ?world\b/, /\bbingo\b/, /\brookie\b/, SGL_RE];
 // Words of a tournament name that tell no tournament apart
 const GENERIC_WORDS = new Set(['the', 'tournament', 'tournoi', 'community', 'season', 'saison', 'league', 'open', 'cup', 'winter', 'spring', 'summer', 'fall', 'autumn', 'main', 'edition']);
 
@@ -168,10 +168,13 @@ function withoutNames(title, names) {
   }, String(title));
 }
 
-// The title names a kind of event the tournament's name does not give
+// The title names a kind of event the tournament's name does not give; SpeedGaming Live
+// names its events by game only ("SGL 2024" for its spoiler log tournament)
 function otherEventKind(rest, name) {
   const lowerName = String(name).toLowerCase();
-  return EVENT_KINDS.some(kind => kind.test(rest.toLowerCase()) && !kind.test(lowerName));
+  const lowerRest = rest.toLowerCase();
+  if (SGL_RE.test(lowerName) && SGL_RE.test(lowerRest)) return false;
+  return EVENT_KINDS.some(kind => kind.test(lowerRest) && !kind.test(lowerName));
 }
 
 const roomPath = url => String(url || '').replace(/^https?:\/\/(?:www\.)?racetime\.gg/i, '').toLowerCase();

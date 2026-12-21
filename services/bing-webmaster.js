@@ -101,12 +101,17 @@ function totalOf(rows, positioned) {
   return { clicks, impressions, position };
 }
 
-// The sitemaps Bing was given: pages found and when it last read them
-function sitemapState(feeds) {
+// The sitemaps Bing was given: pages found and when it last read them. An index
+// counts its sitemaps, not their pages: the pages are those of the sitemaps it
+// lists (`children`, one list per index, from GetFeedDetails)
+function sitemapState(feeds, children = []) {
   const read = (feeds || []).map(feed => parseDate(feed.LastCrawled)).filter(date => date && date.getTime() > 0);
+  const pages = (feed, i) => /index/i.test(feed.Type || '')
+    ? (children[i] || []).filter(child => !/index/i.test(child.Type || '')).reduce((sum, child) => sum + Number(child.UrlCount || 0), 0)
+    : Number(feed.UrlCount || 0);
   return {
     count: (feeds || []).length,
-    urls: (feeds || []).reduce((sum, feed) => sum + Number(feed.UrlCount || 0), 0),
+    urls: (feeds || []).reduce((sum, feed, i) => sum + pages(feed, i), 0),
     status: (feeds || []).map(feed => feed.Status).filter(Boolean)[0] || null,
     lastCrawled: read.length ? new Date(Math.max(...read)).toISOString() : null
   };
@@ -131,6 +136,9 @@ async function summarize(days, now = new Date()) {
     api('GetPageStats', site),
     api('GetFeeds', site)
   ]);
+  const children = await Promise.all((feeds || []).map(feed => /index/i.test(feed.Type || '')
+    ? api('GetFeedDetails', { ...site, feedUrl: feed.Url }).catch(() => [])
+    : []));
   const daily = dailyRows(traffic, range);
   const pageRows = keyRows(pages, range, 20);
   const value = {
@@ -141,7 +149,7 @@ async function summarize(days, now = new Date()) {
     daily,
     queries: keyRows(queries, range, 20),
     pages: pageRows,
-    sitemap: sitemapState(feeds),
+    sitemap: sitemapState(feeds, children),
     fetchedAt: now
   };
   cache.set(days, { value, expiresAt: now.getTime() + TTL });

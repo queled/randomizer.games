@@ -53,9 +53,13 @@ test('the total adds the days and takes its position from the pages', () => {
   assert.deepEqual(totalOf([], []), { clicks: 0, impressions: 0, position: null });
 });
 
-test('a sitemap never read has no reading date', () => {
+test('a sitemap never read has no reading date, an index counts the pages of its sitemaps', () => {
   assert.deepEqual(sitemapState([{ UrlCount: 0, Status: 'Pending', LastCrawled: '/Date(-11644473600000)/' }]), { count: 1, urls: 0, status: 'Pending', lastCrawled: null });
   assert.deepEqual(sitemapState([{ UrlCount: 120, Status: 'Success', LastCrawled: at('2025-03-04T10:00:00Z') }]), { count: 1, urls: 120, status: 'Success', lastCrawled: '2025-03-04T10:00:00.000Z' });
+  const index = { Type: 'Sitemap Index', UrlCount: 2, Status: 'Success', LastCrawled: at('2025-03-04T10:00:00Z') };
+  const listed = [{ Type: 'Sitemap Index', UrlCount: 150 }, { Type: 'Sitemap', UrlCount: 100 }, { Type: 'Sitemap', UrlCount: 50 }];
+  assert.equal(sitemapState([index], [listed]).urls, 150);
+  assert.equal(sitemapState([index]).urls, 0);
   assert.deepEqual(sitemapState(null), { count: 0, urls: 0, status: null, lastCrawled: null });
 });
 

@@ -11,7 +11,10 @@ const {
   verifyAdminToken, 
   createSession, 
   destroySession, 
-  requireAdmin 
+  requireAdmin,
+  issueCsrfToken,
+  clearCsrfToken,
+  CSRF_COOKIE
 } = require('../middleware/admin-auth');
 const { adminLoginLimiter } = require('../middleware/security');
 const { Game, Tournament, Match, Race, Player, CrawlerDay, PageView } = require('../models');
@@ -111,6 +114,7 @@ router.post('/login', adminLoginLimiter, async (req, res, next) => {
     sameSite: 'strict',
     maxAge: 24 * 60 * 60 * 1000 // 24 hours
   });
+  issueCsrfToken(res);
   markNotAudience(res);
   
   res.json({ 
@@ -135,6 +139,7 @@ router.post('/logout', requireAdmin, async (req, res, next) => {
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'strict'
   });
+  clearCsrfToken(res);
   res.json({ success: true });
 });
 
@@ -144,6 +149,8 @@ router.post('/logout', requireAdmin, async (req, res, next) => {
  */
 router.get('/session', requireAdmin, (req, res) => {
   markNotAudience(res);
+  // A session opened before the CSRF token existed gets one here
+  if (!req.cookies?.[CSRF_COOKIE]) issueCsrfToken(res);
   res.json({ 
     valid: true, 
     session: {

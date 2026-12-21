@@ -390,7 +390,7 @@ Certbot ajoute la configuration HTTPS et programme le renouvellement automatique
 
 Activer aussi **DNSSEC** chez Namecheap (Advanced DNS → DNSSEC) : Namecheap signe la zone et transmet la clé au registre `.games`.
 
-Le cookie de session admin n'est envoyé qu'en HTTPS en production : l'admin ne fonctionne qu'une fois le certificat en place.
+Le cookie de session admin n'est envoyé qu'en HTTPS en production : l'admin ne fonctionne qu'une fois le certificat en place. Chaque écriture de l'admin porte aussi le jeton du cookie `csrfToken` dans l'en-tête `X-CSRF-Token` (protection contre les requêtes forgées par un autre site) ; un script qui s'authentifie par l'en-tête `Authorization: Bearer` n'en a pas besoin.
 
 ## 9. Durcir le serveur
 

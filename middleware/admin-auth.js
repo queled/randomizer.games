@@ -20,6 +20,39 @@ if (process.env.NODE_ENV !== 'development' && ADMIN_TOKEN === DEFAULT_ADMIN_TOKE
 
 const SESSION_DURATION = 24 * 60 * 60 * 1000; // 24 hours
 
+// Protection against requests forged by another site (CSRF), on top of the
+// SameSite session cookie: the admin page reads this second cookie and sends
+// it back in a header with every write; another site can do neither.
+const CSRF_COOKIE = 'csrfToken';
+const CSRF_HEADER = 'x-csrf-token';
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+function csrfCookieOptions() {
+  return {
+    httpOnly: false, // read by the admin page
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    maxAge: SESSION_DURATION
+  };
+}
+
+/** Gives the browser a new CSRF token, with the session or for one opened before it existed */
+function issueCsrfToken(res) {
+  res.cookie(CSRF_COOKIE, crypto.randomBytes(32).toString('hex'), csrfCookieOptions());
+}
+
+function clearCsrfToken(res) {
+  const { maxAge, ...options } = csrfCookieOptions();
+  res.clearCookie(CSRF_COOKIE, options);
+}
+
+/** The token of the cookie and the one of the header are the same, compared in constant time */
+function csrfTokensEqual(cookieToken, headerToken) {
+  if (typeof cookieToken !== 'string' || typeof headerToken !== 'string') return false;
+  if (!/^[a-f0-9]{64}$/.test(cookieToken) || cookieToken.length !== headerToken.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(cookieToken, 'utf8'), Buffer.from(headerToken, 'utf8'));
+}
+
 // Sessions live in MongoDB (AdminSession) so a restart or a deploy does not log
 // the admin out. The cookie holds a random token; only its hash is stored.
 function hashToken(token) {
@@ -96,6 +129,16 @@ async function requireAdmin(req, res, next) {
       });
     }
 
+    // A write opened by the session cookie must carry the CSRF token; a script
+    // that sends its token in the Authorization header cannot be forged
+    if (!SAFE_METHODS.has(req.method) && sessionToken !== bearerToken
+      && !csrfTokensEqual(req.cookies?.csrfToken, req.get(CSRF_HEADER))) {
+      return res.status(403).json({
+        error: 'Forbidden',
+        message: 'Invalid CSRF token, reload the admin page'
+      });
+    }
+
     // Attach session info to request
     req.adminSession = session;
     req.adminSessionToken = sessionToken;
@@ -118,5 +161,9 @@ module.exports = {
   createSession,
   validateSession,
   destroySession,
-  requireAdmin
+  requireAdmin,
+  issueCsrfToken,
+  clearCsrfToken,
+  csrfTokensEqual,
+  CSRF_COOKIE
 };

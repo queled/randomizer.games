@@ -74,7 +74,7 @@
 
     var fallbackSrc = img.getAttribute('data-fallback-src');
     // An image only: inline picture, web address or path of this site
-    if (fallbackSrc && /^(?:data:image\/|https?:\/\/|\/(?![/\\]))/i.test(fallbackSrc)) {
+    if (typeof fallbackSrc === 'string' && /^(?:data:image\/|https?:\/\/|\/(?![/\\]))/i.test(fallbackSrc)) {
       img.removeAttribute('data-fallback-src'); // only once, like this.onerror=null
       img.src = fallbackSrc;
       return;

@@ -1,8 +1,29 @@
 /**
  * Admin Panel JavaScript
- * 
+ *
  * Handles all admin interface interactions.
  */
+
+// Every write of the admin carries the CSRF token that the server put in a
+// cookie (middleware/admin-auth.js): another site cannot read it, so it cannot
+// forge these requests.
+(function sendCsrfTokenWithWrites() {
+  const nativeFetch = window.fetch.bind(window);
+  const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
+  const csrfToken = () => {
+    const match = document.cookie.match(/(?:^|;\s*)csrfToken=([a-f0-9]{64})(?:;|$)/);
+    return match ? match[1] : '';
+  };
+  window.fetch = (input, init = {}) => {
+    const method = String(init.method || 'GET').toUpperCase();
+    const url = typeof input === 'string' ? input : String(input && input.url || '');
+    const sameSite = url.startsWith('/') && !url.startsWith('//');
+    if (SAFE_METHODS.includes(method) || !sameSite) return nativeFetch(input, init);
+    const headers = new Headers(init.headers || {});
+    headers.set('X-CSRF-Token', csrfToken());
+    return nativeFetch(input, { ...init, headers });
+  };
+})();
 
 const admin = {
   token: '',

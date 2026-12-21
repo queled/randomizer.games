@@ -8,19 +8,18 @@ const {
   buildCategoryResolutionContext,
   buildGameRacesQuery
 } = require('../helpers/game-matching');
+const { buildRacesListFilter } = require('../helpers/races-list-filter');
 
 // Get all races
 router.get('/', async (req, res, next) => {
   try {
     const { category, tournamentId, status, url, limit = 50, page = 1 } = req.query;
 
-    const query = {};
+    // Status (values used by the races page), tournament and racetime.gg room
+    const { filter, error } = buildRacesListFilter({ status, tournamentId, url });
+    if (error) return res.status(400).json({ error });
+    const query = filter;
 
-    // Filter by status before paginating (values used by the races page)
-    if (['open', 'in_progress', 'finished'].includes(status)) {
-      query.status = status;
-    }
-    
     // A game id resolves to all of its racetime categories, using the same rules as the game pages,
     // and to the multiworld races played with it
     if (typeof category === 'string' && category) {
@@ -34,13 +33,6 @@ router.get('/', async (req, res, next) => {
         // Direct, case-insensitive exact match only (no prefix match)
         query.category = { $regex: new RegExp(`^${escapeRegex(category)}$`, 'i') };
       }
-    }
-    
-    if (typeof tournamentId === 'string' && tournamentId) query.tournamentId = tournamentId;
-    // A race page opened from its racetime.gg room path, stored with a leading slash
-    if (typeof url === 'string' && url) {
-      const path = '/' + url.replace(/^https?:\/\/(?:www\.)?racetime\.gg/i, '').split('/').filter(Boolean).join('/');
-      query.url = path;
     }
 
     // Use aggregation to prioritize ongoing/open races

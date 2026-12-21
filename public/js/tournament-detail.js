@@ -2474,7 +2474,12 @@ function parseChallongeScores(scoresCsv, matchState = '') {
   let isMultiGame = raw.includes(',') && games.length > 1;
   const singlePair = (!raw.includes(',')) && parts.length === 1 && games.length === 1;
   // Challonge sometimes stores BO3 as a series score like "2-1" (no per-game detail).
-  const isSeriesOnly = singlePair && (Math.max(games[0].p1, games[0].p2) > 1);
+  // Past 5 wins (a BO9) the pair is points, not games: no game lines are made from it.
+  const MAX_SERIES_WINS = 5;
+  const isSeriesOnly = singlePair
+    && Math.max(games[0].p1, games[0].p2) > 1
+    && Math.max(games[0].p1, games[0].p2) <= MAX_SERIES_WINS
+    && Math.min(games[0].p1, games[0].p2) >= 0;
 
   // Compute series score from per-game results when multiple games are provided.
   let seriesP1 = 0;

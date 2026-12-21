@@ -447,8 +447,34 @@ function namesOtherEvent(label, matchPlayers, tournamentName) {
   ));
   if (!eventTokens.length) return false;
 
-  const tournamentTokens = new Set(goalTokens(tournamentName));
+  const tournamentTokens = new Set([...goalTokens(tournamentName), ...nameInitials(tournamentName)]);
   return !eventTokens.some((token) => tournamentTokens.has(token));
+}
+
+// "ToT" for "Tournament of Truth", "MM" for "Majora's Mask": initials of 2 to 4 words in a row
+function nameInitials(name) {
+  const words = String(name || '').toLowerCase().split(/\s+/).map((word) => word.replace(/[^a-z0-9]/g, '')).filter(Boolean);
+  const initials = [];
+  for (let start = 0; start < words.length; start++) {
+    for (let size = 2; size <= 4 && start + size <= words.length; size++) {
+      initials.push(words.slice(start, start + size).map((word) => word[0]).join(''));
+    }
+  }
+  return initials;
+}
+
+// A room played more than a week before the match was opened, whose label names another
+// event ("Mystery Series XI: [FN] A vs B", "Step Ladder Series"): the same players met
+// elsewhere, even when the label names both of them
+const OTHER_EVENT_BEFORE_MATCH_MS = 7 * 24 * 60 * 60 * 1000;
+
+function otherEventBeforeMatch(race, match, tournamentName) {
+  const raceAt = new Date(race?.startedAt || 0).getTime();
+  const openedAt = new Date(match?.startedAt || 0).getTime();
+  if (!raceAt || !openedAt || openedAt - raceAt <= OTHER_EVENT_BEFORE_MATCH_MS) return false;
+  const label = getRaceLabel(race);
+  return namesOtherEventSeries(label, tournamentName) ||
+    namesOtherEvent(label, `${match.player1Name || ''} vs ${match.player2Name || ''}`, tournamentName);
 }
 
 /**
@@ -630,7 +656,8 @@ async function buildAutoLinkPreview({
         ? filterMatchesByRaceStage(race, liveMatches, tournament, stageOptions)
         : liveMatches;
       return ((phaseMatches && filterMatchesByBracketSide(race, phaseMatches)) || [])
-        .filter((match) => !contradictsRecordedTimes(race, match) && !playedAfterMatch(race, match) && !tooFarFromMatch(race, match, scoreOptions.accounts));
+        .filter((match) => !contradictsRecordedTimes(race, match) && !playedAfterMatch(race, match) && !tooFarFromMatch(race, match, scoreOptions.accounts) &&
+          !otherEventBeforeMatch(race, match, tournament?.name));
     };
     const selectMatch = (matchesToRank) => (matchesToRank.length
       ? selectBestCandidate(rankMatchesForRace(race, matchesToRank, scoreOptions), { threshold, minGap, raceUrl: race.url })
@@ -924,5 +951,6 @@ module.exports = {
   namesOtherEventSeries,
   namesOtherEvent,
   filterProposalsByGoal,
-  tooFarFromMatch
+  tooFarFromMatch,
+  otherEventBeforeMatch
 };

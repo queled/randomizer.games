@@ -17,7 +17,8 @@ const {
   namesOtherEventSeries,
   namesOtherEvent,
   filterProposalsByGoal,
-  tooFarFromMatch
+  tooFarFromMatch,
+  otherEventBeforeMatch
 } = require('../services/tournament-autolink');
 
 // Rules that keep or drop a candidate match before the races are scored.
@@ -238,4 +239,16 @@ test('proposals by goal: players read from the label or through an alias need th
   assert.deepEqual(kept([proposal('other', { fromLabel: true }), proposal('ours', { fromLabel: true })]), ['ours']);
   assert.deepEqual(kept([proposal('other', { inferred: true }), proposal('ours', { inferred: true })]), ['ours']);
   assert.deepEqual(kept([proposal('other')]), ['other']);
+});
+
+test('weeks before the match opened, a room of another event is not one of its games', () => {
+  const match = { player1Name: 'Alpha', player2Name: 'Bravo', startedAt: day(0) };
+  assert.equal(otherEventBeforeMatch(race('Mystery Series XI: [FN] Alpha vs Bravo', { startedAt: day(-20) }), match, 'Example Main Tournament 2025'), true);
+  assert.equal(otherEventBeforeMatch(race('Step Ladder Series - glitched', { startedAt: day(-12) }), match, 'Example No Logic 2026'), true);
+  // Its own event, named or by its initials
+  assert.equal(otherEventBeforeMatch(race('Example Main Tournament: Semifinal - Alpha vs Bravo', { startedAt: day(-20) }), match, 'Example Main Tournament 2025'), false);
+  assert.equal(otherEventBeforeMatch(race('ToT GRAND FINAL - Alpha Vs Bravo', { startedAt: day(-20) }), match, 'Tournament of Truth Season 1'), false);
+  // Days before only, or no date of opening
+  assert.equal(otherEventBeforeMatch(race('Mystery Series XI: [FN] Alpha vs Bravo', { startedAt: day(-5) }), match, 'Example Main Tournament 2025'), false);
+  assert.equal(otherEventBeforeMatch(race('Mystery Series XI: [FN] Alpha vs Bravo', { startedAt: day(-20) }), { ...match, startedAt: null }, 'Example Main Tournament 2025'), false);
 });

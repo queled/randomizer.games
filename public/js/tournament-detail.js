@@ -4398,11 +4398,20 @@ function displayBracketSection(matches, container, bracketType = 'winner', isDou
   bracketHTML.style.cssText = 'display: flex; gap: 0.5rem; width: 100%; position: relative;';
   bracketHTML.className = 'bracket-container';
   
+  // A round with byes is placed in front of the matches its winners went on to
+  const slotsByRound = {};
+  sortedRounds.forEach((round, index) => {
+    const next = sortedRounds[index + 1];
+    if (next == null || roundLabels.grandFinalRounds.has(next)) return;
+    const slots = slotsFromProgression(byRound[round], byRound[next]);
+    if (slots) slotsByRound[round] = slots;
+  });
+
   sortedRounds.forEach((round, index) => {
     // Highlight the grand final, or the final of a single elimination bracket
     const isGrandFinal = roundLabels.grandFinalRounds.has(round)
       || (!isDoubleElimination && !isPoolBracket && index === sortedRounds.length - 1);
-    const roundColumn = createRoundColumn(byRound[round], round, columnWidth, roundLabels.label(round), index, isGrandFinal);
+    const roundColumn = createRoundColumn(byRound[round], round, columnWidth, roundLabels.label(round), index, isGrandFinal, slotsByRound[round]);
     bracketHTML.appendChild(roundColumn);
   });
   
@@ -4463,7 +4472,31 @@ window.addEventListener('resize', () => {
   bracketResizeTimer = setTimeout(() => redrawVisibleBrackets(), 150);
 });
 
-function createRoundColumn(matches, round, width, label, roundIndex = 0, isGrandFinal = false) {
+// A round that is neither twice nor as large as the next one has byes: each match is put in the
+// slot of the next match its winner played, two slots per next match, the empty ones left blank.
+// Known only once every match of the round is decided: until then, null and matches stay in order.
+function slotsFromProgression(matches, nextMatches) {
+  if (!matches.length || !nextMatches.length) return null;
+  if (matches.length === nextMatches.length || matches.length === nextMatches.length * 2) return null;
+  if (matches.length > nextMatches.length * 2) return null;
+  const slots = new Array(nextMatches.length * 2).fill(null);
+  for (const match of matches) {
+    if (match.winnerId == null) return null;
+    const winner = match.winnerId === match.player1Id ? match.player1Name
+      : match.winnerId === match.player2Id ? match.player2Name : null;
+    if (!winner) return null;
+    const slotsOfWinner = [];
+    nextMatches.forEach((next, nextIdx) => {
+      if (next.player1Name === winner) slotsOfWinner.push(nextIdx * 2);
+      if (next.player2Name === winner) slotsOfWinner.push(nextIdx * 2 + 1);
+    });
+    if (slotsOfWinner.length !== 1 || slots[slotsOfWinner[0]]) return null;
+    slots[slotsOfWinner[0]] = match;
+  }
+  return slots;
+}
+
+function createRoundColumn(matches, round, width, label, roundIndex = 0, isGrandFinal = false, slots = null) {
   const roundColumn = document.createElement('div');
   roundColumn.style.cssText = `display: flex; flex-direction: column; width: ${width}; position: relative;`;
   roundColumn.setAttribute('data-round', round);
@@ -4483,9 +4516,20 @@ function createRoundColumn(matches, round, width, label, roundIndex = 0, isGrand
   matchesContainer.style.cssText = `display: flex; flex-direction: column; gap: ${isGrandFinaleRound ? '1rem' : '0.5rem'}; flex: 1; justify-content: ${isGrandFinaleRound ? 'center' : 'space-around'};`;
   matchesContainer.className = 'matches-container';
   
-  matches.forEach((match, idx) => {
+  (slots || matches).forEach((match, slotIdx) => {
+    if (!match) {
+      // Bye: an invisible card keeps the slot the height of a match
+      const spacer = createBracketMatchCard({});
+      spacer.removeAttribute('id');
+      spacer.style.visibility = 'hidden';
+      spacer.setAttribute('aria-hidden', 'true');
+      matchesContainer.appendChild(spacer);
+      return;
+    }
+    const idx = matches.indexOf(match);
     const matchWrapper = document.createElement('div');
     matchWrapper.className = 'bracket-match-wrapper';
+    if (slots) matchWrapper.dataset.nextIndex = String(Math.floor(slotIdx / 2));
     matchWrapper.style.cssText = 'position: relative; z-index: 1;';
     matchWrapper.setAttribute('data-match-id', match.challongeId || match.id || match._id || '');
     matchWrapper.setAttribute('data-match-index', idx);
@@ -4548,6 +4592,12 @@ function drawBracketConnectors(bracketContainer, svg, bracketType = 'winner', is
       continue;
     }
     
+    // Round placed by where its winners went: each match goes to that next match
+    if (currentMatches.length && [...currentMatches].every(m => m.dataset.nextIndex != null)) {
+      currentMatches.forEach(m => drawConnector(m, nextMatches[Number(m.dataset.nextIndex)], svg, bracketRect));
+      continue;
+    }
+
     // Heuristic: if next round has exactly half the matches of current round, it's 2-to-1
     const is2to1 = nextMatches.length * 2 === currentMatches.length;
     

@@ -987,6 +987,28 @@ async function discoverSpeedGaming({ games, dryRun, challongeUrls = [] }) {
 
 // start.gg has no randomizer category and its search skips tournaments not made
 // discoverable: the people who organised a stored randomizer tournament list them all
+/**
+ * Tournaments of one organiser to list for review: on the start.gg game of their stored tournaments,
+ * neither stored nor named like a randomizer. A game counts when the stored tournaments are a quarter
+ * of the organiser's ones on it: a randomizer organiser on that game, not a club running weeklies of the base game.
+ */
+function organiserTournamentsToReview(listed, knownSlugs) {
+  const gameIds = tournament => (tournament.events || []).map(event => String(event.game?.id || '')).filter(Boolean);
+  const perGame = new Map();
+  for (const tournament of listed) {
+    for (const id of new Set(gameIds(tournament))) {
+      const count = perGame.get(id) || { stored: 0, all: 0 };
+      count.all++;
+      if (knownSlugs.has(tournament.slug)) count.stored++;
+      perGame.set(id, count);
+    }
+  }
+  const storedGames = new Set([...perGame].filter(([, count]) => count.stored && count.stored * 4 >= count.all).map(([id]) => id));
+  return listed.filter(tournament => !knownSlugs.has(tournament.slug)
+    && !RANDOMIZER_SIGNAL_PATTERN.test(buildTournamentSearchText(tournament))
+    && gameIds(tournament).some(id => storedGames.has(id)));
+}
+
 async function discoverStartGGOrganizers({ games, dryRun }) {
   if (!process.env.STARTGG_API_TOKEN) {
     console.warn('⚠️  STARTGG_API_TOKEN not set – skipping start.gg organisers');
@@ -1018,23 +1040,7 @@ async function discoverStartGGOrganizers({ games, dryRun }) {
     try {
       const listed = await withStartGGRetry(() => api.getUserAdminTournaments(owner));
       candidates.push(...listed);
-      const gameIds = tournament => (tournament.events || []).map(event => String(event.game?.id || '')).filter(Boolean);
-      // A game counts when the stored tournaments are a quarter of the organiser's ones on it: a
-      // randomizer organiser on that game, not a club running weeklies of the base game
-      const perGame = new Map();
-      for (const tournament of listed) {
-        for (const id of new Set(gameIds(tournament))) {
-          const count = perGame.get(id) || { stored: 0, all: 0 };
-          count.all++;
-          if (knownSlugs.has(tournament.slug)) count.stored++;
-          perGame.set(id, count);
-        }
-      }
-      const storedGames = new Set([...perGame].filter(([, count]) => count.stored && count.stored * 4 >= count.all).map(([id]) => id));
-      for (const tournament of listed) {
-        if (knownSlugs.has(tournament.slug) || RANDOMIZER_SIGNAL_PATTERN.test(buildTournamentSearchText(tournament))) continue;
-        if (gameIds(tournament).some(id => storedGames.has(id))) toReview.push(tournament);
-      }
+      toReview.push(...organiserTournamentsToReview(listed, knownSlugs));
     } catch (err) {
       console.error(`   ❌ Tournaments of an organiser: ${err.message}`);
       errors++;
@@ -1389,4 +1395,7 @@ if (require.main === module) {
   });
 }
 
-module.exports = { importChallongeTournament, findChallongeDuplicate, parseChallongeRef, getKnownChallongeUrls };
+module.exports = {
+  importChallongeTournament, findChallongeDuplicate, parseChallongeRef, getKnownChallongeUrls,
+  findMatchingGame, matchStartGGGame, hasRandomizerSignal, organiserTournamentsToReview
+};

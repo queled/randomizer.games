@@ -435,7 +435,7 @@ async function findYoutubeRestreams(opts, stats) {
   const races = allRaces.filter(r => r.startedAt >= since);
   if (!races.length) return;
   const tournaments = await Tournament.find({ _id: { $in: [...new Set(allRaces.map(r => String(r.tournamentId)))] } })
-    .select('_id name matches.raceUrl matches.raceUrls matches.player1.name matches.player2.name midosHouse.site midosHouse.series midosHouse.event midosHouse.pastRestreams').lean();
+    .select('_id name description matches.raceUrl matches.raceUrls matches.player1.name matches.player2.name midosHouse.site midosHouse.series midosHouse.event midosHouse.pastRestreams').lean();
   if (!tournaments.length) return;
   const byRoom = new Map(allRaces.map(r => [roomPath(r.url), r]));
   const byId = new Map(tournaments.map(t => [String(t._id), t]));

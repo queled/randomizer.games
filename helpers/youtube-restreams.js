@@ -168,12 +168,19 @@ function withoutNames(title, names) {
   }, String(title));
 }
 
+// A SpeedGaming Live event, by its name or, when its bracket keeps the plain title, by its
+// description ("matcherino.com/t/sglive26")
+function isSglEvent(tournament) {
+  const description = String(tournament.description || '').replace(/<[^>]+>/g, ' ').toLowerCase();
+  return SGL_RE.test(String(tournament.name || '').toLowerCase()) || SGL_RE.test(description);
+}
+
 // The title names a kind of event the tournament's name does not give; SpeedGaming Live
 // names its events by game only ("SGL 2024" for its spoiler log tournament)
-function otherEventKind(rest, name) {
-  const lowerName = String(name).toLowerCase();
+function otherEventKind(rest, tournament) {
+  const lowerName = String(tournament.name || '').toLowerCase();
   const lowerRest = rest.toLowerCase();
-  if (SGL_RE.test(lowerName) && SGL_RE.test(lowerRest)) return false;
+  if (SGL_RE.test(lowerRest) && isSglEvent(tournament)) return false;
   return EVENT_KINDS.some(kind => kind.test(lowerRest) && !kind.test(lowerName));
 }
 
@@ -228,7 +235,7 @@ function scheduleEntries(tournament, language, races) {
  * Restreams of a tournament archived later as one upload a game, titled with the names of
  * both sides (scheduleEntries): each pair's uploads go to its races in order, "Game N" or
  * "Finals N" to the Nth game of its last series before the upload.
- * @param tournament { name, matches, midosHouse.pastRestreams }
+ * @param tournament { name, description, matches, midosHouse.pastRestreams }
  * @param videos uploads of the restreamer's archive channel
  * @param language the channel's language, to keep to the schedule's broadcasts in it
  * @param races the tournament's races ({ url, startedAt, entrants.userName }), when it has no schedule
@@ -252,7 +259,7 @@ function matchScheduleUploads(tournament, videos, language, { races, taken } = {
     const key = [...pairs.keys()].find(k => titleNamesRace(title, pairs.get(k)));
     if (!key) continue;
     const rest = withoutNames(title, pairs.get(key).flat());
-    if (otherEventKind(rest, tournament.name)) continue;
+    if (otherEventKind(rest, tournament)) continue;
     const list = byPair.get(key) || [];
     list.push({ video, score, rest, published: new Date(video.snippet.publishedAt).getTime(),
       game: +((title.match(GAME_RE) || title.match(ROUND_GAME_RE) || [])[1]) || null,

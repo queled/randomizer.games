@@ -134,6 +134,9 @@ test('a late upload of another kind of event, or naming a team\'s runner', () =>
   // SpeedGaming Live names its event by the game only
   assert.deepEqual(matchScheduleUploads({ name: '(online) Example Rando - SGL 2025' }, [upload('v2', 'Alpha vs Bravo. SGLIVE 2025 Online Example Rando Spoiler Log', '2025-08-01T12:00:00Z')],
     null, { races }).map(f => f.video.id), ['v2']);
+  // Or by its description when the bracket keeps a plain title
+  assert.deepEqual(matchScheduleUploads({ name: 'Example Rando Tournament 2025', description: '<p>Matcherino: https://matcherino.com/t/sglive25</p>' },
+    [upload('v2', 'Alpha vs Bravo. SGLIVE 2025 Online Example Rando', '2025-08-01T12:00:00Z')], null, { races }).map(f => f.video.id), ['v2']);
 
   const league = {
     name: 'Example Rando League Season 3',

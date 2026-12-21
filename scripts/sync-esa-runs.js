@@ -159,13 +159,24 @@ function findUpload(run, uploads) {
 
 /**
  * ESA's uploads since `since` ({ id, title, parsed }) and the ids of ESA's videos among
- * them and the schedules' links (unlisted ones are not among the uploads)
+ * them and the schedules' links (unlisted ones are not among the uploads).
+ * null when YouTube cannot be asked (no key, no quota left).
  */
 async function esaYoutube(since, runs) {
   if (!youtube.hasKey()) {
     console.log('   ⚠️  YOUTUBE_API_KEY manquant : VOD YouTube non cherchées');
-    return { uploads: [], ids: new Set() };
+    return null;
   }
+  try {
+    return await readEsaYoutube(since, runs);
+  } catch (error) {
+    if (!youtube.isQuotaError(error)) throw error;
+    console.log('   ⚠️  Quota YouTube épuisé : VOD laissées telles quelles');
+    return null;
+  }
+}
+
+async function readEsaYoutube(since, runs) {
   const channel = await youtube.getChannelByHandle(YOUTUBE_HANDLE);
   if (!channel) throw new Error(`chaîne YouTube @${YOUTUBE_HANDLE} introuvable`);
   const videos = await youtube.getUploads(channel, since);
@@ -229,9 +240,11 @@ async function main() {
     const allRuns = read.flatMap(r => r.runs);
     // Uploads come after the marathon: from the first schedule read
     const first = new Date(Math.min(...schedules.map(s => new Date(s.start).getTime())));
-    const { uploads, ids: uploadIds } = allRuns.length ? await esaYoutube(first, allRuns) : { uploads: [], ids: new Set() };
+    // Without YouTube, the runs' VODs are left as they are
+    const esa = allRuns.length ? await esaYoutube(first, allRuns) : null;
+    const { uploads, ids: uploadIds } = esa || { uploads: [], ids: new Set() };
     const twitchIds = await esaTwitchVods(allRuns);
-    console.log(`   ${uploads.length} vidéo(s) YouTube d’ESA lue(s)`);
+    if (esa) console.log(`   ${uploads.length} vidéo(s) YouTube d’ESA lue(s)`);
 
     for (const { schedule, runs } of read) {
       stats.schedules++;
@@ -248,13 +261,15 @@ async function main() {
           continue;
         }
         const videos = runVideos({ ...run, link }, findUpload(run, eventUploads), uploadIds, twitchIds);
-        const doc = { ...run, game: game._id, gameSlug: game.id, videos };
+        const doc = { ...run, game: game._id, gameSlug: game.id };
+        if (esa) doc.videos = videos;
         keep.push(doc.externalId);
         stats.saved++;
         stats.videos += videos.length;
-        console.log(`   📺 ${doc.event.name} : ${doc.name} — ${doc.category} → ${game.id}${videos.length ? ` (${videos[0].url})` : ' (sans VOD)'}`);
+        console.log(`   📺 ${doc.event.name} : ${doc.name} — ${doc.category} → ${game.id}${!esa ? '' : videos.length ? ` (${videos[0].url})` : ' (sans VOD)'}`);
         if (!opts.dryRun) {
-          await MarathonRun.updateOne({ source: SOURCE, externalId: doc.externalId }, { $set: doc }, { upsert: true });
+          const update = esa ? { $set: doc } : { $set: doc, $setOnInsert: { videos: [] } };
+          await MarathonRun.updateOne({ source: SOURCE, externalId: doc.externalId }, update, { upsert: true });
         }
       }
 

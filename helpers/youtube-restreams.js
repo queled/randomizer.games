@@ -116,11 +116,16 @@ function matchVideo(video, index, channel) {
   return matching.length === 1 ? [{ race: matching[0], vodUrl: `https://www.youtube.com/watch?v=${video.id}` }] : [];
 }
 
-// Uploads of a restreamer's schedule come weeks or months after the race
-const SCHEDULE_UPLOAD_MAX_DELAY_MS = 180 * 24 * 3600 * 1000;
+// Uploads of a restreamer's schedule come weeks or months after the race, up to most of a year
+const SCHEDULE_UPLOAD_MAX_DELAY_MS = 365 * 24 * 3600 * 1000;
+// Games of the same players days apart at most: one series
+const SERIES_MAX_GAP_MS = 7 * 24 * 3600 * 1000;
+// "Finals 2", "Semifinal 1", "Playoffs 3": the game of a series in its round
+const ROUND_GAME_RE = /\b(?:(?:semi|quarter)-?\s?finals?|finals?|playoffs?)\s*(?:match|game|g)?\s*(\d)\b/i;
 // The same video uploaded again: its length within seconds
 const REUPLOAD_MAX_GAP_S = 10;
 const PART_RE = /\bpart\s*(\d+)\b/i;
+const SEASON_RE = /\b(?:s|season|saison)\s?(\d{1,2})\b/i;
 // Words of a tournament name that tell no tournament apart
 const GENERIC_WORDS = new Set(['the', 'tournament', 'tournoi', 'community', 'season', 'saison', 'league', 'open', 'cup', 'winter', 'spring', 'summer', 'fall', 'autumn', 'main', 'edition']);
 
@@ -130,39 +135,90 @@ function seconds(isoDuration) {
 }
 
 /**
- * How many words of the tournament's name (letters in them) a title names; 0 for a title
- * of another year
+ * How many words of the tournament's name (letters in them) a title names, a word also
+ * as the start of a longer one ("alttp" in "alttpr"), plus its year and season; 0 without
+ * one of its words, or for a title of another year or season. A name of generic words only
+ * counts them when the title gives its year.
  */
 function tournamentScore(title, name) {
   const words = String(title).toLowerCase().split(/[^a-z0-9]+/);
-  const own = String(name).toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3 && /[a-z]/.test(w) && !GENERIC_WORDS.has(w));
+  const nameWords = String(name).toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3 && /[a-z]/.test(w));
   const year = (String(name).match(/\b(20\d\d)\b/) || [])[1];
   if (words.some(w => /^20\d\d$/.test(w) && year && w !== year)) return 0;
-  return new Set(own.filter(w => words.includes(w))).size;
+  // A name of generic words only ("Main Tournament 2023"): those, with its year
+  const distinct = nameWords.filter(w => !GENERIC_WORDS.has(w));
+  const own = distinct.length || !year || !words.includes(year) ? distinct : nameWords;
+  const season = (String(name).match(SEASON_RE) || [])[1];
+  const titleSeason = (String(title).match(SEASON_RE) || [])[1];
+  if (season && titleSeason && +season !== +titleSeason) return 0;
+  const named = new Set(own.filter(w => words.some(t => t === w || (w.length >= 4 && t.startsWith(w))))).size;
+  return named && named + (year && words.includes(year) ? 1 : 0) + (season && titleSeason ? 1 : 0);
 }
 
+const roomPath = url => String(url || '').replace(/^https?:\/\/(?:www\.)?racetime\.gg/i, '').toLowerCase();
+
 /**
- * Restreams of a tournament's schedule (`midosHouse.pastRestreams`) archived later as one
- * upload a game, titled with the players' names of the schedule: each pair's uploads go to
- * its scheduled races in order, "Game N" to the Nth race of the series.
- * @param tournament { name, matches, midosHouse.pastRestreams }
- * @param videos uploads of the restreamer's archive channel
- * @param language the channel's language, to keep to the schedule's broadcasts in it
- * @returns [{ roomUrl, video, score }], `score` how much the title names the tournament
+ * The races of a tournament a late upload may be of, with the names a title gives them
+ * and their game in a series: Mido's House's schedule (its broadcasts in `language`); else
+ * the bracket's matches (the names of both sides, teams too, a game a race); else its
+ * races of two players, one series those days apart at most.
  */
-function matchScheduleUploads(tournament, videos, language) {
+function scheduleEntries(tournament, language, races) {
   const gameOf = new Map();
   for (const m of tournament.matches || []) {
     const urls = (m.raceUrls && m.raceUrls.length ? m.raceUrls : [m.raceUrl]).filter(Boolean);
-    urls.forEach((url, i) => gameOf.set(url.replace(/^https?:\/\/racetime\.gg/i, ''), urls.length > 1 ? i + 1 : null));
+    urls.forEach((url, i) => gameOf.set(roomPath(url), urls.length > 1 ? i + 1 : null));
   }
-  const pairKey = names => names.map(normalizeName).sort().join('|');
-  const entries = ((tournament.midosHouse && tournament.midosHouse.pastRestreams) || [])
+  const past = ((tournament.midosHouse && tournament.midosHouse.pastRestreams) || [])
     .filter(e => e.roomUrl && (e.entrants || []).length === 2
       && (!language || (e.restreams || []).some(s => !s.language || s.language === language)))
-    .map(e => ({ roomUrl: e.roomUrl, start: new Date(e.startAt).getTime(), names: e.entrants, key: pairKey(e.entrants),
-      game: gameOf.get(e.roomUrl.replace(/^https?:\/\/racetime\.gg/i, '')) || null }))
+    .map(e => ({ roomUrl: e.roomUrl, start: new Date(e.startAt).getTime(), names: e.entrants, game: gameOf.get(roomPath(e.roomUrl)) || null }));
+  if (past.length || !races) return past;
+
+  const byRoom = new Map(races.filter(r => r.startedAt).map(r => [roomPath(r.url), r]));
+  const fromMatches = [];
+  for (const m of tournament.matches || []) {
+    const names = [m.player1, m.player2].map(p => p && p.name);
+    if (!names[0] || !names[1]) continue;
+    const urls = (m.raceUrls && m.raceUrls.length ? m.raceUrls : [m.raceUrl]).filter(Boolean);
+    urls.forEach((url, i) => {
+      const race = byRoom.get(roomPath(url));
+      if (race) fromMatches.push({ roomUrl: race.url, start: new Date(race.startedAt).getTime(), names, game: urls.length > 1 ? i + 1 : null });
+    });
+  }
+  if (fromMatches.length) return fromMatches;
+
+  const pairKey = names => names.map(normalizeName).sort().join('|');
+  const last = new Map();
+  return [...byRoom.values()].filter(r => (r.entrants || []).length === 2)
+    .map(r => ({ roomUrl: r.url, start: new Date(r.startedAt).getTime(), names: r.entrants.map(e => e.userName) }))
+    .sort((a, b) => a.start - b.start)
+    .map(e => {
+      const previous = last.get(pairKey(e.names));
+      e.game = previous && e.start - previous.start <= SERIES_MAX_GAP_MS ? previous.game + 1 : 1;
+      last.set(pairKey(e.names), e);
+      return e;
+    });
+}
+
+/**
+ * Restreams of a tournament archived later as one upload a game, titled with the names of
+ * both sides (scheduleEntries): each pair's uploads go to its races in order, "Game N" or
+ * "Finals N" to the Nth game of its last series before the upload.
+ * @param tournament { name, matches, midosHouse.pastRestreams }
+ * @param videos uploads of the restreamer's archive channel
+ * @param language the channel's language, to keep to the schedule's broadcasts in it
+ * @param races the tournament's races ({ url, startedAt, entrants.userName }), when it has no schedule
+ * @param taken rooms (racetime.gg paths) already linked to an upload of the channel
+ * @returns [{ roomUrl, video, score }], `score` how much the title names the tournament
+ */
+function matchScheduleUploads(tournament, videos, language, { races, taken } = {}) {
+  const pairKey = names => names.map(normalizeName).sort().join('|');
+  const entries = scheduleEntries(tournament, language, races)
+    .filter(e => !taken || !taken.has(roomPath(e.roomUrl)))
+    .map(e => ({ ...e, key: pairKey(e.names) }))
     .sort((a, b) => a.start - b.start);
+  const pairs = new Map(entries.map(e => [e.key, e.names.map(n => [n])]));
 
   const byPair = new Map();
   for (const video of videos) {
@@ -170,12 +226,13 @@ function matchScheduleUploads(tournament, videos, language) {
     const part = title.match(PART_RE);
     const score = tournamentScore(title, tournament.name);
     if ((part && +part[1] > 1) || !score) continue;
-    const named = entries.find(e => titleNamesRace(title, e.names.map(n => [n])));
-    if (!named) continue;
-    const list = byPair.get(named.key) || [];
-    list.push({ video, score, published: new Date(video.snippet.publishedAt).getTime(), game: +((title.match(GAME_RE) || [])[1]) || null,
+    const key = [...pairs.keys()].find(k => titleNamesRace(title, pairs.get(k)));
+    if (!key) continue;
+    const list = byPair.get(key) || [];
+    list.push({ video, score, published: new Date(video.snippet.publishedAt).getTime(),
+      game: +((title.match(GAME_RE) || title.match(ROUND_GAME_RE) || [])[1]) || null,
       length: seconds(video.contentDetails && video.contentDetails.duration) });
-    byPair.set(named.key, list);
+    byPair.set(key, list);
   }
 
   const found = [];
@@ -184,12 +241,13 @@ function matchScheduleUploads(tournament, videos, language) {
     const kept = list.filter((v, i) => !list.slice(0, i).some(o => v.length != null && o.length != null
       && Math.abs(v.length - o.length) <= REUPLOAD_MAX_GAP_S && v.game === o.game));
     const free = entries.filter(e => e.key === key);
-    const take = (video, fits) => {
-      const index = free.findIndex(e => fits(e) && e.start < video.published && video.published - e.start < SCHEDULE_UPLOAD_MAX_DELAY_MS);
+    const fitsTime = (e, video) => e.start < video.published && video.published - e.start < SCHEDULE_UPLOAD_MAX_DELAY_MS;
+    const take = (video, index) => {
       if (index >= 0) found.push({ roomUrl: free.splice(index, 1)[0].roomUrl, video: video.video, score: video.score });
     };
-    kept.filter(v => v.game).forEach(v => take(v, e => e.game === v.game));
-    kept.filter(v => !v.game).forEach(v => take(v, () => true));
+    // A numbered game: of the last series before the upload (the playoffs after the regular season)
+    kept.filter(v => v.game).forEach(v => take(v, free.findLastIndex(e => e.game === v.game && fitsTime(e, v))));
+    kept.filter(v => !v.game).forEach(v => take(v, free.findIndex(e => fitsTime(e, v))));
   }
   return found;
 }

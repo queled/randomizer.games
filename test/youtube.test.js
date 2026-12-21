@@ -82,3 +82,44 @@ test('among games of the same players, the day or the game number of the title p
   assert.deepEqual(matchVideo(upload('Event: Final - Alpha vs Bravo (03/03/2025)'), games, CHANNEL).map(f => f.race._id), ['g2']);
   assert.deepEqual(matchVideo(upload('Event: Final - Alpha vs Bravo'), games, CHANNEL), []);
 });
+
+test('late uploads without a schedule: the bracket\'s teams, else the series of the same players', () => {
+  const upload = (id, title, publishedAt) => ({ id, snippet: { title, publishedAt } });
+  const race = (url, startedAt, ...names) => ({ url, startedAt, entrants: names.map(userName => ({ userName })) });
+  // Teams of the bracket: a week of the regular season, then the playoffs' series
+  const league = {
+    name: 'Example Rando League Season 3',
+    matches: [
+      { raceUrls: ['/game/week'], player1: { name: 'Red Team' }, player2: { name: 'Blue Team' } },
+      { raceUrls: ['/game/p1', '/game/p2'], player1: { name: 'Blue Team' }, player2: { name: 'Red Team' } }
+    ]
+  };
+  const leagueRaces = [
+    race('/game/week', '2025-03-01T20:00:00Z', 'Alpha', 'Bravo', 'Charlie', 'Delta'),
+    race('/game/p1', '2025-05-01T20:00:00Z', 'Alpha', 'Echo', 'Charlie', 'Delta'),
+    race('/game/p2', '2025-05-03T20:00:00Z', 'Alpha', 'Bravo', 'Foxtrot', 'Delta')
+  ];
+  const found = matchScheduleUploads(league, [
+    upload('v1', 'Red Team vs Blue Team. Playoffs 2 Example Rando League S3', '2025-08-01T12:00:00Z'),
+    upload('v2', 'Blue Team vs Red Team. Week 1 Example Rando League S3', '2025-06-01T12:00:00Z'),
+    // Another season
+    upload('v3', 'Red Team vs Blue Team. Playoffs 1 Example Rando League S2', '2025-08-01T12:00:00Z')
+  ], null, { races: leagueRaces });
+  assert.deepEqual(found.map(f => [f.video.id, f.roomUrl]).sort(), [['v1', '/game/p2'], ['v2', '/game/week']]);
+  // A room already linked on the channel is not given again: the next one in order
+  assert.deepEqual(matchScheduleUploads(league, [upload('v2', 'Blue Team vs Red Team. Example Rando League S3', '2025-06-01T12:00:00Z')],
+    null, { races: leagueRaces, taken: new Set(['/game/week']) }).map(f => f.roomUrl), ['/game/p1']);
+
+  // No bracket: the races of two players, those days apart one series; a name of generic words, with its year
+  const main = { name: 'Main Tournament 2025' };
+  const mainRaces = [
+    race('/game/group', '2025-05-01T20:00:00Z', 'Alpha', 'Bravo'),
+    race('/game/f1', '2025-06-20T20:00:00Z', 'Alpha', 'Bravo'),
+    race('/game/f2', '2025-06-22T20:00:00Z', 'Bravo', 'Alpha')
+  ];
+  assert.deepEqual(matchScheduleUploads(main, [
+    upload('v4', 'Alpha vs Bravo. Finals 2 Example Tournament 2025', '2026-02-01T12:00:00Z'),
+    upload('v5', 'Alpha vs Bravo. Example Tournament 2025', '2026-01-01T12:00:00Z'),
+    upload('v6', 'Alpha vs Bravo. Example Tournament', '2026-01-01T12:00:00Z')
+  ], null, { races: mainRaces }).map(f => [f.video.id, f.roomUrl]).sort(), [['v4', '/game/f2'], ['v5', '/game/group']]);
+});

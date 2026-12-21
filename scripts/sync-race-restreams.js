@@ -21,8 +21,9 @@
  * Then on YouTube (with YOUTUBE_API_KEY), where restreamers archive their broadcasts
  * once Twitch deletes them: the uploads of the channels kept by
  * scripts/discover-youtube-restreamers.js, matched the same way (the broadcast running
- * at the race start, or an upload whose title fits one race only, or one of a restreamer's
- * schedule, uploaded months later, by its players' names on it). The tournament page
+ * at the race start, or an upload whose title fits one race only, or one uploaded up to a
+ * year later, by the names of its players or teams and its game number, matched with the
+ * races of the last year whatever --days says). The tournament page
  * shows Twitch first.
  * Stored in `race.restreams`. VODs Twitch or YouTube has deleted since are dropped,
  * keeping who restreamed.
@@ -63,6 +64,9 @@ const CATEGORY_ARCHIVES_MS = 6 * 24 * 3600 * 1000;
 const COMMUNITY_RESTREAMERS = ['randomizerbrasil'];
 // YouTube keeps broadcasts: races this old at least are looked up there
 const YOUTUBE_MIN_DAYS = 30;
+// A schedule's uploads come up to a year after the race (SpeedGaming): the races of the last
+// year are matched with the uploads read
+const LATE_UPLOAD_DAYS = 365;
 
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -419,22 +423,29 @@ function youtubeVideoIds(tournaments, races) {
 async function findYoutubeRestreams(opts, stats) {
   const { dryRun, days } = opts;
   const since = new Date(Date.now() - Math.max(days, YOUTUBE_MIN_DAYS) * 24 * 3600 * 1000);
+  const lateSince = new Date(Math.min(since.getTime(), Date.now() - LATE_UPLOAD_DAYS * 24 * 3600 * 1000));
   const known = await YoutubeChannel.find({ status: 'accepted' }).lean();
   if (!known.length) return;
-  const races = await Race.find({
+  const allRaces = await Race.find({
     tournamentId: tournamentFilter(opts),
     status: 'finished',
     url: /^\/[^/]+\/[^/]+$/,
-    startedAt: { $gte: since }
+    startedAt: { $gte: lateSince }
   }).select('_id url startedAt tournamentId tiebreak restreams entrants.userName').lean();
-  const tournaments = await Tournament.find({ _id: { $in: [...new Set(races.map(r => String(r.tournamentId)))] } })
-    .select('_id name matches.raceUrl matches.raceUrls midosHouse.site midosHouse.series midosHouse.event midosHouse.pastRestreams').lean();
+  const races = allRaces.filter(r => r.startedAt >= since);
+  if (!races.length) return;
+  const tournaments = await Tournament.find({ _id: { $in: [...new Set(allRaces.map(r => String(r.tournamentId)))] } })
+    .select('_id name matches.raceUrl matches.raceUrls matches.player1.name matches.player2.name midosHouse.site midosHouse.series midosHouse.event midosHouse.pastRestreams').lean();
   if (!tournaments.length) return;
-  const byRoom = new Map(races.map(r => [roomPath(r.url), r]));
+  const byRoom = new Map(allRaces.map(r => [roomPath(r.url), r]));
   const byId = new Map(tournaments.map(t => [String(t._id), t]));
-  races.forEach(r => { r.tournament = byId.get(String(r.tournamentId)); });
+  const racesOf = new Map();
+  allRaces.forEach(r => {
+    r.tournament = byId.get(String(r.tournamentId));
+    racesOf.set(String(r.tournamentId), (racesOf.get(String(r.tournamentId)) || []).concat([r]));
+  });
   const index = raceIndex(races);
-  const used = youtubeVideoIds(tournaments, races);
+  const used = youtubeVideoIds(tournaments, allRaces);
 
   const channels = await youtube.getChannels(known.map(c => c.channelId));
   const oldest = new Date(Math.min(...races.map(r => new Date(r.startedAt).getTime())) - SAME_RACE_MS);
@@ -470,8 +481,11 @@ async function findYoutubeRestreams(opts, stats) {
     // Restreams of a schedule (SpeedGaming...) uploaded months later, too late for matchVideo:
     // to the tournament the title names best, none on a tie
     const best = new Map();
-    for (const tournament of tournaments) {
-      for (const found of matchScheduleUploads(tournament, uploads.filter(v => !used.has(v.id)), doc.language)) {
+    const late = uploads.filter(v => !used.has(v.id));
+    const taken = new Set(allRaces.filter(r => (r.restreams || []).some(st => st.url === youtube.channelUrl(channel.id) && st.vodUrl))
+      .map(r => roomPath(r.url)));
+    for (const tournament of late.length ? tournaments : []) {
+      for (const found of matchScheduleUploads(tournament, late, doc.language, { races: racesOf.get(String(tournament._id)), taken })) {
         const current = best.get(found.video.id);
         if (!current || found.score > current.score) best.set(found.video.id, found);
         else if (found.score === current.score) current.tie = true;

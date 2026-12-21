@@ -12,7 +12,7 @@ const {
 // Get all races
 router.get('/', async (req, res, next) => {
   try {
-    const { category, tournamentId, status, limit = 50, page = 1 } = req.query;
+    const { category, tournamentId, status, url, limit = 50, page = 1 } = req.query;
 
     const query = {};
 
@@ -38,8 +38,8 @@ router.get('/', async (req, res, next) => {
     
     if (typeof tournamentId === 'string' && tournamentId) query.tournamentId = tournamentId;
     // A race page opened from its racetime.gg room path, stored with a leading slash
-    if (typeof req.query.url === 'string' && req.query.url) {
-      const path = '/' + req.query.url.replace(/^https?:\/\/(?:www\.)?racetime\.gg/i, '').split('/').filter(Boolean).join('/');
+    if (typeof url === 'string' && url) {
+      const path = '/' + url.replace(/^https?:\/\/(?:www\.)?racetime\.gg/i, '').split('/').filter(Boolean).join('/');
       query.url = path;
     }
 

@@ -45,7 +45,7 @@ const mongoose = require('mongoose');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
 
 const connectDB = require('../config/database');
-const { Game, Race, Tournament, YoutubeChannel } = require('../models');
+const { Game, Match, Race, Tournament, YoutubeChannel } = require('../models');
 const twitchVods = require('../services/twitch-vods');
 const youtube = require('../services/youtube');
 const { titleFitsEvent, titleNamesRace, LANGUAGE_NAMES } = require('../helpers/restream-titles');
@@ -431,12 +431,21 @@ async function findYoutubeRestreams(opts, stats) {
     status: 'finished',
     url: /^\/[^/]+\/[^/]+$/,
     startedAt: { $gte: lateSince }
-  }).select('_id url startedAt tournamentId tiebreak restreams entrants.userName').lean();
+  }).select('_id url startedAt tournamentId matchId tiebreak restreams entrants.userName').lean();
   const races = allRaces.filter(r => r.startedAt >= since);
   if (!races.length) return;
   const tournaments = await Tournament.find({ _id: { $in: [...new Set(allRaces.map(r => String(r.tournamentId)))] } })
     .select('_id name description matches.raceUrl matches.raceUrls matches.player1.name matches.player2.name midosHouse.site midosHouse.series midosHouse.event midosHouse.pastRestreams').lean();
   if (!tournaments.length) return;
+  // The Challonge series of each race: its match, or its group (a match a game there)
+  const groupOf = new Map((await Match.find({ _id: { $in: [...new Set(allRaces.map(r => r.matchId && String(r.matchId)).filter(Boolean))] } })
+    .select('_id groupId').lean()).map(m => [String(m._id), m.groupId]));
+  allRaces.forEach(r => {
+    if (!r.matchId) return;
+    const groupId = groupOf.get(String(r.matchId));
+    r.series = groupId ? `group:${groupId}` : `match:${r.matchId}`;
+    r.inGroup = !!groupId;
+  });
   const byRoom = new Map(allRaces.map(r => [roomPath(r.url), r]));
   const byId = new Map(tournaments.map(t => [String(t._id), t]));
   const racesOf = new Map();

@@ -124,6 +124,26 @@ test('late uploads without a schedule: the bracket\'s teams, else the series of 
   ], null, { races: mainRaces }).map(f => [f.video.id, f.roomUrl]).sort(), [['v4', '/game/f2'], ['v5', '/game/group']]);
 });
 
+test('late uploads of a Challonge bracket: the games of a match or of a group are one series, however far apart', () => {
+  const upload = (id, title, publishedAt) => ({ id, snippet: { title, publishedAt } });
+  const race = (url, startedAt, series, inGroup) => ({ url, startedAt, series, inGroup, entrants: [{ userName: 'Alpha' }, { userName: 'Bravo' }] });
+  const main = { name: 'Main Tournament 2025' };
+  const races = [
+    race('/game/g1', '2025-05-01T20:00:00Z', 'group:1', true),
+    race('/game/g2', '2025-05-14T20:00:00Z', 'group:1', true),
+    race('/game/p1', '2025-05-18T20:00:00Z', 'match:9', false),
+    race('/game/p2', '2025-05-30T20:00:00Z', 'match:9', false)
+  ];
+  const found = matchScheduleUploads(main, [
+    upload('v1', 'Alpha vs Bravo. Group A match 1 Example Tournament 2025', '2025-08-01T12:00:00Z'),
+    upload('v2', 'Alpha vs Bravo. Group A Example Tournament 2025', '2025-08-02T12:00:00Z'),
+    upload('v3', 'Alpha vs Bravo. Round 1 Game 1 Example Tournament 2025', '2025-08-03T12:00:00Z'),
+    upload('v4', 'Alpha vs Bravo. Round 1 Game 2 Example Tournament 2025', '2025-08-04T12:00:00Z')
+  ], null, { races });
+  assert.deepEqual(found.map(f => [f.video.id, f.roomUrl]).sort(),
+    [['v1', '/game/g1'], ['v2', '/game/g2'], ['v3', '/game/p1'], ['v4', '/game/p2']]);
+});
+
 test('a late upload of another kind of event, or naming a team\'s runner', () => {
   const upload = (id, title, publishedAt) => ({ id, snippet: { title, publishedAt } });
   const race = (url, startedAt, ...names) => ({ url, startedAt, entrants: names.map(userName => ({ userName })) });

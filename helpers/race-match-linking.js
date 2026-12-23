@@ -435,6 +435,26 @@ function isRoomOfOtherPlayers(race, match) {
     roomPlayers.every((name) => members.every((member) => teamMemberMatch(name, member) === 0));
 }
 
+// Side of the match (1 or 2) whose player won a 1v1 room, null when it cannot be told
+function getRoomWinnerSide(race, match, options = {}) {
+  const entrants = race?.entrants || [];
+  const winners = entrants.filter((entrant) => Number(entrant?.place) === 1);
+  if (entrants.length !== 2 || winners.length !== 1) return null;
+
+  const { player1, player2 } = getMatchPlayers(match);
+  const sideOf = (entrant) => {
+    const name = normalizeName(entrant?.userName || entrant?.name || '');
+    const score1 = scorePlayerName(name, player1, options);
+    const score2 = scorePlayerName(name, player2, options);
+    if (score1 === score2) return null;
+    return score1 > score2 ? 1 : 2;
+  };
+  const winnerSide = sideOf(winners[0]);
+  if (winnerSide) return winnerSide;
+  const loserSide = sideOf(entrants.find((entrant) => entrant !== winners[0]));
+  return loserSide ? 3 - loserSide : null;
+}
+
 function getMatchCompletedAt(match) {
   return match?.completedAt || match?.startedAt || null;
 }
@@ -703,6 +723,7 @@ module.exports = {
   scoreRaceAgainstMatch,
   rankMatchesForRace,
   selectBestCandidate,
+  getRoomWinnerSide,
   getMatchPlayers,
   getMatchMembers,
   getMatchCompletedAt,

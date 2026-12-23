@@ -18,7 +18,9 @@ const {
   namesOtherEvent,
   filterProposalsByGoal,
   tooFarFromMatch,
-  otherEventBeforeMatch
+  otherEventBeforeMatch,
+  settleRematches,
+  playedWhileMatchOpen
 } = require('../services/tournament-autolink');
 
 // Rules that keep or drop a candidate match before the races are scored.
@@ -168,6 +170,12 @@ test('dates: a room days after the reported result, or before the event, is not 
   assert.equal(playedBeforeTournament({ startedAt: day(-2) }, {}), false);
 });
 
+test('group stage opened before the date of the tournament: its rooms are not played before it', () => {
+  const groups = [{ startedAt: day(-28) }, { startedAt: null }];
+  assert.equal(playedBeforeTournament({ startedAt: day(-20) }, { startDate: day(0) }, groups), false);
+  assert.equal(playedBeforeTournament({ startedAt: day(-30) }, { startDate: day(0) }, groups), true);
+});
+
 test('far from the match: weeks away, only a label naming both players keeps the room', () => {
   const match = { player1Name: 'Alpha', player2Name: 'Bravo', completedAt: day(0) };
   assert.equal(tooFarFromMatch(race('Weekly fun race', { startedAt: day(20) }), match), true);
@@ -255,4 +263,54 @@ test('weeks before the match opened, a room of another event is not one of its g
   // Days before only, or no date of opening
   assert.equal(otherEventBeforeMatch(race('Mystery Series XI: [FN] Alpha vs Bravo', { startedAt: day(-5) }), match, 'Example Main Tournament 2025'), false);
   assert.equal(otherEventBeforeMatch(race('Mystery Series XI: [FN] Alpha vs Bravo', { startedAt: day(-20) }), { ...match, startedAt: null }, 'Example Main Tournament 2025'), false);
+});
+
+test('two meetings in a group: the room goes to the one its winner won, else to the first round', () => {
+  const room = (winner) => ({
+    entrants: ['Alpha', 'Bravo'].map((userName) => ({ userName, place: userName === winner ? 1 : 2 }))
+  });
+  const first = { player1Name: 'Alpha', player2Name: 'Bravo', round: 1, winnerSide: 1, scoresCsv: '1-0' };
+  const second = { player1Name: 'Bravo', player2Name: 'Alpha', round: 4, winnerSide: 1, scoresCsv: '1-0' };
+  const settle = (winner, ranked) => settleRematches(ranked, room(winner), { threshold: 320, minGap: 80 }).map((entry) => entry.match);
+
+  // The dates favour the other meeting
+  assert.deepEqual(settle('Alpha', [{ match: second, score: 1000 }, { match: first, score: 700 }]), [first]);
+  assert.deepEqual(settle('Bravo', [{ match: second, score: 1000 }, { match: first, score: 990 }]), [second]);
+
+  // Same player won both, the same evening
+  const sameWinner = { ...second, winnerSide: 2 };
+  assert.deepEqual(settle('Alpha', [{ match: sameWinner, score: 1000 }, { match: first, score: 990 }]), [first]);
+
+  // A series is left to the dates
+  const series = { ...first, scoresCsv: '2-1' };
+  assert.equal(settle('Alpha', [{ match: second, score: 1000 }, { match: series, score: 990 }]).length, 2);
+});
+
+test('free text goal of an SRL room: kept only while the match was open and with its winner', () => {
+  const srl = { url: '/srl/1', info: 'Seed 12345 Flags ABC', goal: 'Seed 12345 Flags ABC' };
+  const keep = (fields) => filterProposalsByGoal({ name: 'Spring Cup' }, [{ raceUrl: srl.url, playedWhileOpen: true, ...fields }], [srl]).length === 1;
+  assert.equal(keep({}), true);
+  assert.equal(keep({ playedWhileOpen: false }), false);
+  assert.equal(keep({ otherWinner: true }), false);
+  assert.equal(keep({ inferred: true }), false);
+
+  const match = { startedAt: day(0), completedAt: day(5) };
+  assert.equal(playedWhileMatchOpen({ startedAt: day(3) }, match), true);
+  assert.equal(playedWhileMatchOpen({ startedAt: day(-3) }, match), false);
+  assert.equal(playedWhileMatchOpen({ startedAt: day(8) }, match), false);
+});
+
+test('times recorded as negative seconds, a forfeit left out', () => {
+  assert.deepEqual(parseChallongeRaceTimes('-9811--11252'), [9811, 11252]);
+  assert.deepEqual(parseChallongeRaceTimes('-99999--9729'), [9729]);
+  assert.equal(parseChallongeRaceTimes('-1--2'), null);
+});
+
+test('a room the match winner lost is dropped when its label names another event', () => {
+  const room = { url: '/category/room', goal: '', info: 'XY7 - Alpha vs Bravo' };
+  const keep = (fields) => filterProposalsByGoal({ name: 'Spring Open' }, [{
+    raceUrl: room.url, raceLabel: 'XY7 - Alpha vs Bravo', matchPlayers: 'Alpha vs Bravo', ...fields
+  }], [room]).length === 1;
+  assert.equal(keep({}), true);
+  assert.equal(keep({ otherWinner: true }), false);
 });

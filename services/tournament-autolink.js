@@ -6,6 +6,7 @@ const {
   getMatchPlayers,
   getRaceLabel,
   scoreNameMatch,
+  getRoomWinnerSide,
   parseRaceStageInfo,
   parseStartggDisplayScore
 } = require('../helpers/race-match-linking');
@@ -179,6 +180,12 @@ function isLinkableChallongeMatch(match) {
   return false;
 }
 
+function getWinnerSide(winnerId, player1Id, player2Id) {
+  if (!winnerId) return null;
+  if (String(winnerId) === String(player1Id)) return 1;
+  return String(winnerId) === String(player2Id) ? 2 : null;
+}
+
 function normalizeStartggMatches(tournament) {
   return (Array.isArray(tournament?.matches) ? tournament.matches : [])
     .filter((match) => {
@@ -202,6 +209,7 @@ function normalizeStartggMatches(tournament) {
       state: match.state,
       startedAt: match.startedAt || null,
       completedAt: match.completedAt,
+      winnerSide: getWinnerSide(match.winnerId, match.player1?.startggEntrantId, match.player2?.startggEntrantId),
       raceUrl: match.raceUrl || null,
       raceUrls: Array.isArray(match.raceUrls) ? [...match.raceUrls] : (match.raceUrl ? [match.raceUrl] : []),
       linkScore: match.linkScore || null,
@@ -230,6 +238,7 @@ function normalizeChallongeMatches(matches, raceUrlsByMatch = new Map()) {
       state: match.state,
       startedAt: match.startedAt || null,
       completedAt: match.completedAt,
+      winnerSide: getWinnerSide(match.winnerId, match.player1Id, match.player2Id),
       raceUrl: match.raceUrl || null,
       raceUrls: raceUrlsByMatch.get(String(match._id)) || (match.raceUrl ? [match.raceUrl] : []),
       linkScore: null,
@@ -262,8 +271,15 @@ async function loadNormalizedMatches({ tournament, Match, Race = null }) {
 }
 
 // Race tournaments often record each player's finish time as the Challonge score,
-// as h:mm:ss digits ("31532-31110" = 3:15:32 and 3:11:10, 0 for a forfeit)
+// as h:mm:ss digits ("31532-31110" = 3:15:32 and 3:11:10, 0 for a forfeit), or as
+// negative seconds, the fastest being the highest score ("-9811--11252", -99999 for a forfeit)
 function parseChallongeRaceTimes(scoresCsv) {
+  const negative = /^\s*-(\d+)\s*-\s*-(\d+)\s*$/.exec(String(scoresCsv || ''));
+  if (negative) {
+    const times = [Number(negative[1]), Number(negative[2])].filter((value) => value >= 1000 && value < 90000);
+    return times.length ? times : null;
+  }
+
   const score = /^\s*(\d+)\s*-\s*(\d+)\s*$/.exec(String(scoresCsv || ''));
   if (!score) return null;
   const values = [Number(score[1]), Number(score[2])];
@@ -300,9 +316,19 @@ function playedAfterMatch(race, match) {
   return !!raceAt && !!completedAt && raceAt - completedAt > PLAYED_AFTER_MATCH_MS;
 }
 
-function playedBeforeTournament(race, tournament) {
+// Challonge dates a tournament with a group stage from its final bracket: the groups,
+// opened before, are part of it
+function getTournamentStart(tournament, matches = []) {
+  const starts = [tournament?.startDate, ...matches.map((match) => match?.startedAt)]
+    .filter(Boolean)
+    .map((value) => new Date(value).getTime())
+    .filter((value) => value > 0);
+  return starts.length ? Math.min(...starts) : 0;
+}
+
+function playedBeforeTournament(race, tournament, matches = []) {
   const raceAt = new Date(race?.startedAt || 0).getTime();
-  const startAt = new Date(tournament?.startDate || 0).getTime();
+  const startAt = tournament?.startDate ? getTournamentStart(tournament, matches) : 0;
   return !!raceAt && !!startAt && startAt - raceAt > DAY_MS;
 }
 
@@ -487,6 +513,50 @@ function otherEventBeforeMatch(race, match, tournamentName) {
     !labelNamesTournament(label, tournamentName);
 }
 
+// SpeedRunsLive had no list of goals: each room had its own text (seed, players...)
+function hasFreeTextGoal(raceUrl) {
+  return /^\/srl\//.test(String(raceUrl || ''));
+}
+
+// Raced between the opening of the match and its result, a day of margin on each side
+function playedWhileMatchOpen(race, match) {
+  const raceAt = new Date(race?.startedAt || 0).getTime();
+  const openedAt = new Date(match?.startedAt || 0).getTime();
+  const completedAt = new Date(match?.completedAt || 0).getTime();
+  return raceAt > 0 && openedAt > 0 && completedAt > 0 &&
+    raceAt >= openedAt - DAY_MS && raceAt <= completedAt + DAY_MS;
+}
+
+/**
+ * Two players often meet twice in a group, sometimes the same evening: the dates alone
+ * swap or cannot tell the two matches. The room goes to the meeting its winner won, then
+ * to the closest one, then to the first round.
+ */
+function settleRematches(ranked, race, { threshold, minGap, ...options }) {
+  const pairOf = (match) => {
+    const { player1, player2 } = getMatchPlayers(match);
+    return [player1, player2].sort().join('|');
+  };
+  const top = ranked[0];
+  if (!top || top.score < threshold) return ranked;
+  const meetings = ranked.filter((entry) => (
+    entry.score >= threshold &&
+    pairOf(entry.match) === pairOf(top.match) &&
+    getExpectedStartggRaceCount(entry.match) === 1
+  ));
+  if (meetings.length < 2 || !meetings.includes(top)) return ranked;
+
+  const wonByRoomWinner = meetings.filter((entry) => {
+    const side = getRoomWinnerSide(race, entry.match, options);
+    return side && side === entry.match.winnerSide;
+  });
+  const candidates = wonByRoomWinner.length ? wonByRoomWinner : meetings;
+  const [chosen] = candidates
+    .filter((entry) => candidates[0].score - entry.score < minGap)
+    .sort((a, b) => Math.abs(Number(a.match.round) || 0) - Math.abs(Number(b.match.round) || 0));
+  return [chosen, ...ranked.filter((entry) => !meetings.includes(entry))];
+}
+
 /**
  * Racetime goals are usually per event ("Some League", "EVT 2025"...): drop
  * proposals whose goal neither matches the tournament's dominant goal nor its name,
@@ -511,10 +581,12 @@ function filterProposalsByGoal(tournament, proposals, races) {
     // Players read from the label rather than the room entrants: only trust labels that
     // name this event ("League 2025 - ..."), not another one the same players met in ("XY7 - ...")
     if (proposal.fromLabel && !goalsLookAlike(proposal.raceLabel, tournament?.name)) return false;
-    // Players recognised through an alias or a nickname: reject rooms naming another event
-    if (proposal.inferred && namesOtherEvent(proposal.raceLabel, proposal.matchPlayers, tournament?.name)) return false;
+    // Players recognised through an alias or a nickname, or a room the match winner lost:
+    // reject rooms naming another event
+    if ((proposal.inferred || proposal.otherWinner) && namesOtherEvent(proposal.raceLabel, proposal.matchPlayers, tournament?.name)) return false;
     const goal = goalByUrl.get(proposal.raceUrl);
     if (!goal) return true;
+    if (hasFreeTextGoal(proposal.raceUrl) && proposal.playedWhileOpen && !proposal.inferred && !proposal.otherWinner) return true;
     return (dominant && goalsLookAlike(goal, dominant)) ||
       goalsLookAlike(goal, tournament?.name) ||
       goalsLookAlike(stageByUrl.get(proposal.raceUrl), tournament?.name);
@@ -654,7 +726,7 @@ async function buildAutoLinkPreview({
 
     // "S6 Tourney 1v1 Practice": a training room between players of the event, or an
     // exhibition between them before the event began
-    if (PRACTICE_ROOM_RE.test(getRaceLabel(race)) || playedBeforeTournament(race, tournament)) {
+    if (PRACTICE_ROOM_RE.test(getRaceLabel(race)) || playedBeforeTournament(race, tournament, matches)) {
       skipped++;
       continue;
     }
@@ -670,7 +742,7 @@ async function buildAutoLinkPreview({
           !otherEventBeforeMatch(race, match, tournament?.name));
     };
     const selectMatch = (matchesToRank) => (matchesToRank.length
-      ? selectBestCandidate(rankMatchesForRace(race, matchesToRank, scoreOptions), { threshold, minGap, raceUrl: race.url })
+      ? selectBestCandidate(settleRematches(rankMatchesForRace(race, matchesToRank, scoreOptions), race, { ...scoreOptions, threshold, minGap }), { threshold, minGap, raceUrl: race.url })
       : null);
     const pickMatch = (stageOptions) => selectMatch(
       getStageMatches(stageOptions).filter((match) => hasAvailableStartggSlot(match, race.url, gameNumber))
@@ -719,6 +791,7 @@ async function buildAutoLinkPreview({
     }
 
     const players = getMatchPlayers(chosen.match);
+    const winnerSide = getRoomWinnerSide(race, chosen.match, scoreOptions);
     proposals.push({
       raceUrl: race.url,
       raceLabel: getRaceLabel(race),
@@ -731,6 +804,9 @@ async function buildAutoLinkPreview({
       score: chosen.score,
       fromLabel: chosen.extracted?.source === 'label',
       inferred: !!chosen.inferred,
+      playedWhileOpen: playedWhileMatchOpen(race, chosen.match),
+      // Single game won by the other player than the one the match records
+      otherWinner: getExpectedStartggRaceCount(chosen.match) === 1 && !!winnerSide && !!chosen.match.winnerSide && winnerSide !== chosen.match.winnerSide,
       replacesRaceUrl: chosen.replacesRaceUrl || null,
       isStartgg: isTournamentStartgg(tournament)
     });
@@ -961,6 +1037,8 @@ module.exports = {
   namesOtherEventSeries,
   namesOtherEvent,
   filterProposalsByGoal,
+  settleRematches,
+  playedWhileMatchOpen,
   tooFarFromMatch,
   otherEventBeforeMatch
 };

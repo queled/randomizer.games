@@ -437,14 +437,13 @@ async function findYoutubeRestreams(opts, stats) {
   const tournaments = await Tournament.find({ _id: { $in: [...new Set(allRaces.map(r => String(r.tournamentId)))] } })
     .select('_id name description matches.raceUrl matches.raceUrls matches.player1.name matches.player2.name midosHouse.site midosHouse.series midosHouse.event midosHouse.pastRestreams').lean();
   if (!tournaments.length) return;
-  // The Challonge series of each race: its match, or its group (a match a game there)
+  // The Challonge match of each race, and its group
   const groupOf = new Map((await Match.find({ _id: { $in: [...new Set(allRaces.map(r => r.matchId && String(r.matchId)).filter(Boolean))] } })
     .select('_id groupId').lean()).map(m => [String(m._id), m.groupId]));
   allRaces.forEach(r => {
     if (!r.matchId) return;
-    const groupId = groupOf.get(String(r.matchId));
-    r.series = groupId ? `group:${groupId}` : `match:${r.matchId}`;
-    r.inGroup = !!groupId;
+    r.match = String(r.matchId);
+    r.group = groupOf.get(r.match) || null;
   });
   const byRoom = new Map(allRaces.map(r => [roomPath(r.url), r]));
   const byId = new Map(tournaments.map(t => [String(t._id), t]));

@@ -192,8 +192,8 @@ const roomPath = url => String(url || '').replace(/^https?:\/\/(?:www\.)?racetim
  * The races of a tournament a late upload may be of, with the names a title gives them
  * and their game in a series: Mido's House's schedule (its broadcasts in `language`); else
  * the bracket's matches (the names of both sides, teams too, a game a race); else its
- * races of two players, one series those of one Challonge match or group (`series`, the
- * games of a pair in a group being weeks apart, a match each), else days apart at most.
+ * races of two players, one series those of one Challonge match (`match`), or of one
+ * `group` when its matches are a game each (weeks apart), else days apart at most.
  */
 function scheduleEntries(tournament, language, races) {
   const gameOf = new Map();
@@ -224,12 +224,16 @@ function scheduleEntries(tournament, language, races) {
   const pairKey = names => names.map(normalizeName).sort().join('|');
   const last = new Map();
   return [...byRoom.values()].filter(r => (r.entrants || []).length === 2)
-    .map(r => ({ roomUrl: r.url, start: new Date(r.startedAt).getTime(), names: r.entrants.map(e => e.userName), series: r.series || null, group: r.series ? !!r.inGroup : null }))
+    .map(r => ({ roomUrl: r.url, start: new Date(r.startedAt).getTime(), names: r.entrants.map(e => e.userName), match: r.match || null, group: r.group || null }))
     .sort((a, b) => a.start - b.start)
     .map(e => {
       const previous = last.get(pairKey(e.names));
-      const sameSeries = previous && (e.series && previous.series ? e.series === previous.series : e.start - previous.start <= SERIES_MAX_GAP_MS);
+      const sameMatch = !!previous && !!e.match && e.match === previous.match;
+      const sameSeries = previous && (e.match && previous.match
+        ? sameMatch || (!!e.group && e.group === previous.group && previous.matchGame === 1)
+        : e.start - previous.start <= SERIES_MAX_GAP_MS);
       e.game = sameSeries ? previous.game + 1 : 1;
+      e.matchGame = sameMatch ? previous.matchGame + 1 : 1;
       last.set(pairKey(e.names), e);
       return e;
     });
@@ -242,7 +246,7 @@ function scheduleEntries(tournament, language, races) {
  * @param tournament { name, description, matches, midosHouse.pastRestreams }
  * @param videos uploads of the restreamer's archive channel
  * @param language the channel's language, to keep to the schedule's broadcasts in it
- * @param races the tournament's races ({ url, startedAt, entrants.userName, series, inGroup }), when it has no schedule
+ * @param races the tournament's races ({ url, startedAt, entrants.userName, match, group }), when it has no schedule
  * @param taken rooms (racetime.gg paths) already linked to an upload of the channel
  * @returns [{ roomUrl, video, score }], `score` how much the title names the tournament
  */
@@ -281,7 +285,7 @@ function matchScheduleUploads(tournament, videos, language, { races, taken } = {
     // Among the races it may be, those of a player the title names (a team's runner)
     const take = (video, fits, last) => {
       // A title naming a group is not of the playoffs
-      const fitting = free.filter(e => fits(e) && fitsTime(e, video) && !(e.group === false && GROUP_RE.test(video.rest)));
+      const fitting = free.filter(e => fits(e) && fitsTime(e, video) && !(e.match && !e.group && GROUP_RE.test(video.rest)));
       const named = fitting.filter(e => e.players && countNamedPlayers(video.rest, e.players));
       const pool = named.length ? named : fitting;
       const entry = last ? pool[pool.length - 1] : pool[0];

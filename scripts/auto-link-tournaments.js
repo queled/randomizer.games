@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Auto-link races already present in DB to active tournament matches.
+ * Auto-link races already present in DB to the matches of active tournaments, and of
+ * the ones imported in the last 24 hours, even finished.
  *
- * By default, scans active start.gg and Challonge tournaments and applies
+ * By default, scans these start.gg and Challonge tournaments and applies
  * confident proposals automatically.
  *
  * Usage:
@@ -28,17 +29,7 @@ const {
 } = require('../services/tournament-autolink');
 const { findTiebreakRaces, applyTiebreakRaces } = require('../services/tournament-tiebreaks');
 
-const ACTIVE_TOURNAMENT_STATES = [
-  'pending',
-  'underway',
-  'in_progress',
-  'active',
-  '1',
-  '2',
-  'ACTIVE',
-  'CREATED'
-];
-const CREATED_LOOKBACK_DAYS = 90;
+const { autoLinkTargetsQuery, autoLinkLimits, keepSureProposals } = require('../helpers/auto-link-targets');
 
 function parseNumberFlag(args, flagName, fallback) {
   const index = args.indexOf(flagName);
@@ -83,16 +74,7 @@ async function main() {
     : opts.all
       ? sourceQuery
       : {
-          $and: [
-            sourceQuery,
-            {
-              $or: [
-                { state: { $in: ACTIVE_TOURNAMENT_STATES } },
-                // start.gg event not started yet (stored lowercase), still near its start date
-                { state: 'created', startDate: { $gte: new Date(Date.now() - CREATED_LOOKBACK_DAYS * 24 * 60 * 60 * 1000) } }
-              ]
-            }
-          ]
+          $and: [sourceQuery, autoLinkTargetsQuery()]
         };
 
   const tournaments = await Tournament.find(query)
@@ -130,9 +112,9 @@ async function main() {
           tournament: tournamentData,
           Match,
           Race,
-          threshold: opts.threshold,
-          minGap: opts.minGap
+          ...autoLinkLimits(tournamentData, opts)
         });
+    preview.proposals = keepSureProposals(tournamentData, preview.proposals);
     previews.push({ tournamentData, preview });
   }
 

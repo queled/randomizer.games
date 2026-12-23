@@ -117,10 +117,22 @@ function sitemapState(feeds, children = []) {
   };
 }
 
+// Pages held in Bing's index and errors met while crawling, on the latest day given.
+// null when Bing has none yet
+function indexState(stats) {
+  const latest = (stats || [])
+    .map(row => ({ row, date: parseDate(row.Date) }))
+    .filter(({ date }) => date)
+    .sort((a, b) => b.date - a.date)[0];
+  if (!latest) return null;
+  return { day: dayOf(latest.date), pages: latest.row.InIndex || 0, errors: latest.row.CrawlErrors || 0 };
+}
+
 const cache = new Map();
 
 /**
- * Bing over the last `days` days: totals, days, queries, pages and the sitemap.
+ * Bing over the last `days` days: totals, days, queries, pages, the sitemap
+ * and the index.
  * { configured: false } without a key. Bing gives no breakdown by country.
  */
 async function summarize(days, now = new Date()) {
@@ -130,11 +142,13 @@ async function summarize(days, now = new Date()) {
 
   const range = period(days, now);
   const site = { siteUrl: siteUrl() };
-  const [traffic, queries, pages, feeds] = await Promise.all([
+  const [traffic, queries, pages, feeds, crawl] = await Promise.all([
     api('GetRankAndTrafficStats', site),
     api('GetQueryStats', site),
     api('GetPageStats', site),
-    api('GetFeeds', site)
+    api('GetFeeds', site),
+    // The other figures show without it
+    api('GetCrawlStats', site).catch(() => null)
   ]);
   const children = await Promise.all((feeds || []).map(feed => /index/i.test(feed.Type || '')
     ? api('GetFeedDetails', { ...site, feedUrl: feed.Url }).catch(() => [])
@@ -150,10 +164,11 @@ async function summarize(days, now = new Date()) {
     queries: keyRows(queries, range, 20),
     pages: pageRows,
     sitemap: sitemapState(feeds, children),
+    index: indexState(crawl),
     fetchedAt: now
   };
   cache.set(days, { value, expiresAt: now.getTime() + TTL });
   return value;
 }
 
-module.exports = { hasKey, ping, summarize, siteUrl, parseDate, period, dailyRows, keyRows, totalOf, sitemapState };
+module.exports = { hasKey, ping, summarize, siteUrl, parseDate, period, dailyRows, keyRows, totalOf, sitemapState, indexState };

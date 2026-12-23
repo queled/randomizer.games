@@ -4265,6 +4265,8 @@ const admin = {
     const sitemapNote = !sitemap?.count ? ' Aucun sitemap n’est déclaré chez Bing.'
       : sitemap.lastCrawled ? ` Sitemap : ${this.formatNumber(sitemap.urls)} pages trouvées, lu par Bing le ${new Date(sitemap.lastCrawled).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}.`
       : ' Sitemap déclaré, pas encore lu par Bing.';
+    const index = hasBing ? bing.index : null;
+    const indexNote = index ? ` Erreurs d’exploration le ${dayLabel(index.day, { month: 'long' })} : ${this.formatNumber(index.errors)}.` : '';
 
     return `
       <div class="section-header mt-4">
@@ -4275,6 +4277,10 @@ const admin = {
         <div class="stat-card"><div class="stat-icon">🕷️</div><div>
           <div class="stat-value">${count(bingCrawl ? bingCrawl.distinct : crawl ? 0 : null)}</div><div class="stat-label">Pages lues par Bing</div>
           <div class="stat-sub">${crawl ? crawlSince : 'suivi indisponible'}</div>
+        </div></div>
+        <div class="stat-card"><div class="stat-icon">🗂️</div><div>
+          <div class="stat-value">${count(index?.pages)}</div><div class="stat-label">Pages dans l’index</div>
+          <div class="stat-sub">${index ? `au ${dayLabel(index.day, { month: 'long' })}` : ''}</div>
         </div></div>
         <div class="stat-card"><div class="stat-icon">👁️</div><div>
           <div class="stat-value">${count(total?.impressions)}</div><div class="stat-label">Affichages</div>
@@ -4322,7 +4328,7 @@ const admin = {
           ${table(bing.pages, 'Page', pageLink)}
         </div>
       </div>
-      <p class="text-muted audience-note">Chiffres de Bing Webmaster Tools, relus une fois par heure. Bing compte les recherches et les pages par semaine : les semaines à cheval sur le début de la période sont comptées en entier. Il ne donne pas de répartition par pays.${sitemapNote}</p>` : `
+      <p class="text-muted audience-note">Chiffres de Bing Webmaster Tools, relus une fois par heure. Bing compte les recherches et les pages par semaine : les semaines à cheval sur le début de la période sont comptées en entier. Il ne donne pas de répartition par pays.${sitemapNote}${indexNote}</p>` : `
       <p class="text-muted audience-note">${bing.failed ? 'Bing Webmaster Tools ne répond pas pour l’instant : affichages et clics manquent.' : 'Bing Webmaster Tools n’est pas configuré.'}</p>`}`;
   },
 

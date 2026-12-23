@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseDate, period, dailyRows, keyRows, totalOf, sitemapState, siteUrl } = require('../services/bing-webmaster');
+const { parseDate, period, dailyRows, keyRows, totalOf, sitemapState, indexState, siteUrl } = require('../services/bing-webmaster');
 const { BING_REFERRER, GOOGLE_REFERRER } = require('../services/crawl-log');
 
 const at = (iso) => `/Date(${Date.parse(iso)})/`;
@@ -61,6 +61,17 @@ test('a sitemap never read has no reading date, an index counts the pages of its
   assert.equal(sitemapState([index], [listed]).urls, 150);
   assert.equal(sitemapState([index]).urls, 0);
   assert.deepEqual(sitemapState(null), { count: 0, urls: 0, status: null, lastCrawled: null });
+});
+
+test('the index is that of the latest day, whatever the order, and null without any', () => {
+  const rows = [
+    { Date: at('2025-03-05T00:00:00Z'), InIndex: 80, CrawlErrors: 2 },
+    { Date: at('2025-03-06T00:00:00Z'), InIndex: 90, CrawlErrors: 1 },
+    { Date: at('2025-03-04T00:00:00Z'), InIndex: 70, CrawlErrors: 5 }
+  ];
+  assert.deepEqual(indexState(rows), { day: '2025-03-06', pages: 90, errors: 1 });
+  assert.equal(indexState([]), null);
+  assert.equal(indexState(null), null);
 });
 
 test('the site is the origin of the site with its slash unless one is set', (t) => {

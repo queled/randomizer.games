@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const axios = require('axios');
 const StartGGAPI = require('../services/startgg');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -116,4 +117,39 @@ test('slug from a start.gg link, events page or event page alike', () => {
   assert.equal(StartGGAPI.extractSlugFromUrl('https://www.start.gg/tournament/echo-cup/events'), 'tournament/echo-cup');
   assert.equal(StartGGAPI.extractSlugFromUrl('https://start.gg/tournament/echo-cup/event/main/brackets/1/2'), 'tournament/echo-cup');
   assert.equal(StartGGAPI.extractSlugFromUrl('https://challonge.com/echo'), null);
+});
+
+test('query: passing failures are retried, final errors are not, a long outage stops the retries', async t => {
+  const http = status => Object.assign(new Error(`HTTP ${status}`), { response: { status, data: {} } });
+  const timeout = () => Object.assign(new Error('timeout'), { code: 'ECONNABORTED' });
+  const ok = { data: { data: { tournament: { id: 1 } } } };
+  let answers = [];
+  let calls = 0;
+  t.mock.method(axios, 'post', async () => {
+    calls++;
+    const answer = answers.shift();
+    if (answer instanceof Error) throw answer;
+    return answer;
+  });
+  t.mock.method(global, 'setTimeout', fn => setImmediate(fn));
+  t.mock.method(console, 'warn', () => {});
+  t.mock.method(console, 'error', () => {});
+  const run = list => { answers = list; calls = 0; return api.query('{ x }'); };
+
+  assert.deepEqual(await run([timeout(), http(520), ok]), { tournament: { id: 1 } });
+  assert.equal(calls, 3);
+
+  await assert.rejects(run([http(404), ok]), /HTTP 404/);
+  assert.equal(calls, 1);
+  await assert.rejects(run([{ data: { errors: [{ message: 'bad query' }] } }, ok]), /bad query/);
+  assert.equal(calls, 1);
+
+  await assert.rejects(run([http(503), http(503), http(503), ok]), /HTTP 503/);
+  assert.equal(calls, 3);
+  await assert.rejects(run([http(503), ok]), /HTTP 503/);
+  assert.equal(calls, 1, 'start.gg is known to be down: no more waiting');
+
+  await run([ok]);
+  await run([http(503), ok]);
+  assert.equal(calls, 2, 'retries are back once start.gg has answered');
 });

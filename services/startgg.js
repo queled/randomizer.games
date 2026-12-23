@@ -8,9 +8,17 @@ const EVENT_PAGE_SIZE = 50;
 const MIN_REQUEST_INTERVAL_MS = 800;
 const RATE_LIMIT_RETRY_MS = 60 * 1000;
 const RATE_LIMIT_RETRIES = 2;
+// Waits before trying again after a passing failure (timeout, network error, HTTP 5xx)
+const OUTAGE_RETRY_DELAYS_MS = [5 * 1000, 30 * 1000];
+// Set once a query failed despite its retries: the next ones fail at once until start.gg answers
+// again, so that a long outage does not use up the time of the whole job
+let apiDown = false;
 let lastRequestAt = 0;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+// No response at all, or an error on start.gg's side; 4xx and GraphQL errors are final
+const isPassingFailure = error => (error.response ? error.response.status >= 500 : Boolean(error.code));
 
 const PARTICIPANT_FIELDS = 'gamerTag prefix user { id name slug }';
 const ENTRANT_FIELDS = `id name initialSeedNum participants { ${PARTICIPANT_FIELDS} }`;
@@ -137,6 +145,8 @@ class StartGGAPI {
         }
       );
 
+      apiDown = false;
+
       if (response.data.errors) {
         console.error('GraphQL errors:', response.data.errors);
         throw new Error(response.data.errors[0].message);
@@ -148,6 +158,15 @@ class StartGGAPI {
         console.warn(`Start.gg rate limit reached, retrying in ${RATE_LIMIT_RETRY_MS / 1000}s`);
         await sleep(RATE_LIMIT_RETRY_MS);
         return this.query(query, variables, attempt + 1);
+      }
+      if (isPassingFailure(error)) {
+        const delay = OUTAGE_RETRY_DELAYS_MS[attempt];
+        if (!apiDown && delay) {
+          console.warn(`Start.gg unavailable (${error.message}), retrying in ${delay / 1000}s`);
+          await sleep(delay);
+          return this.query(query, variables, attempt + 1);
+        }
+        apiDown = true;
       }
       console.error('Start.gg API error:', error.response?.data || error.message);
       throw error;

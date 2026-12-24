@@ -12,7 +12,9 @@
  * 4. Une fiche créée depuis rando-list dont le jeu disparaît de la liste (ou
  *    n'a plus que des randomizers obsolètes) perd ses liens rando-list ; une
  *    semaine plus tard, s'il ne reste rien dessus, elle est supprimée.
- * 5. Stocke les données brutes dans rando_list_cache (le commit traité)
+ * 5. Contrôle que chaque lien actif de la liste est sur une fiche
+ * 6. Stocke les données brutes dans rando_list_cache (le commit traité et ce
+ *    qui reste à vérifier, affiché sur le tableau de bord de l'admin)
  *
  * Usage:
  *   node scripts/sync-rando-list.js                    # tout
@@ -42,6 +44,7 @@ const { deleteOrphans } = require('../services/orphan-games');
 const SOURCE = 'rando-list';
 // More games leaving at once: rando-list is more likely broken than emptied, none leaves
 const MAX_LEAVING_PER_RUN = 30;
+const ARCHIPELAGO_HOME_RE = /^https?:\/\/(www\.)?archipelago\.gg\/?$/i;
 
 // rando-list game name → game id, null for a game of its own (created) where a
 // looser form of the name points to another game, false for a name left out
@@ -173,7 +176,7 @@ function parseSeriesFiles() {
 /**
  * Sauvegarde les données dans la collection cache
  */
-async function saveToCacheCollection(seriesData, commitHash) {
+async function saveToCacheCollection(seriesData, commitHash, toCheck) {
   const colName = 'rando_list_cache';
   const col = mongoose.connection.collection(colName);
   
@@ -181,6 +184,7 @@ async function saveToCacheCollection(seriesData, commitHash) {
     _id: '_metadata',
     lastSync: new Date(),
     commitHash,
+    toCheck,
     seriesCount: seriesData.length,
     totalGames: seriesData.reduce((sum, s) => sum + s.games.length, 0),
     totalRandomizers: seriesData.reduce((sum, s) => sum + s.randomizers.length, 0)
@@ -410,7 +414,7 @@ async function updateGameResources(seriesData, dryRun = false, now = new Date())
       // Un seul site = c'est le site officiel
       officialSite = {
         url: activeSites[0].url,
-        name: activeSites[0].isArchipelago ? 'Archipelago' : 'Site officiel',
+        name: activeSites[0].isArchipelago ? 'Archipelago' : activeSites[0].name,
         isArchipelago: activeSites[0].isArchipelago
       };
     } else if (activeSites.length > 1) {
@@ -614,6 +618,32 @@ function classifyNewGames(newGames, games) {
   return result;
 }
 
+/**
+ * Active randomizers of rando-list whose link is on none of the games that go by
+ * their game's name: [{ name, candidates, urls }]. Names under review are left out,
+ * as is the archipelago.gg home page for a game with a page of its own there.
+ */
+function findMissingLinks(seriesData, games, reviewed = new Set()) {
+  const byName = new Map();
+  for (const game of games) {
+    for (const key of new Set(randoListNames(game).map(normalizeGameName))) {
+      byName.set(key, [...(byName.get(key) || []), game]);
+    }
+  }
+  const missing = [];
+  for (const [key, entry] of collectRandoListGames(seriesData)) {
+    if (reviewed.has(entry.name) || OVERRIDES[entry.name] === false) continue;
+    const tied = byName.get(key) || [];
+    const known = tied.flatMap(g => [g.resources?.officialSite, ...(g.resources?.sites || [])]).filter(s => s?.url);
+    const urls = entry.randomizers
+      .filter(r => !r.obsolete && r.url && !known.some(s => s.url === r.url))
+      .filter(r => !(ARCHIPELAGO_HOME_RE.test(r.url) && known.some(s => s.isArchipelago)))
+      .map(r => r.url);
+    if (urls.length) missing.push({ name: entry.name, candidates: tied.map(g => g.id), urls });
+  }
+  return missing;
+}
+
 function newGameDoc(id, name, entries, now) {
   return {
     id,
@@ -646,7 +676,7 @@ function newGameDoc(id, name, entries, now) {
 
 /**
  * New games of rando-list: created (their links come next, from updateGameResources),
- * names to check listed. Returns the ids created.
+ * names to check listed. Returns { created: ids, review }.
  */
 async function createNewGames(seriesData, options, now) {
   console.log('\n🆕 Nouveaux jeux...');
@@ -659,7 +689,7 @@ async function createNewGames(seriesData, options, now) {
   for (const entry of skipped) console.log(`  ⏭️ « ${entry.name} » écarté (OVERRIDES)`);
   if (!create.length) {
     console.log('  ✓ Aucun jeu à créer');
-    return [];
+    return { created: [], review };
   }
 
   console.log(`  ${options.create && !options.dryRun ? 'Jeux créés' : 'Jeux à créer (non écrits)'} :`);
@@ -675,7 +705,7 @@ async function createNewGames(seriesData, options, now) {
     await Game.create(doc);
     created.push(id);
   }
-  return created;
+  return { created, review };
 }
 
 function parseArgs(args) {
@@ -730,7 +760,8 @@ Un nom rando-list que seule une forme approchante relie à une fiche est signal�
     await connectDB();
     
     // 4. Créer les nouveaux jeux
-    created = await createNewGames(seriesData, options, now);
+    const newGames = await createNewGames(seriesData, options, now);
+    created = newGames.created;
     
     // 5. Mettre à jour les ressources des jeux (dont ceux créés à l'instant)
     await updateGameResources(seriesData, options.dryRun, now);
@@ -738,10 +769,21 @@ Un nom rando-list que seule une forme approchante relie à une fiche est signal�
     // 6. Fiches créées depuis rando-list qui l'ont quittée depuis une semaine
     await deleteOrphans({ origin: SOURCE, integration: 'randoList', listLabel: 'de rando-list', now, dryRun: options.dryRun });
     
-    // 7. Sauvegarder dans le cache, en dernier : son commit dit à la tâche
+    // 7. Ce qui reste à vérifier : noms approchants et liens sans fiche
+    const review = newGames.review.map(({ entry, candidates }) => ({
+      name: entry.name, candidates, urls: entry.randomizers.filter(r => !r.obsolete && r.url).map(r => r.url)
+    }));
+    const games = await Game.find({ enabled: { $ne: false } }).select('id name official randomizer integrations resources').lean();
+    const missing = findMissingLinks(seriesData, games, new Set(review.map(r => r.name)));
+    for (const m of missing) {
+      console.log(`  🔎 « ${m.name} » (${m.candidates.join(', ') || 'aucune fiche'}) : lien absent du site, à vérifier : ${m.urls.join(', ')}`);
+    }
+    if (!missing.length) console.log('\n  ✓ Tous les liens actifs de la liste sont sur une fiche');
+    
+    // 8. Sauvegarder dans le cache, en dernier : son commit dit à la tâche
     // quotidienne que tout est fait (check-rando-list-changes.js)
     if (!options.updateResourcesOnly && !options.dryRun) {
-      await saveToCacheCollection(seriesData, commitHash);
+      await saveToCacheCollection(seriesData, commitHash, [...review, ...missing]);
     }
     
     console.log(`\n✅ Sync terminé avec succès${created.length ? ` (${created.length} jeu(x) créé(s) : ${created.join(', ')})` : ''}`);
@@ -762,5 +804,5 @@ if (require.main === module) {
 
 module.exports = {
   syncRepo, parseSeriesFiles, buildRandomizerIndex, normalizeGameName, randoListNamesUpdate, hackTitle,
-  fullTitle, isApworldOfficialSite, randoListNames, leavingUpdate, collectRandoListGames, findNewGames, classifyNewGames, newGameDoc
+  fullTitle, isApworldOfficialSite, randoListNames, leavingUpdate, collectRandoListGames, findNewGames, classifyNewGames, findMissingLinks, newGameDoc
 };

@@ -42,8 +42,9 @@ async function main() {
       currentCommit
     };
     
-    // Si le commit est le même, pas de changement
-    if (metadata?.commitHash === currentCommit) {
+    // Si le commit est le même, pas de changement ; tant qu'un jeu reste à
+    // vérifier, on repasse chaque jour pour voir s'il est réglé
+    if (metadata?.commitHash === currentCommit && !metadata.toCheck?.length) {
       result.hasChanges = false;
       console.log(JSON.stringify(result));
       return;

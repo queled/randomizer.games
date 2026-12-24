@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { findNewGames, classifyNewGames, leavingUpdate, newGameDoc, collectRandoListGames, fullTitle, isApworldOfficialSite } = require('../scripts/sync-rando-list');
+const { findNewGames, classifyNewGames, leavingUpdate, newGameDoc, collectRandoListGames, fullTitle, isApworldOfficialSite, findMissingLinks } = require('../scripts/sync-rando-list');
 
 const rando = (games, extra = {}) => ({ games, identifier: 'someone', url: `https://example.org/${games[0]}`, name: null, obsolete: false, ...extra });
 const series = (games, randomizers) => ({
@@ -122,4 +122,22 @@ test('isApworldOfficialSite: only an official site that comes from the APWorld l
   assert.equal(isApworldOfficialSite({ sites, officialSite: { url: 'https://core.example' } }), false);
   assert.equal(isApworldOfficialSite({ sites, officialSite: { url: 'https://own.example' } }), false);
   assert.equal(isApworldOfficialSite({ sites }), false);
+});
+
+test('findMissingLinks lists the active links no game of that name has', () => {
+  const data = [series(['Star Ranger', 'Moon Diver', 'Sky Patrol'], [
+    rando(['Star Ranger'], { url: 'https://a.example' }),
+    rando(['Star Ranger'], { url: 'https://b.example' }),
+    rando(['Star Ranger'], { url: 'https://old.example', obsolete: true }),
+    rando(['Star Ranger'], { url: 'https://archipelago.gg/' }),
+    rando(['Moon Diver'], { url: 'https://c.example' }),
+    rando(['Sky Patrol'], { url: 'https://d.example' })
+  ])];
+  const games = [game('sr', 'Star Ranger', { resources: { sites: [
+    { url: 'https://a.example' }, { url: 'https://archipelago.gg/games/Star%20Ranger/info/en', isArchipelago: true }
+  ] } })];
+  assert.deepEqual(findMissingLinks(data, games, new Set(['Sky Patrol'])), [
+    { name: 'Star Ranger', candidates: ['sr'], urls: ['https://b.example'] },
+    { name: 'Moon Diver', candidates: [], urls: ['https://c.example'] }
+  ]);
 });

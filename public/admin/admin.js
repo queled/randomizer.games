@@ -514,6 +514,18 @@ const admin = {
         `;
       }
       
+      if (stats.randoListToCheck?.length) {
+        const names = stats.randoListToCheck.map(({ name, candidates }) =>
+          this.escapeHtml(candidates?.length ? `${name} (${candidates.join(', ')} ?)` : name));
+        alertsHtml += `
+          <div class="alert alert-warning">
+            <span class="alert-icon">🔎</span>
+            <span class="alert-text">${names.length} jeu(x) de rando-list à vérifier : ${names.join(', ')}</span>
+            <button class="btn btn-sm btn-outline" data-click="navigateTo" data-args="${admin.attrArgs(["sync"])}">Voir</button>
+          </div>
+        `;
+      }
+      
       if (stats.games.withoutHistory > 0) {
         alertsHtml += `
           <div class="alert alert-info">

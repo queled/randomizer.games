@@ -879,7 +879,8 @@ router.get('/stats', requireAdmin, async (req, res, next) => {
       gamesWithoutCover,
       recentGames,
       openTournaments,
-      jobs
+      jobs,
+      randoListCache
     ] = await Promise.all([
       Game.countDocuments(),
       Game.countDocuments(enabled),
@@ -901,7 +902,9 @@ router.get('/stats', requireAdmin, async (req, res, next) => {
       Tournament.find({ $or: [{ endDate: null }, { endDate: { $gte: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000) } }] })
         .select('name startDate endDate lastActivityAt state status midosHouse.schedule.startAt speedgamingSchedule.startAt')
         .lean(),
-      getJobsHealth({ Game, Tournament, Race })
+      getJobsHealth({ Game, Tournament, Race }),
+      // Names and links sync-rando-list.js left to check
+      Game.db.collection('rando_list_cache').findOne({ _id: '_metadata' }, { projection: { toCheck: 1 } })
     ]);
 
     res.json({
@@ -924,6 +927,7 @@ router.get('/stats', requireAdmin, async (req, res, next) => {
       tournaments: totalTournaments,
       tournamentsOngoing: openTournaments.filter(t => calculateTournamentStatus(t) === 'en cours').length,
       players: totalPlayers,
+      randoListToCheck: randoListCache?.toCheck || [],
       failingJobs: jobs.filter(job => job.state === 'error' || job.state === 'late').map(job => ({ name: job.name, label: job.label, state: job.state }))
     });
   } catch (error) {

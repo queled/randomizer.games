@@ -51,12 +51,16 @@ const OVERRIDES = {
   'Resident Evil 7: Biohazard': 're7',
   'Turok 2: Seeds of Evil': 'turok2',
   // Games of their own, though a looser form of their name is another game's
+  'Dragon Quest Monsters: Joker 2': null,
+  'Dragon Quest Monsters: Joker 2 Professional': null,
   'Ratchet & Clank: Rift Apart': null,
-  'Turok: Evolution': null
+  'Turok: Evolution': null,
+  'Uncharted Waters': null
 };
 
 // rando-list game name → name of the new game, for games of one release
 const NEW_GAME_NAMES = {
+  'Dragon Quest Monsters: Joker 2 Professional': 'Dragon Quest Monsters: Joker 2',
   'Suikoden I HD Remaster: Gate Rune War': 'Suikoden I & II HD Remaster',
   'Suikoden II HD Remaster: Dunan Unification War': 'Suikoden I & II HD Remaster'
 };
@@ -261,6 +265,16 @@ function hackTitle(game) {
   return match ? match[1].trim() : null;
 }
 
+// A game named without its subtitle ("Star Ranger 2"), when its Twitch category has
+// the full title ("Star Ranger 2: Echoes"). Not without a number: "Star Ranger"
+// and "Star Ranger: Echoes" may be two games
+function fullTitle(game) {
+  const category = game.integrations?.twitch?.categoryName;
+  const main = mainTitle(category);
+  if (!main || !/\d$/.test(norm(main)) || norm(main) !== norm(game.name)) return null;
+  return category;
+}
+
 // rando-list names an override gives to a game id
 const overrideNames = id => Object.keys(OVERRIDES).filter(name => OVERRIDES[name] === id);
 
@@ -279,6 +293,7 @@ function randoListNames(game) {
     game.integrations?.randoList?.gameName,
     ...(game.integrations?.randoList?.gameNames || []),
     hackTitle(game),
+    fullTitle(game),
     ...overrideNames(game.id)
   ].filter(Boolean);
 }
@@ -299,6 +314,13 @@ function leavingUpdate(game, now) {
   };
   if (ownSites.some(s => s.url === game.resources?.officialSite?.url)) set['resources.officialSite'] = null;
   return set;
+}
+
+// The official site is a community APWorld, which its sync picks when the game has
+// no other link: a randomizer of the game itself takes its place
+function isApworldOfficialSite(resources) {
+  const url = resources?.officialSite?.url;
+  return !!url && (resources.sites || []).some(s => s.url === url && s.source === 'apworld');
 }
 
 /**
@@ -416,7 +438,10 @@ async function updateGameResources(seriesData, dryRun = false, now = new Date())
     updates['resources.sites'] = allSites;
     
     // Ne mettre à jour le site officiel que s'il n'est pas déjà défini manuellement
-    if (officialSite && !game.resources?.officialSite?.url) {
+    // (un APWorld communautaire, pris faute de mieux, laisse la place)
+    if (officialSite && (!game.resources?.officialSite?.url ||
+        (!officialSite.isArchipelago && isApworldOfficialSite(game.resources)))) {
+      if (game.resources?.officialSite?.url) console.log(`  🏠 ${game.id} : site officiel ${game.resources.officialSite.url} → ${officialSite.url}`);
       updates['resources.officialSite'] = officialSite;
     }
     
@@ -737,5 +762,5 @@ if (require.main === module) {
 
 module.exports = {
   syncRepo, parseSeriesFiles, buildRandomizerIndex, normalizeGameName, randoListNamesUpdate, hackTitle,
-  randoListNames, leavingUpdate, collectRandoListGames, findNewGames, classifyNewGames, newGameDoc
+  fullTitle, isApworldOfficialSite, randoListNames, leavingUpdate, collectRandoListGames, findNewGames, classifyNewGames, newGameDoc
 };

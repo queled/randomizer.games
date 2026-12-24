@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { findNewGames, classifyNewGames, leavingUpdate, newGameDoc, collectRandoListGames } = require('../scripts/sync-rando-list');
+const { findNewGames, classifyNewGames, leavingUpdate, newGameDoc, collectRandoListGames, fullTitle, isApworldOfficialSite } = require('../scripts/sync-rando-list');
 
 const rando = (games, extra = {}) => ({ games, identifier: 'someone', url: `https://example.org/${games[0]}`, name: null, obsolete: false, ...extra });
 const series = (games, randomizers) => ({
@@ -103,4 +103,23 @@ test('newGameDoc ties the new game to all its rando-list names', () => {
   });
   assert.equal(doc.randomizer.shortName, 'MDC Randomizer');
   assert.equal(doc.randomizer.tinyName, 'MDCR');
+});
+
+test('fullTitle ties a numbered game named without its subtitle to its full title', () => {
+  const twitch = categoryName => ({ integrations: { twitch: { categoryName } } });
+  const sr9 = game('sr9', 'Star Ranger IX', twitch('Star Ranger IX: Echoes of Light'));
+  assert.equal(fullTitle(sr9), 'Star Ranger IX: Echoes of Light');
+  assert.deepEqual(findNewGames([series(['Star Ranger IX: Echoes of Light'], [rando(['Star Ranger IX: Echoes of Light'])])], [sr9]), []);
+  // No number, or the category of another game: no guess
+  assert.equal(fullTitle(game('sr', 'Star Ranger', twitch('Star Ranger: Echoes'))), null);
+  assert.equal(fullTitle(game('sr3', 'Star Ranger 3', twitch('Star Ranger 2: Echoes'))), null);
+  assert.equal(fullTitle(game('sr2', 'Star Ranger 2')), null);
+});
+
+test('isApworldOfficialSite: only an official site that comes from the APWorld list', () => {
+  const sites = [{ url: 'https://ap.example', source: 'apworld' }, { url: 'https://core.example', source: 'archipelago' }];
+  assert.equal(isApworldOfficialSite({ sites, officialSite: { url: 'https://ap.example' } }), true);
+  assert.equal(isApworldOfficialSite({ sites, officialSite: { url: 'https://core.example' } }), false);
+  assert.equal(isApworldOfficialSite({ sites, officialSite: { url: 'https://own.example' } }), false);
+  assert.equal(isApworldOfficialSite({ sites }), false);
 });

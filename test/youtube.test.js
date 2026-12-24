@@ -176,3 +176,29 @@ test('a late upload of another kind of event, or naming a team\'s runner', () =>
   assert.deepEqual(matchScheduleUploads(league, [upload('v3', 'Example Rando League Season 3 Week 1: Red Team (@Bravo) vs. Blue Team', '2025-03-10T12:00:00Z')],
     null, { races: leagueRaces }).map(f => f.roomUrl), ['/game/b']);
 });
+
+test('the lengths of the videos and of the races tell the games apart', () => {
+  const upload = (id, title, minutes) => ({ id, snippet: { title, publishedAt: '2025-08-01T12:00:00Z' }, contentDetails: { duration: `PT${minutes}M` } });
+  const race = (url, day, minutes, matchId) => ({
+    url, startedAt: `2025-05-${day}T20:00:00Z`, endedAt: new Date(Date.parse(`2025-05-${day}T20:00:00Z`) + minutes * 60000),
+    match: matchId, group: 1, entrants: [{ userName: 'Alpha' }, { userName: 'Bravo' }]
+  });
+  const main = { name: 'Example Rando Tournament 2025' };
+  const races = [race('/game/one', '01', 120, 'm1'), race('/game/two', '10', 80, 'm2')];
+  const link = (list, of = races) => matchScheduleUploads(main, list, null, { races: of }).map(f => [f.video.id, f.roomUrl]).sort();
+  const plain = 'Alpha vs Bravo. Group A Example Tournament 2025';
+
+  // Too short for the first game: the second one
+  assert.deepEqual(link([upload('v1', plain, 95)]), [['v1', '/game/two']]);
+  // Shorter than both, or not the length of the game it numbers: none
+  assert.deepEqual(link([upload('v1', plain, 70)]), []);
+  assert.deepEqual(link([upload('v1', 'Alpha vs Bravo. Match 1 Example Tournament 2025', 95)]), []);
+  // A first part is shorter than its race
+  assert.deepEqual(link([upload('v1', `${plain} Part 1`, 30)]), [['v1', '/game/one']]);
+  // Both games fit: none, unless another video takes one of them
+  const close = [race('/game/one', '01', 100, 'm1'), race('/game/two', '10', 98, 'm2')];
+  assert.deepEqual(link([upload('v1', plain, 110)], close), []);
+  assert.deepEqual(link([upload('v1', plain, 110), upload('v2', 'Alpha vs Bravo Game 02 Example Tournament 2025', 112)], close),
+    [['v1', '/game/one'], ['v2', '/game/two']]);
+  assert.deepEqual(link([upload('v2', 'Alpha vs Bravo. [2] Example Tournament 2025', 112)], close), [['v2', '/game/two']]);
+});

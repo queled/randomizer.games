@@ -114,7 +114,7 @@ async function main() {
   await connectDB();
 
   const races = await Race.find({ tournamentId: { $ne: null }, status: 'finished', url: /^\/[^/]+\/[^/]+$/ })
-    .select('_id url category startedAt tournamentId tiebreak entrants.userName restreams.url restreams.language restreams.vodUrl').lean();
+    .select('_id url category startedAt endedAt tournamentId tiebreak entrants.userName restreams.url restreams.language restreams.vodUrl').lean();
   const tournaments = await Tournament.find({ _id: { $in: [...new Set(races.map(r => String(r.tournamentId)))] } })
     .select('_id name startDate endDate matches.raceUrl matches.raceUrls midosHouse.site midosHouse.series midosHouse.event midosHouse.pastRestreams midosHouse.schedule').lean();
   const byId = new Map(tournaments.map(t => [String(t._id), t]));

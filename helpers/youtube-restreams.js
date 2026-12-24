@@ -13,10 +13,33 @@ const UPLOAD_MAX_DELAY_MS = 30 * 24 * 3600 * 1000;
 // A broadcast lasts a few hours at most
 const BROADCAST_MAX_MS = 12 * 3600 * 1000;
 const TIEBREAK_RE = /\btie[\s-]?break/i;
-const GAME_RE = /\b(?:game|match|g)\s*(\d)\b/i;
+// "Game 2", "Match 02", "Jogo 2", "[2]"
+const GAME_RE = /(?:\b(?:game|match|jogo|g)\s*0?|\[)(\d)(?:\]|\b)/i;
 // "(03/27/2025)": the day of the race
 const TITLE_DATE_RE = /\b(\d{1,2})\/(\d{1,2})\/(20\d\d)\b/;
 const DAY_MS = 24 * 3600 * 1000;
+const PART_RE = /\bpart\s*(\d+)\b/i;
+// A restream of one race lasts this much longer than it (introduction, interviews)
+const RACE_MARGIN_S = [5 * 60, 25 * 60];
+
+function seconds(isoDuration) {
+  const m = String(isoDuration || '').match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+  return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : null;
+}
+
+const videoLength = video => seconds(video.contentDetails && video.contentDetails.duration);
+const raceLength = race => (race && race.startedAt && race.endedAt ? (new Date(race.endedAt) - new Date(race.startedAt)) / 1000 : null);
+
+/**
+ * What the lengths (seconds) tell of a video and a race: 'fits', 'short' (the video cannot
+ * hold the race; not told of a first part) or null (unknown, or a video of several games).
+ */
+function lengthFit(video, race, title) {
+  if (!video || !race) return null;
+  const margin = video - race;
+  if (margin < 0) return PART_RE.test(title) ? null : 'short';
+  return margin >= RACE_MARGIN_S[0] && margin <= RACE_MARGIN_S[1] ? 'fits' : null;
+}
 
 // Race url → its game number in a series of its tournament (null for a single race)
 const gamesByTournament = new WeakMap();
@@ -85,7 +108,7 @@ const playersOf = race => (race.entrants || []).map(e => [e.userName].filter(Boo
  *   (every game of a series it covers);
  * - else an upload within weeks of the race, when it fits one race only; among races of
  *   the same players, the day in the title, a tie-break, or the game number of the
- *   series ("G2") picks one.
+ *   series ("G2") picks one, else the only one its length fits; never a race longer than it.
  * The title names the race's players and no other event; a player's own channel is
  * not a restream.
  * @param channel { title, handle }
@@ -106,13 +129,15 @@ function matchVideo(video, index, channel) {
       .filter(found => found.vodUrl);
   }
   const published = new Date(video.snippet.publishedAt).getTime();
-  let matching = index.between(published - UPLOAD_MAX_DELAY_MS, published + SAME_RACE_MS).filter(named);
+  let matching = index.between(published - UPLOAD_MAX_DELAY_MS, published + SAME_RACE_MS).filter(named)
+    .filter(race => lengthFit(videoLength(video), raceLength(race), title) !== 'short');
   const day = matching.length > 1 && titleDay(title);
   // The day in the title, in any time zone
   if (day) matching = matching.filter(race => Math.abs(new Date(race.startedAt).getTime() - day - DAY_MS / 2) <= DAY_MS);
   if (matching.length > 1) matching = matching.filter(race => !!race.tiebreak === TIEBREAK_RE.test(title));
   const game = matching.length > 1 && +((title.match(GAME_RE) || [])[1]);
   if (game) matching = matching.filter(race => gameOf(race) === game);
+  if (matching.length > 1) matching = matching.filter(race => lengthFit(videoLength(video), raceLength(race), title) === 'fits');
   return matching.length === 1 ? [{ race: matching[0], vodUrl: `https://www.youtube.com/watch?v=${video.id}` }] : [];
 }
 
@@ -126,7 +151,6 @@ const ROUND_GAME_RE = /\b(?:(?:semi|quarter)-?\s?finals?|finals?|playoffs?)\s*(?
 const GROUP_RE = /\b(?:group|gruppe|groupe|poule|grupo)\b/i;
 // The same video uploaded again: its length within seconds
 const REUPLOAD_MAX_GAP_S = 10;
-const PART_RE = /\bpart\s*(\d+)\b/i;
 const SEASON_RE = /\b(?:s|season|saison)\s?(\d{1,2})\b/i;
 // Kinds of event a title names, the tournament's name has to name too: "Crosskeys Tournament
 // 2021" is not the main tournament of 2021, "SGLIVE 2025" not the season's league
@@ -135,11 +159,6 @@ const EVENT_KINDS = [/\bcross ?keys\b/, /\bkeysanity\b/, /\bboots\b/, /\bco-?op\
   /\bswordless\b/, /\bleague\b/, /\benemizer\b/, /\bno ?logic\b/, /\bmentor\b/, /\bmulti ?world\b/, /\bbingo\b/, /\brookie\b/, SGL_RE];
 // Words of a tournament name that tell no tournament apart
 const GENERIC_WORDS = new Set(['the', 'tournament', 'tournoi', 'community', 'season', 'saison', 'league', 'open', 'cup', 'winter', 'spring', 'summer', 'fall', 'autumn', 'main', 'edition']);
-
-function seconds(isoDuration) {
-  const m = String(isoDuration || '').match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
-  return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : null;
-}
 
 /**
  * How many words of the tournament's name (letters in them) a title names, a word also
@@ -205,9 +224,10 @@ function scheduleEntries(tournament, language, races) {
     .filter(e => e.roomUrl && (e.entrants || []).length === 2
       && (!language || (e.restreams || []).some(s => !s.language || s.language === language)))
     .map(e => ({ roomUrl: e.roomUrl, start: new Date(e.startAt).getTime(), names: e.entrants, game: gameOf.get(roomPath(e.roomUrl)) || null }));
+  const byRoom = new Map((races || []).filter(r => r.startedAt).map(r => [roomPath(r.url), r]));
+  past.forEach(e => { e.length = raceLength(byRoom.get(roomPath(e.roomUrl))); });
   if (past.length || !races) return past;
 
-  const byRoom = new Map(races.filter(r => r.startedAt).map(r => [roomPath(r.url), r]));
   const fromMatches = [];
   for (const m of tournament.matches || []) {
     const names = [m.player1, m.player2].map(p => p && p.name);
@@ -216,7 +236,7 @@ function scheduleEntries(tournament, language, races) {
     urls.forEach((url, i) => {
       const race = byRoom.get(roomPath(url));
       if (race) fromMatches.push({ roomUrl: race.url, start: new Date(race.startedAt).getTime(), names, game: urls.length > 1 ? i + 1 : null,
-        players: (race.entrants || []).map(e => [e.userName]) });
+        length: raceLength(race), players: (race.entrants || []).map(e => [e.userName]) });
     });
   }
   if (fromMatches.length) return fromMatches;
@@ -224,7 +244,7 @@ function scheduleEntries(tournament, language, races) {
   const pairKey = names => names.map(normalizeName).sort().join('|');
   const last = new Map();
   return [...byRoom.values()].filter(r => (r.entrants || []).length === 2)
-    .map(r => ({ roomUrl: r.url, start: new Date(r.startedAt).getTime(), names: r.entrants.map(e => e.userName), match: r.match || null, group: r.group || null }))
+    .map(r => ({ roomUrl: r.url, start: new Date(r.startedAt).getTime(), names: r.entrants.map(e => e.userName), length: raceLength(r), match: r.match || null, group: r.group || null }))
     .sort((a, b) => a.start - b.start)
     .map(e => {
       const previous = last.get(pairKey(e.names));
@@ -242,11 +262,13 @@ function scheduleEntries(tournament, language, races) {
 /**
  * Restreams of a tournament archived later as one upload a game, titled with the names of
  * both sides (scheduleEntries): each pair's uploads go to its races in order, "Game N" or
- * "Finals N" to the Nth game of its last series before the upload.
+ * "Finals N" to the Nth game of its last series before the upload. The lengths decide first:
+ * never to a race longer than the video, to one it fits when there is one, and none when
+ * a title without a number fits several.
  * @param tournament { name, description, matches, midosHouse.pastRestreams }
  * @param videos uploads of the restreamer's archive channel
  * @param language the channel's language, to keep to the schedule's broadcasts in it
- * @param races the tournament's races ({ url, startedAt, entrants.userName, match, group }), when it has no schedule
+ * @param races the tournament's races ({ url, startedAt, endedAt, entrants.userName, match, group }), when it has no schedule
  * @param taken rooms (racetime.gg paths) already linked to an upload of the channel
  * @returns [{ roomUrl, video, score }], `score` how much the title names the tournament
  */
@@ -271,7 +293,7 @@ function matchScheduleUploads(tournament, videos, language, { races, taken } = {
     const list = byPair.get(key) || [];
     list.push({ video, score, rest, published: new Date(video.snippet.publishedAt).getTime(),
       game: +((title.match(GAME_RE) || title.match(ROUND_GAME_RE) || [])[1]) || null,
-      length: seconds(video.contentDetails && video.contentDetails.duration) });
+      length: videoLength(video) });
     byPair.set(key, list);
   }
 
@@ -283,17 +305,39 @@ function matchScheduleUploads(tournament, videos, language, { races, taken } = {
     const free = entries.filter(e => e.key === key);
     const fitsTime = (e, video) => e.start < video.published && video.published - e.start < SCHEDULE_UPLOAD_MAX_DELAY_MS;
     // Among the races it may be, those of a player the title names (a team's runner)
-    const take = (video, fits, last) => {
+    const racesFor = v => {
       // A title naming a group is not of the playoffs
-      const fitting = free.filter(e => fits(e) && fitsTime(e, video) && !(e.match && !e.group && GROUP_RE.test(video.rest)));
-      const named = fitting.filter(e => e.players && countNamedPlayers(video.rest, e.players));
-      const pool = named.length ? named : fitting;
-      const entry = last ? pool[pool.length - 1] : pool[0];
-      if (entry) found.push({ roomUrl: free.splice(free.indexOf(entry), 1)[0].roomUrl, video: video.video, score: video.score });
+      const fitting = free.filter(e => (!v.game || e.game === v.game) && fitsTime(e, v) && !(e.match && !e.group && GROUP_RE.test(v.rest))
+        && lengthFit(v.length, e.length, v.video.snippet.title) !== 'short');
+      const named = fitting.filter(e => e.players && countNamedPlayers(v.rest, e.players));
+      return named.length ? named : fitting;
     };
+    const fitsLength = (v, e) => lengthFit(v.length, e.length, v.video.snippet.title) === 'fits';
+    const link = (v, entry) => {
+      found.push({ roomUrl: free.splice(free.indexOf(entry), 1)[0].roomUrl, video: v.video, score: v.score });
+      left.splice(left.indexOf(v), 1);
+    };
+    const left = [...kept];
     // A numbered game: of the last series before the upload (the playoffs after the regular season)
-    kept.filter(v => v.game).forEach(v => take(v, e => e.game === v.game, true));
-    kept.filter(v => !v.game).forEach(v => take(v, () => true, false));
+    for (const v of kept.filter(o => o.game)) {
+      const pool = racesFor(v).filter(e => fitsLength(v, e));
+      if (pool.length) link(v, pool[pool.length - 1]);
+    }
+    // The others: those their length gives to one race, as long as there are some
+    for (;;) {
+      const sure = left.filter(v => !v.game).map(v => [v, racesFor(v).filter(e => fitsLength(v, e))]).find(([, pool]) => pool.length === 1);
+      if (!sure) break;
+      link(sure[0], sure[1][0]);
+    }
+    // Lengths that tell nothing (unknown, a video of several games)
+    for (const v of left.filter(o => o.game)) {
+      const pool = racesFor(v);
+      if (pool.length) link(v, pool[pool.length - 1]);
+    }
+    for (const v of left.filter(o => !o.game)) {
+      const pool = racesFor(v);
+      if (pool.length && !pool.some(e => fitsLength(v, e))) link(v, pool[0]);
+    }
   }
   return found;
 }

@@ -431,7 +431,7 @@ async function findYoutubeRestreams(opts, stats) {
     status: 'finished',
     url: /^\/[^/]+\/[^/]+$/,
     startedAt: { $gte: lateSince }
-  }).select('_id url startedAt tournamentId matchId tiebreak restreams entrants.userName').lean();
+  }).select('_id url startedAt endedAt tournamentId matchId tiebreak restreams entrants.userName').lean();
   const races = allRaces.filter(r => r.startedAt >= since);
   if (!races.length) return;
   const tournaments = await Tournament.find({ _id: { $in: [...new Set(allRaces.map(r => String(r.tournamentId)))] } })

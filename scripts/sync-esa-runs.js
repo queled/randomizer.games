@@ -38,8 +38,8 @@ const twitchVods = require('../services/twitch-vods');
 const { GAME_FIELDS, gameMatcher, cleanName, norm } = require('../helpers/marathon-games');
 
 const SOURCE = 'esa';
-// Horaro id of the ESA event (https://horaro.net/esa)
-const ESA_EVENT_ID = '7a50r46ezxb6yxb41b';
+// The ESA event on Horaro (https://horaro.net/esa)
+const ESA_EVENT = { id: '7a50r46ezxb6yxb41b', slug: 'esa' };
 const YOUTUBE_HANDLE = 'esamarathon';
 // ESA's Twitch channels, whose VODs the schedules link
 const TWITCH_LOGINS = ['esamarathon', 'esamarathon2'];
@@ -223,14 +223,14 @@ async function main() {
     const games = await Game.find({}).select(GAME_FIELDS).lean();
     const findGame = gameMatcher(games, GAME_HINTS);
     const since = Date.now() - RECENT_DAYS * 24 * 3600 * 1000;
-    const schedules = (await horaro.listSchedules(ESA_EVENT_ID)).filter(s => opts.all || new Date(s.start).getTime() >= since);
+    const schedules = (await horaro.listSchedules(ESA_EVENT)).filter(s => opts.all || new Date(s.start).getTime() >= since);
     console.log(`\n🎮 ${schedules.length} planning(s) ESA à lire`);
     if (!schedules.length) return;
 
     const read = [];
     for (const summary of schedules) {
       try {
-        const schedule = await horaro.getSchedule(summary.id);
+        const schedule = await horaro.getSchedule(ESA_EVENT, summary);
         read.push({ schedule, runs: scheduleRuns(schedule) });
       } catch (error) {
         console.log(`   ❌ ${summary.slug} : ${error.message}`);

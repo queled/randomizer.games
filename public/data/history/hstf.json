@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": "HoloCure - Save the Fans! a son APWorld pour Archipelago, réalisé par PippleCultist.",
+    "en": "HoloCure - Save the Fans! has its APWorld for Archipelago, made by PippleCultist."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Le mod et la première alpha",
+        "en": "The mod and the first alpha"
+      },
+      "text": {
+        "fr": "Le 29 août 2026, PippleCultist crée le dépôt du mod Archipelago de HoloCure et publie le jour même la version v0.0.1, présentée comme la première alpha.",
+        "en": "On August 29, 2026, PippleCultist creates the repository for the HoloCure Archipelago mod and releases v0.0.1 the same day, presented as the initial alpha."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Les règles de logique",
+        "en": "Logic rules"
+      },
+      "text": {
+        "fr": "Le 31 août 2026, la version v0.1.0 implémente les règles des emplacements et de l'objectif. Le README décrit aujourd'hui le mod comme en bêta.",
+        "en": "On August 31, 2026, v0.1.0 implements the rules for locations and for the goal. The README now describes the mod as being in beta."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — HoloCureArchipelagoMod",
+      "url": "https://github.com/PippleCultist/HoloCureArchipelagoMod"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/PippleCultist/HoloCureArchipelagoMod/releases"
+    }
+  ]
+}

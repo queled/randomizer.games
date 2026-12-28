@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Pronoun Palace a son APWorld pour Archipelago, réalisé par AWildWooloo.",
+    "en": "Pronoun Palace has its APWorld for Archipelago, made by AWildWooloo."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Le dépôt et la v0.3.0",
+        "en": "The repository and v0.3.0"
+      },
+      "text": {
+        "fr": "Le 28 décembre 2026, AWildWooloo crée le dépôt et publie la version v0.3.0, marquée comme pré-version. Le projet comprend un mod du jeu, l'APWorld et un pack PopTracker.",
+        "en": "On December 28, 2026, AWildWooloo creates the repository and publishes version v0.3.0, marked as a pre-release. The project includes a game mod, the APWorld and a PopTracker pack."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — ArchipelagoPalace",
+      "url": "https://github.com/AWildWooloo/ArchipelagoPalace"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/AWildWooloo/ArchipelagoPalace/releases"
+    }
+  ]
+}

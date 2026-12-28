@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Megabyte Punch a son APWorld pour Archipelago, réalisé par padlockRadio.",
+    "en": "Megabyte Punch has its APWorld for Archipelago, made by padlockRadio."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "La première alpha publique",
+        "en": "The first public alpha"
+      },
+      "text": {
+        "fr": "Le 1er décembre 2026, padlockRadio publie la version 0.9.0, première alpha publique de l'APWorld et du mod BepInEx de Megabyte Punch.",
+        "en": "On December 1, 2026, padlockRadio publishes version 0.9.0, the first public alpha of the Megabyte Punch APWorld and BepInEx mod."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Megabyte-Punch-AP",
+      "url": "https://github.com/padlockRadio/Megabyte-Punch-AP"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/padlockRadio/Megabyte-Punch-AP/releases"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "PGA TOUR 2K23 a son APWorld pour Archipelago, réalisé par baileyfcross.",
+    "en": "PGA TOUR 2K23 has its APWorld for Archipelago, made by baileyfcross."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Version 0.5.0",
+        "en": "Version 0.5.0"
+      },
+      "text": {
+        "fr": "Le 18 décembre 2026, baileyfcross publie la version 0.5.0 de l'APWorld, installable depuis le lanceur d'Archipelago. Elle ajoute l'option playoff_checks.",
+        "en": "On December 18, 2026, baileyfcross publishes version 0.5.0 of the APWorld, installable from the Archipelago launcher. It adds the playoff_checks option."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Archipelago",
+      "url": "https://github.com/baileyfcross/Archipelago"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/baileyfcross/Archipelago/releases"
+    }
+  ]
+}

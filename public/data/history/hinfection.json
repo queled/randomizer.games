@@ -1,0 +1,40 @@
+{
+  "intro": {
+    "fr": ".hack//INFECTION a son APWorld pour Archipelago, réalisé par isaiahfuller.",
+    "en": ".hack//INFECTION has its APWorld for Archipelago, made by isaiahfuller."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Première version",
+        "en": "First release"
+      },
+      "text": {
+        "fr": "Le 9 avril 2026, isaiahfuller publie la version v0.0.1 de son dépôt, marquée comme pré-version.",
+        "en": "On April 9, 2026, isaiahfuller publishes version v0.0.1 of the repository, marked as a pre-release."
+      }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Version 0.1.0",
+        "en": "Version 0.1.0"
+      },
+      "text": {
+        "fr": "Le 8 juillet 2026, la version v0.1.0 est publiée, avec une première contribution de ThreePendant au dépôt.",
+        "en": "On July 8, 2026, version v0.1.0 is published, including a first contribution to the repository by ThreePendant."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Archipelago-Infection",
+      "url": "https://github.com/isaiahfuller/Archipelago-Infection"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/isaiahfuller/Archipelago-Infection/releases"
+    }
+  ]
+}

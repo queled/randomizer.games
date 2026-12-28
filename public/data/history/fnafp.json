@@ -1,0 +1,29 @@
+{
+  "intro": {
+    "fr": "Five Nights at Freddy's Pentalogy a son APWorld pour Archipelago, réalisé par EmpressMango.",
+    "en": "Five Nights at Freddy's Pentalogy has its APWorld for Archipelago, made by EmpressMango."
+  },
+  "events": [
+    {
+      "date": "2026",
+      "title": {
+        "fr": "La première version",
+        "en": "The first release"
+      },
+      "text": {
+        "fr": "Le 22 novembre 2026, EmpressMango publie la version V0.1.0, présentée comme la version initiale.",
+        "en": "On November 22, 2026, EmpressMango publishes version V0.1.0, presented as the initial release."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Archipelago-FNaFP",
+      "url": "https://github.com/EmpressMango/Archipelago-FNaFP"
+    },
+    {
+      "label": "GitHub — versions",
+      "url": "https://github.com/EmpressMango/Archipelago-FNaFP/releases"
+    }
+  ]
+}

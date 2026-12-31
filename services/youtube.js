@@ -11,6 +11,9 @@ const axios = require('axios');
 const API = 'https://www.googleapis.com/youtube/v3';
 // Races often start late: a broadcast starting up to this long after the scheduled time still counts
 const LATE_START_MS = 45 * 60 * 1000;
+// Half-hours of a day, over which the checks of linked videos are spread
+const CHECK_SLOT_MS = 30 * 60 * 1000;
+const CHECK_SLOTS = 48;
 
 function hasKey() {
   return !!process.env.YOUTUBE_API_KEY;
@@ -55,6 +58,16 @@ async function getVideos(ids) {
     (data.items || []).forEach(v => videos.set(v.id, v));
   }
   return videos;
+}
+
+/**
+ * Whether a linked video is to be checked now: each has its own half-hour of the day, so a
+ * task running every 30 minutes checks thousands of them once a day (1 unit per 50), not at every run.
+ */
+function isCheckDue(id, now = Date.now()) {
+  let hash = 0;
+  for (const c of id) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+  return hash % CHECK_SLOTS === Math.floor(now / CHECK_SLOT_MS) % CHECK_SLOTS;
 }
 
 /** Channel id → { title, handle, uploads playlist }, 50 per request */
@@ -153,4 +166,4 @@ function broadcastAt(video, startAt) {
   return `https://www.youtube.com/watch?v=${video.id}&t=${formatOffset(start - from)}`;
 }
 
-module.exports = { hasKey, ping, videoId, channelId, channelUrl, getVideos, getChannels, getChannelByHandle, resolveChannelUrl, searchVideos, isQuotaError, getUploads, broadcastAt };
+module.exports = { hasKey, ping, videoId, channelId, channelUrl, isCheckDue, getVideos, getChannels, getChannelByHandle, resolveChannelUrl, searchVideos, isQuotaError, getUploads, broadcastAt };

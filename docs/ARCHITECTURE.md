@@ -277,7 +277,7 @@ Les chaînes des restreamers ne sont listées nulle part, et la chaîne YouTube 
 
 Une candidate est gardée (`status: accepted`) quand au moins 2 de ses vidéos sont les restreams de races différentes (mises en ligne peu après la race, ou plus tard d'après un planning), sinon écartée ; chaque chaîne est revue au bout de 90 jours (`--revalidate` : toutes, `--rejected` : les écartées). Sa langue est celle de son restreamer Twitch sur Mido's House, sinon la langue audio de ses restreams.
 
-Hors découverte, tout passe par `playlistItems` et `videos` (1 unité par lot de 50, sur 10 000 par jour). Les vidéos YouTube liées (restreams trouvés ici, liens de Mido's House) sont vérifiées à chaque exécution, comme les VOD Twitch ; celles de Mido's House reçoivent au passage leur chaîne (`url`, `channel`).
+Hors découverte, tout passe par `playlistItems` et `videos` (1 unité par lot de 50, sur 10 000 par jour). Les vidéos YouTube liées aux races sont vérifiées une fois par jour, réparties sur les 48 passages de `race-vods` (les vérifier toutes à chaque passage épuisait le quota) ; une panne ou un quota épuisé n'arrête pas la recherche sur Twitch. Les liens de Mido's House sont vérifiés à chaque exécution de `sync-schedule-sites.js`, et reçoivent au passage leur chaîne (`url`, `channel`).
 
 L'affichage donne la priorité à Twitch : les liens Twitch d'abord ; une vidéo YouTube n'apparaît que si aucune VOD Twitch de sa langue ne reste, et remplace alors le simple lien vers la chaîne Twitch. Les liens YouTube sont rouges, avec le logo YouTube, comme les liens Twitch le sont en violet.
 

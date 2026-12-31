@@ -26,7 +26,7 @@
  * races of the last year whatever --days says). The tournament page
  * shows Twitch first.
  * Stored in `race.restreams`. VODs Twitch or YouTube has deleted since are dropped,
- * keeping who restreamed.
+ * keeping who restreamed: Twitch ones checked at every run, YouTube ones once a day (quota).
  *
  * Usage:
  *   node scripts/sync-race-restreams.js                 # running races, finished in the last 2 days
@@ -514,24 +514,21 @@ async function findYoutubeRestreams(opts, stats) {
   console.log(`\n▶️  YouTube : ${videos} vidéo(s) sur ${channels.size} chaîne(s)`);
 }
 
-// VODs Twitch or YouTube has deleted since they were found: the link goes, the channel stays
-async function checkVods(opts, stats) {
+// VODs deleted since they were found: the link goes, the channel stays. `videoId` reads the
+// site's video id in a link, `isDue` tells the ones to check now, `getOnline` those still there
+async function checkVods(opts, stats, { site, videoId, isDue = () => true, getOnline }) {
   const { dryRun } = opts;
   const races = await Race.find({ 'restreams.vodUrl': { $type: 'string' }, ...(opts.tournaments.length ? { tournamentId: tournamentFilter(opts) } : {}) }).select('_id restreams').lean();
-  const streams = races.flatMap(r => r.restreams);
-  const twitchIds = streams.map(s => twitchVods.videoId(s.vodUrl)).filter(Boolean);
-  const youtubeIds = youtube.hasKey() ? streams.map(s => youtube.videoId(s.vodUrl)).filter(Boolean) : [];
-  if (!twitchIds.length && !youtubeIds.length) return;
+  const ids = new Set(races.flatMap(r => r.restreams).map(s => videoId(s.vodUrl)).filter(id => id && isDue(id)));
+  if (!ids.size) return;
 
-  const existing = twitchIds.length ? await twitchVods.getExistingVideoIds(twitchIds) : new Set();
-  const onYoutube = youtubeIds.length ? new Set((await youtube.getVideos(youtubeIds)).keys()) : new Set();
-  console.log(`\n🔎 VOD de restreams vérifiées : ${new Set(twitchIds).size} sur Twitch (${existing.size} encore en ligne), ${new Set(youtubeIds).size} sur YouTube (${onYoutube.size} encore en ligne)`);
+  const online = await getOnline([...ids]);
+  console.log(`\n🔎 VOD de restreams vérifiées sur ${site} : ${ids.size}, encore en ligne : ${online.size}`);
   for (const race of races) {
     let gone = 0;
     for (const stream of race.restreams) {
-      const twitchId = twitchVods.videoId(stream.vodUrl);
-      const youtubeId = youtubeIds.length && youtube.videoId(stream.vodUrl);
-      if (twitchId ? existing.has(twitchId) : !youtubeId || onYoutube.has(youtubeId)) continue;
+      const id = videoId(stream.vodUrl);
+      if (!ids.has(id) || online.has(id)) continue;
       delete stream.vodUrl;
       stream.vodGoneAt = new Date();
       gone++;
@@ -549,23 +546,31 @@ async function main() {
   await connectDB();
   const stats = { races: 0, restreams: 0, highlights: 0, youtube: 0, vodsGone: 0, errors: 0 };
 
-  try {
-    await checkVods(opts, stats);
-    if (!opts.youtubeOnly) {
-      await findRestreams(opts, stats);
-      if (opts.highlights) await findHighlights(opts, stats);
-    }
-  } catch (error) {
-    console.log(`   ❌ ${error.message}`);
-    stats.errors++;
-  }
-  if (youtube.hasKey()) {
+  // Each step on its own: YouTube out of quota must not stop the search on Twitch
+  const step = async (label, run) => {
     try {
-      await findYoutubeRestreams(opts, stats);
+      await run();
     } catch (error) {
-      console.log(`   ❌ YouTube : ${(error.response && error.response.data && error.response.data.error && error.response.data.error.message) || error.message}`);
+      console.log(`   ❌ ${label} : ${(error.response && error.response.data && error.response.data.error && error.response.data.error.message) || error.message}`);
       stats.errors++;
     }
+  };
+  await step('VOD Twitch', () => checkVods(opts, stats, {
+    site: 'Twitch', videoId: twitchVods.videoId, getOnline: twitchVods.getExistingVideoIds
+  }));
+  if (!opts.youtubeOnly) {
+    await step('Twitch', () => findRestreams(opts, stats));
+    if (opts.highlights) await step('Temps forts Twitch', () => findHighlights(opts, stats));
+  }
+  if (youtube.hasKey()) {
+    const now = Date.now();
+    await step('VOD YouTube', () => checkVods(opts, stats, {
+      site: 'YouTube',
+      videoId: youtube.videoId,
+      isDue: id => opts.tournaments.length > 0 || youtube.isCheckDue(id, now),
+      getOnline: async ids => new Set((await youtube.getVideos(ids)).keys())
+    }));
+    await step('YouTube', () => findYoutubeRestreams(opts, stats));
   }
 
   console.log('\n📊 Résumé restreams Twitch et YouTube');

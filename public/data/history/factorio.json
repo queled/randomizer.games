@@ -31,6 +31,20 @@
     },
     {
       "date": {
+        "fr": "Février 2026",
+        "en": "February 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "thejoshwolfe publie le 23 février 2026 la version space-age-v1.0.0 de son monde Archipelago pour l'extension Space Age.",
+        "en": "thejoshwolfe releases space-age-v1.0.0 of its Archipelago world for the Space Age expansion on February 23, 2026."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -56,6 +70,10 @@
     {
       "label": "Multiworld — Factorio - Space Age Without Space",
       "url": "https://multiworld.gg/games/Factorio%20-%20Space%20Age%20Without%20Space/info/en"
+    },
+    {
+      "label": "GitHub — thejoshwolfe/Archipelago (releases)",
+      "url": "https://github.com/thejoshwolfe/Archipelago/releases"
     }
   ]
 }

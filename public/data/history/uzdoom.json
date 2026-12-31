@@ -34,20 +34,6 @@
     },
     {
       "date": {
-        "fr": "Mars 2026",
-        "en": "March 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "Publication de la version gzap-0.8.5, la plus récente au 21 octobre 2026 (83 versions publiées).",
-        "en": "Version gzap-0.8.5 is released, the latest as of October 21, 2026 (83 versions released)."
-      }
-    },
-    {
-      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },

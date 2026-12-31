@@ -25,12 +25,30 @@
         "fr": "axelkarlsson commence le randomizer en janvier 2022, avec Ladnok parmi les contributeurs, et publie la version 1.0.3 le 19 février 2022. Il fonctionne avec les versions 1.05b et 1.07 du jeu.",
         "en": "axelkarlsson starts the randomizer in January 2022, with Ladnok among the contributors, and releases version 1.0.3 on February 19, 2022. It works with versions 1.05b and 1.07 of the game."
       }
+    },
+    {
+      "date": {
+        "fr": "Décembre 2024",
+        "en": "December 2024"
+      },
+      "title": {
+        "fr": "Deux mondes Archipelago",
+        "en": "Two Archipelago worlds"
+      },
+      "text": {
+        "fr": "ordinary-magic publie le 26 décembre 2024 la version 0.1 de MomodoraArchipelagoRandomizer, un monde Archipelago pour le jeu. En décembre 2026, Ham5andw1ch publie un second monde, Momodora-RUtM-Archipelago.",
+        "en": "ordinary-magic releases version 0.1 of MomodoraArchipelagoRandomizer on December 26, 2024, an Archipelago world for the game. In December 2026, Ham5andw1ch releases a second world, Momodora-RUtM-Archipelago."
+      }
     }
   ],
   "sources": [
     {
       "label": "axelkarlsson/MomodoraRandomizer (GitHub)",
       "url": "https://github.com/axelkarlsson/MomodoraRandomizer"
+    },
+    {
+      "label": "GitHub — ordinary-magic/MomodoraArchipelagoRandomizer (releases)",
+      "url": "https://github.com/ordinary-magic/MomodoraArchipelagoRandomizer/releases"
     }
   ]
 }

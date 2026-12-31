@@ -25,12 +25,30 @@
         "fr": "Après un premier randomizer pour Final Fantasy XIII en 2020, Bartz24 lance en octobre 2021 FFModdingWPF, base de ses randomizers, toujours en développement en 2026.",
         "en": "After a first Final Fantasy XIII randomizer in 2020, Bartz24 launches FFModdingWPF in October 2021, the base for these randomizers, still in development in 2026."
       }
+    },
+    {
+      "date": {
+        "fr": "Octobre 2025",
+        "en": "October 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Bartz24 publie le 12 octobre 2025 la version 0.1.0 d'ArchipelagoLR, un monde Archipelago pour Lightning Returns.",
+        "en": "Bartz24 releases version 0.1.0 of ArchipelagoLR on October 12, 2025, an Archipelago world for Lightning Returns."
+      }
     }
   ],
   "sources": [
     {
       "label": "Bartz24/FFModdingWPF (GitHub)",
       "url": "https://github.com/Bartz24/FFModdingWPF"
+    },
+    {
+      "label": "GitHub — Bartz24/ArchipelagoLR (releases)",
+      "url": "https://github.com/Bartz24/ArchipelagoLR/releases"
     }
   ]
 }

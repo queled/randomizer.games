@@ -25,12 +25,30 @@
         "fr": "SaltContainer publie la version 0.1 le 30 octobre 2021, puis la 0.5 en novembre 2024, qui prend en charge la version PC malgré le chiffrement de ses fichiers.",
         "en": "SaltContainer releases version 0.1 on October 30, 2021, then 0.5 in November 2024, which supports the PC version despite its encrypted files."
       }
+    },
+    {
+      "date": {
+        "fr": "Juillet 2026",
+        "en": "July 2026"
+      },
+      "title": {
+        "fr": "Un mod Archipelago",
+        "en": "An Archipelago mod"
+      },
+      "text": {
+        "fr": "Sjerver publie dès le 27 juillet 2026 la version 0.0.2 de NEO-Twewy-Archipelago-Mod, un mod Archipelago pour le jeu.",
+        "en": "Sjerver releases version 0.0.2 of NEO-Twewy-Archipelago-Mod on July 27, 2026, an Archipelago mod for the game."
+      }
     }
   ],
   "sources": [
     {
       "label": "SaltContainer/NEO-TWEWY-Randomizer (GitHub)",
       "url": "https://github.com/SaltContainer/NEO-TWEWY-Randomizer"
+    },
+    {
+      "label": "GitHub — Sjerver/NEO-Twewy-Archipelago-Mod (releases)",
+      "url": "https://github.com/Sjerver/NEO-Twewy-Archipelago-Mod/releases"
     }
   ]
 }

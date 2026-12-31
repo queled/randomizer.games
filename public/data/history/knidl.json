@@ -25,12 +25,30 @@
         "fr": "Austin Bricker (aquova) commence le randomizer en juin 2017 et publie la version 1.0 le 26 février 2018, puis la 1.1 en mars. Il randomise les pouvoirs que donnent les ennemis.",
         "en": "Austin Bricker (aquova) starts the randomizer in June 2017 and releases version 1.0 on February 26, 2018, then 1.1 in March. It randomizes the abilities enemies give."
       }
+    },
+    {
+      "date": {
+        "fr": "Septembre 2026",
+        "en": "September 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "VizCount467 publie le 23 septembre 2026 la première version bêta (0.0.0-b1) de Kirby-NIDL-AP, un monde Archipelago pour Kirby: Nightmare in Dream Land.",
+        "en": "VizCount467 releases the first beta (0.0.0-b1) of Kirby-NIDL-AP on September 23, 2026, an Archipelago world for Kirby: Nightmare in Dream Land."
+      }
     }
   ],
   "sources": [
     {
       "label": "aquova/KNDL-Rando (GitHub)",
       "url": "https://github.com/aquova/KNDL-Rando"
+    },
+    {
+      "label": "GitHub — VizCount467/Kirby-NIDL-AP (releases)",
+      "url": "https://github.com/VizCount467/Kirby-NIDL-AP/releases"
     }
   ]
 }

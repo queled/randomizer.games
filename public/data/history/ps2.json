@@ -25,12 +25,30 @@
         "fr": "MrStarbird publie la version 0.1 le 15 novembre 2017, avec des contributions de Lory_90, puis la 0.3 en août 2018.",
         "en": "MrStarbird releases version 0.1 on November 15, 2017, with contributions from Lory_90, then 0.3 in August 2018."
       }
+    },
+    {
+      "date": {
+        "fr": "Novembre 2025",
+        "en": "November 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "lagdotcom publie le 28 novembre 2025 la version phst2-0.0.1 de son monde Archipelago pour Phantasy Star II.",
+        "en": "lagdotcom releases phst2-0.0.1 on November 28, 2025, its Archipelago world for Phantasy Star II."
+      }
     }
   ],
   "sources": [
     {
       "label": "MrStarbird/PSII-Randomizer (GitHub)",
       "url": "https://github.com/MrStarbird/PSII-Randomizer"
+    },
+    {
+      "label": "GitHub — lagdotcom/Archipelago (versions Phantasy Star II)",
+      "url": "https://github.com/lagdotcom/Archipelago/releases?q=Phantasy+Star+II&expanded=true"
     }
   ]
 }

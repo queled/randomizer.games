@@ -25,12 +25,30 @@
         "fr": "SilverstarStream publie la version 0.1.0 le 29 octobre 2021, puis la 0.1.1b en décembre. Ce fork de l'Universal Pokémon Randomizer ZX ajoute plusieurs réglages de mélange des entrées, pour l'instant seulement pour Pokémon Platine.",
         "en": "SilverstarStream releases version 0.1.0 on October 29, 2021, then 0.1.1b in December. This fork of the Universal Pokémon Randomizer ZX adds several entrance randomization settings, for now only for Pokémon Platinum."
       }
+    },
+    {
+      "date": {
+        "fr": "Août 2025",
+        "en": "August 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "ljtpetersen publie le 27 août 2025 la version 0.0.1 de platinum_archipelago, un monde Archipelago pour Pokémon Platine.",
+        "en": "ljtpetersen releases version 0.0.1 of platinum_archipelago on August 27, 2025, an Archipelago world for Pokémon Platinum."
+      }
     }
   ],
   "sources": [
     {
       "label": "SilverstarStream/pokemon-entrance-randomizer (GitHub)",
       "url": "https://github.com/SilverstarStream/pokemon-entrance-randomizer"
+    },
+    {
+      "label": "GitHub — ljtpetersen/platinum_archipelago (releases)",
+      "url": "https://github.com/ljtpetersen/platinum_archipelago/releases"
     }
   ]
 }

@@ -25,12 +25,30 @@
         "fr": "Coookie93 publie la version 1.0.2 le 27 mars 2019, puis la 2.0 le 20 juin 2020 et la 2.2.4 en mars 2023. Un wiki explique son fonctionnement.",
         "en": "Coookie93 releases version 1.0.2 on March 27, 2019, then 2.0 on June 20, 2020 and 2.2.4 in March 2023. A wiki explains how it works."
       }
+    },
+    {
+      "date": {
+        "fr": "Mars 2026",
+        "en": "March 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Crownmuri publie le 15 mars 2026 la version 0.1.0 de l'APWorld de La-Mulana 2, un monde Archipelago pour le jeu.",
+        "en": "Crownmuri releases version 0.1.0 of the La-Mulana 2 APWorld on March 15, 2026, an Archipelago world for the game."
+      }
     }
   ],
   "sources": [
     {
       "label": "Coookie93/LaMulana2Randomizer (GitHub)",
       "url": "https://github.com/Coookie93/LaMulana2Randomizer"
+    },
+    {
+      "label": "GitHub — Crownmuri/Archipelago (releases)",
+      "url": "https://github.com/Crownmuri/Archipelago/releases"
     }
   ]
 }

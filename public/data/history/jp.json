@@ -25,6 +25,20 @@
         "fr": "Halderim publie la version 0.1.1 du randomizer le 14 octobre 2025, puis la 0.3 en novembre. Il fonctionne avec la version 1.0 américaine du jeu, y compris celle de la Jurassic Park Classic Games Collection. Yoshifanatic1 a aussi présenté un randomizer en vidéo.",
         "en": "Halderim releases version 0.1.1 of the randomizer on October 14, 2025, then 0.3 in November. It works with the US 1.0 version of the game, including the one in the Jurassic Park Classic Games Collection. Yoshifanatic1 has also shown a randomizer in a video."
       }
+    },
+    {
+      "date": {
+        "fr": "Mars 2026",
+        "en": "March 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Anguirel86 publie le 17 mars 2026 la version JP-0.0.1 d'un monde Archipelago pour Jurassic Park (SNES).",
+        "en": "Anguirel86 releases JP-0.0.1 on March 17, 2026, an Archipelago world for Jurassic Park (SNES)."
+      }
     }
   ],
   "sources": [
@@ -35,6 +49,10 @@
     {
       "label": "YouTube — Yoshifanatic1",
       "url": "https://www.youtube.com/watch?v=Rq20h5S-KGE"
+    },
+    {
+      "label": "GitHub — Anguirel86/Archipelago (versions Jurassic Park)",
+      "url": "https://github.com/Anguirel86/Archipelago/releases?q=Jurassic+Park+Randomizer+%28SNES%29+Jurassic+Park&expanded=true"
     }
   ]
 }

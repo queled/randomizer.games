@@ -25,12 +25,30 @@
         "fr": "Cyber-Gon commence le randomizer en juillet 2024, avec lunarblessing et vsoupdotvx parmi les principaux contributeurs, et publie la version 1.0 le 29 septembre 2026. Il demande l'édition originale du jeu (hors GOTY), qu'on peut obtenir en rétrogradant la version Steam.",
         "en": "Cyber-Gon starts the randomizer in July 2024, with lunarblessing and vsoupdotvx among the main contributors, and releases version 1.0 on September 29, 2026. It requires the game's original edition (not GOTY), which can be obtained by downpatching the Steam version."
       }
+    },
+    {
+      "date": {
+        "fr": "Décembre 2025",
+        "en": "December 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "dannybonz publie le 28 décembre 2025 la version 1.0.0 de Plants vs. Zombies Replanted Archipelago, un monde Archipelago pour l'édition Replanted du jeu.",
+        "en": "dannybonz releases version 1.0.0 of Plants vs. Zombies Replanted Archipelago on December 28, 2025, an Archipelago world for the Replanted edition of the game."
+      }
     }
   ],
   "sources": [
     {
       "label": "Cyber-Gon/pvz-randomiser (GitHub)",
       "url": "https://github.com/Cyber-Gon/pvz-randomiser"
+    },
+    {
+      "label": "GitHub — dannybonz/replanted_archipelago (releases)",
+      "url": "https://github.com/dannybonz/replanted_archipelago/releases"
     }
   ]
 }

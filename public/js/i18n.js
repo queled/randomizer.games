@@ -239,10 +239,10 @@ function plural(key, count, params = {}) {
  * Apply translations to all elements with data-i18n attribute
  */
 function applyTranslations() {
-    // Translate elements with data-i18n attribute
+    // Translate elements with data-i18n attribute (data-i18n-params: its {placeholders}, as JSON)
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
-        const translation = t(key);
+        const translation = t(key, JSON.parse(el.getAttribute('data-i18n-params') || '{}'));
         
         // Check if we should set innerHTML or textContent
         if (el.hasAttribute('data-i18n-html')) {

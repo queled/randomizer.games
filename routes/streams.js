@@ -1632,3 +1632,5 @@ router.get('/', async (req, res, next) => {
 
 module.exports = router;
 module.exports.getAllStreams = getAllStreams;
+// Live streams of a game as last counted, 0 when not counted yet (pages must not wait for Twitch)
+module.exports.cachedLiveStreams = (gameId) => cache.data[STATS_BY_GAME_KEY]?.stats?.[String(gameId).toLowerCase()]?.streamers || 0;

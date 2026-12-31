@@ -299,6 +299,7 @@ Les schémas sont dans [`models/index.js`](../models/index.js).
 | `youtubesearches` | Les recherches YouTube déjà faites par la découverte des chaînes, et leurs vidéos |
 | `discoveryskips` | Liens Challonge écartés par la découverte speedgaming.org (pas un randomizer, bracket privé…), revus après 30 jours, et tournois start.gg doublons d'un tournoi en base (`permanent`) |
 | `rando_list_cache` | Copie brute de rando-list et métadonnées de la dernière synchronisation |
+| `pageviews`, `outboundclicks` | Audience sans cookie, gardée 13 mois : pages vues et liens suivis vers d'autres sites (`services/audience.js`) |
 
 ### Joueurs et participants
 
@@ -345,7 +346,14 @@ Deux règles protègent les données saisies à la main :
 
 **Fusion de jeux.** Un même jeu peut figurer plusieurs fois dans rando-list (une entrée par plateforme ou par édition) ; sur le site, il n'en fait qu'un. La fusion (panneau admin, ou `node scripts/merge-games.js <cible> <source>... [--rename <id>] [--short-name "<libellé>"]`, code dans `services/game-merge.js`) garde le jeu cible et supprime les sources : leurs ressources s'ajoutent sans doublon d'URL, ce qui manque à la cible (logo, plateformes, intégrations, catégories) est repris, leurs catégories racetime.gg deviennent des catégories supplémentaires de la cible (les courses ne sont pas modifiées) et leurs noms rando-list passent dans `gameNames`. La synchronisation suivante retrouve donc les sites de toutes les versions et ne les signale plus comme nouveaux jeux.
 
-À l'affichage, la page d'un jeu prend `randomizer.displayName` comme titre et `official.name` comme sous-titre. Le bouton « Site officiel » (ou « Archipelago ») vient de `resources.officialSite`, ou du seul site connu s'il n'y en a qu'un, mais jamais d'un lien Discord, fil d'entraide ou fichier joint (`helpers/official-site.js`). L'ancien champ `randomizer.website` a été supprimé le 2026-10-31 : le site officiel ne vit plus que dans `resources`.
+À l'affichage, la page d'un jeu prend `randomizer.displayName` comme titre et `official.name` comme sous-titre. Le serveur l'écrit complète dans le HTML (`services/seo-pages.js`), le navigateur la met à jour ensuite (`public/js/game-detail.js`) :
+
+- **Présentation** : l'intro de l'histoire du jeu.
+- **Bouton principal** : `resources.officialSite`, ou le seul site connu s'il n'y en a qu'un, mais jamais un lien Discord, fil d'entraide ou fichier joint (`helpers/official-site.js`). Son libellé dit où il mène et ce qu'on y fait : « Visiter example.com », « Télécharger sur GitHub », « Voir sur GitLab » (`helpers/official-link.js`). « Débuter » s'y ajoute quand l'onglet Ressources contient autre chose et n'est pas déjà ouvert.
+- **Onglets** (`helpers/game-tabs.js`) : les onglets vides sont masqués, et la page s'ouvre sur les classements, sinon sur les ressources si elles contiennent plus que le lien du bouton, sinon sur l'histoire. Le navigateur corrige ce que le serveur ne savait pas encore (classements racetime.gg, streams en direct).
+- **Dans la même série** (`helpers/game-series.js`) : jusqu'à douze jeux de la même `series`, les plus proches d'abord. La série porte le nom que lui donne rando-list ; un jeu de deux séries les porte toutes les deux, séparées par « ; ». Un nouveau jeu reçoit la sienne à sa création : celle de rando-list, sinon la série d'au moins trois jeux du site dont le nom commence son titre. Une série saisie dans l'admin n'est jamais remplacée.
+
+L'ancien champ `randomizer.website` a été supprimé le 2026-10-31 : le site officiel ne vit plus que dans `resources`.
 
 ### Histoires des jeux
 

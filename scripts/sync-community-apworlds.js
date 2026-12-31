@@ -44,6 +44,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true
 
 const connectDB = require('../config/database');
 const { Game } = require('../models');
+const { seriesOfTitle } = require('../helpers/game-series');
 const { deleteOrphans } = require('../services/orphan-games');
 const { fetchCommunityWorlds } = require('../services/community-apworlds');
 const { norm, withoutBrackets, subtitle, mainTitle, gameNames, pickCandidate, newGameId, randomizerShortNames, runEnrichment } = require('../services/game-names');
@@ -420,7 +421,7 @@ async function main() {
   }
 
   await connectDB();
-  const games = await Game.find({}, { id: 1, name: 1, official: 1, randomizer: 1, resources: 1, integrations: 1, source: 1 }).lean();
+  const games = await Game.find({}, { id: 1, name: 1, official: 1, randomizer: 1, resources: 1, integrations: 1, source: 1, series: 1 }).lean();
   const indexes = buildIndexes(games);
   if (options.dryRun) console.log('ℹ️ Simulation (--dry-run) : rien n’est écrit');
 
@@ -513,12 +514,14 @@ async function main() {
     const id = NEW_GAME_IDS[name] && !takenIds.has(NEW_GAME_IDS[name]) ? NEW_GAME_IDS[name] : newGameId(name, takenIds);
     takenIds.add(id);
     const labels = gameRows.map(r => `${r.name !== name ? `« ${r.name} » ` : ''}[${r.status}${r.mature ? ', 18+' : ''}]`).join(' + ');
-    console.log(`  + ${id} — ${name} ${labels}`);
+    const series = seriesOfTitle(name, games);
+    console.log(`  + ${id} — ${name} ${labels}${series ? `, série « ${series} »` : ''}`);
     if (!options.create || options.dryRun) continue;
     const doc = newGameDoc(id, name, gameRows, now);
     const set = planGame(doc, gameRows, now);
     await Game.create({
       ...doc,
+      series,
       resources: {
         sites: set['resources.sites'] || [],
         trackers: set['resources.trackers'] || [],
@@ -548,7 +551,9 @@ async function main() {
   if (!options.dryRun && options.enrich && stats.created.length) runEnrichment(stats.created);
 }
 
-main().catch(error => {
-  console.error('❌ Erreur :', error.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch(error => {
+    console.error('❌ Erreur :', error.message);
+    process.exit(1);
+  });
+}

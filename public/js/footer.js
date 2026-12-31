@@ -171,8 +171,25 @@ function reportPageView() {
         document.addEventListener('visibilitychange', reportPageView, { once: true });
         return;
     }
-    const body = JSON.stringify({ path: location.pathname, referrer: document.referrer });
-    if (navigator.sendBeacon && navigator.sendBeacon('/api/seen', new Blob([body], { type: 'application/json' }))) return;
-    fetch('/api/seen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+    sendToAudience('/api/seen', { path: location.pathname, referrer: document.referrer });
 }
 reportPageView();
+
+// A link followed to another site: the visitor found something. The footer's own
+// links (Discord, support) do not count. Heard on the window before anything else,
+// since some links keep their clicks from the rest of the page.
+function reportOutboundLink(event) {
+    // Middle click opens a new tab; the other auxiliary buttons do not follow the link
+    if (event.type === 'auxclick' && event.button !== 1) return;
+    const link = event.target.closest && event.target.closest('a[href]');
+    if (!link || !/^https?:$/.test(link.protocol) || link.host === location.host || link.closest('.site-footer')) return;
+    sendToAudience('/api/seen/out', { path: location.pathname, to: link.origin });
+}
+window.addEventListener('click', reportOutboundLink, true);
+window.addEventListener('auxclick', reportOutboundLink, true);
+
+function sendToAudience(url, data) {
+    const body = JSON.stringify(data);
+    if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'application/json' }))) return;
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+}

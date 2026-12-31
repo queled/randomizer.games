@@ -267,7 +267,8 @@ node scripts/sync-racetime-game.js --game ootr --max-pages 100  # limité à 100
 
 ### Audience
 
-Les pages publiques signalent chaque vue à `/api/seen` (sans cookie, voir
+Les pages publiques signalent chaque vue à `/api/seen`, et chaque lien suivi vers
+un autre site (hors pied de page) à `/api/seen/out` (sans cookie, voir
 `services/audience.js`) ; l'onglet Audience de l'admin les affiche. Pour
 reprendre les jours qui précèdent la mesure, depuis les logs Nginx (lisibles
 par root seulement ; Nginx les garde 14 jours) :

@@ -827,7 +827,7 @@ const admin = {
     const data = {
       id: formData.get('id'),
       name: formData.get('name'),
-      series: formData.get('series') || undefined,
+      series: formData.get('series').trim() || null,
       enabled: formData.get('enabled') === 'true',
       official: {
         name: formData.get('official.name') || undefined,
@@ -4021,7 +4021,7 @@ const admin = {
 
   renderAudience(data) {
     const container = document.getElementById('audience-content');
-    const { current, previous } = data;
+    const { current, previous, outbound } = data;
     if (!data.firstViewAt) {
       container.innerHTML = '<p class="text-muted">Aucune visite enregistrée pour l’instant.</p>';
       document.getElementById('audience-details').innerHTML = '';
@@ -4044,6 +4044,7 @@ const admin = {
       return `${delta > 0 ? '+' : ''}${delta} % par rapport à la période précédente`;
     };
     const rows = (list, label) => list.map(r => ({ label: label(r.key), value: r.visits }));
+    const pageLink = path => `<a href="${this.escapeHtml(path)}" target="_blank" rel="noopener">${this.escapeHtml(path)}</a>`;
     const dateLabel = day => new Date(`${day}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
     container.innerHTML = `
@@ -4062,6 +4063,7 @@ const admin = {
         </div></div>
         <div class="stat-card"><div class="stat-icon">↩️</div><div>
           <div class="stat-value">${percent(current.bounces, current.visits)} %</div><div class="stat-label">Visites d’une seule page</div>
+          ${outbound ? `<div class="stat-sub">dont ${percent(outbound.bouncesFollowed, outbound.bounces)} % ont suivi un lien vers un autre site</div>` : ''}
         </div></div>
       </div>
 
@@ -4078,10 +4080,7 @@ const admin = {
       <div class="stats-columns">
         <div class="card">
           <h3 class="card-title">🔝 Pages les plus visitées</h3>
-          ${data.pages.length ? this.renderBars(data.pages.map(r => ({
-            label: `<a href="${this.escapeHtml(r.key)}" target="_blank" rel="noopener">${this.escapeHtml(r.key)}</a>`,
-            value: r.visits
-          }))) : '<p class="text-muted">Rien sur la période</p>'}
+          ${data.pages.length ? this.renderBars(data.pages.map(r => ({ label: pageLink(r.key), value: r.visits }))) : '<p class="text-muted">Rien sur la période</p>'}
         </div>
         <div class="card">
           <h3 class="card-title">🧭 Types de pages</h3>
@@ -4096,6 +4095,13 @@ const admin = {
           ${this.renderBars(rows(data.devices, k => this.escapeHtml(DEVICE_LABELS[k] || k)))}
           <h3 class="card-title mt-4">🧩 Navigateurs</h3>
           ${this.renderBars(rows(data.browsers, k => this.escapeHtml(k)))}
+        </div>
+        <div class="card">
+          <h3 class="card-title">🚪 Sites ouverts depuis le site</h3>
+          ${outbound?.sites.length ? `${this.renderBars(rows(outbound.sites, k => this.escapeHtml(k)))}
+          <h3 class="card-title mt-4">📤 Pages d’où ils sont ouverts</h3>
+          ${this.renderBars(outbound.pages.map(r => ({ label: pageLink(r.key), value: r.visits })))}
+          <p class="text-muted audience-note">${percent(outbound.followed, outbound.visits)} % des visites ont suivi au moins un lien vers un autre site (hors pied de page), compté depuis le ${new Date(outbound.since).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>` : '<p class="text-muted">Aucun lien suivi sur la période</p>'}
         </div>
       </div>`;
 

@@ -1361,6 +1361,7 @@ body.spoiler-mode .spoiler-text::before {
 
 .home-hero-btn {
     display: inline-block;
+    background: none;
     padding: 0.6rem 1.25rem;
     border-radius: 0.5rem;
     border: 1px solid #4b5563;
@@ -1934,26 +1935,30 @@ body.spoiler-mode .spoiler-text::before {
     scroll-margin-top: 4rem;
 }
 
+/* What the randomizer is, under its title */
+.game-intro {
+    color: #d1d5db;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    max-width: 46rem;
+    margin-top: 1rem;
+}
+
 /* Game overview, next to the poster */
 .game-overview {
     margin-top: 1.25rem;
 }
 
-.game-overview-facts {
-    color: #9ca3af;
-    font-size: 0.9rem;
-    margin: 0 0 1rem 0;
-}
-
 .game-overview-figures {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     gap: 0.5rem 1.75rem;
-    margin-bottom: 1rem;
+    color: #9ca3af;
 }
 
 .game-overview-figures a {
-    color: #9ca3af;
+    color: inherit;
     text-decoration: none;
 }
 
@@ -1968,7 +1973,7 @@ body.spoiler-mode .spoiler-text::before {
 
 .game-overview-tournament {
     color: #d1d5db;
-    margin: 0 0 1.25rem 0;
+    margin-top: 1rem;
 }
 
 .game-overview-tournament a {
@@ -1983,12 +1988,104 @@ body.spoiler-mode .spoiler-text::before {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+/* The buttons the page adds line up with the ones it came with */
+.game-activity-links {
+    display: contents;
+}
+
+/* A button may name a long domain */
+.game-overview-actions .home-hero-btn {
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .game-overview-actions button {
     font: inherit;
     font-weight: 600;
     cursor: pointer;
+}
+
+/* Other games of the series, at the bottom of a game page */
+.game-series {
+    margin-top: 3rem;
+}
+
+.game-intro:empty,
+.game-series:empty {
+    display: none;
+}
+
+.series-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.25rem 1rem;
+    max-width: 60rem;
+    margin-top: 1rem;
+}
+
+.series-card {
+    color: #d1d5db;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    text-decoration: none;
+}
+
+.series-card:hover {
+    color: #fbbf24;
+}
+
+.series-card img,
+.series-card-missing {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 256 / 360;
+    object-fit: cover;
+    border-radius: 0.5rem;
+    transition: transform 0.2s;
+}
+
+.series-card:hover img,
+.series-card:hover .series-card-missing {
+    transform: translateY(-4px);
+}
+
+.series-card-missing {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    background: #1f2937;
+    color: #6b7280;
+    font-size: 1.25rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.series-card-name {
+    display: block;
+    margin-top: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+    .series-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .series-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem 0.75rem;
+    }
+
+    .series-card {
+        font-size: 0.8rem;
+    }
 }
 
 @media (max-width: 768px) {
@@ -2023,17 +2120,9 @@ body.spoiler-mode .spoiler-text::before {
 }
 
 /* Game history tab: a vertical timeline */
-.history-intro {
-    color: #d1d5db;
-    font-size: 1.05rem;
-    line-height: 1.7;
-    max-width: 52rem;
-    margin-bottom: 2rem;
-}
-
 .history-timeline {
     list-style: none;
-    margin: 0;
+    margin: 1rem 0 0;
     padding: 0 0 0 1.75rem;
     border-left: 2px solid #374151;
     max-width: 52rem;
@@ -3269,11 +3358,8 @@ body.spoiler-mode .spoiler-text::before {
         margin-bottom: 0 !important;
     }
 
-    /* Game page: "Get started" alone, the other two buttons below it */
+    /* Game page: the main button alone on its row, the others below it */
     .game-overview-actions {
-        display: grid;
-        grid-template-columns: repeat(2, auto);
-        justify-content: center;
         gap: 0.6rem;
     }
 
@@ -3283,8 +3369,12 @@ body.spoiler-mode .spoiler-text::before {
     }
 
     .game-overview-actions .home-hero-btn-primary {
-        grid-column: 1 / -1;
-        justify-self: center;
+        flex: 1 1 100%;
+        padding: 0.7rem 0.9rem;
+    }
+
+    .game-intro {
+        font-size: 1rem;
     }
 
     /* Tournament matches: links wrap and scores stay in the card */

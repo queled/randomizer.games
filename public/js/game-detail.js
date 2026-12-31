@@ -4,7 +4,6 @@
   const titleEl = document.getElementById('game-title');
   const posterEl = document.getElementById('game-poster');
   const metaEl = document.getElementById('game-meta');
-  const siteEl = document.getElementById('game-official-site');
   const statsEl = document.getElementById('game-stats');
   const toursEl = document.getElementById('game-tournaments');
   const racesEl = document.getElementById('game-races');
@@ -239,6 +238,33 @@
     else switchTab(tabName);
   }
 
+  const visibleTabs = () => [...document.querySelectorAll('.tab-btn')].filter(btn => !btn.hidden).map(btn => btn.dataset.tab);
+  const openTab = () => document.querySelector('.tab-btn.active')?.dataset.tab;
+
+  // The page comes with its empty tabs hidden (helpers/game-tabs.js). What is only known
+  // once it is loaded corrects them: leaderboards of racetime.gg, live streams, counts
+  function setTabFilled(tabName, filled) {
+    document.querySelector(`.tab-btn[data-tab="${tabName}"]`).hidden = !filled;
+    if (!filled) leaveTab(tabName);
+  }
+
+  // A tab with nothing to show gives way to the next one the server chose
+  function leaveTab(tabName) {
+    if (openTab() !== tabName) return;
+    const others = visibleTabs().filter(tab => tab !== tabName);
+    const next = document.querySelector('.tabs-container').dataset.nextTab;
+    if (others.length) selectTab(others.includes(next) ? next : others[0]);
+  }
+
+  // Buttons and figures of the header that open a tab, and bring it into view
+  document.addEventListener('click', (event) => {
+    const opener = event.target.closest('[data-open-tab]');
+    if (!opener) return;
+    event.preventDefault();
+    selectTab(opener.dataset.openTab);
+    document.querySelector('.tabs-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
   let streamsLoaded = false;
   let categoriesLoaded = false;
 
@@ -277,6 +303,9 @@
       leaderboardData = data;
       leaderboardShown = LEADERBOARD_PAGE_SIZE;
       renderLeaderboard();
+      // racetime.gg not answering: the tab stays, to say so, but the page does not open on it
+      setTabFilled('leaderboards', data.goals.length > 0 || data.unavailable.length > 0);
+      if (!data.goals.length) leaveTab('leaderboards');
     } catch (e) {
       if (request !== leaderboardRequest) return;
       leaderboardsContentEl.innerHTML = `<p class="text-muted">${escapeHtml(t('gameDetail.leaderboardsUnavailable', 'racetime.gg is not answering right now. Try again later.'))}</p>`;
@@ -518,7 +547,8 @@
   }
 
   // ==================== HISTORY SECTION ====================
-  // Written by hand in public/data/history/<id>.json; the tab stays hidden for games without one
+  // Written by hand in public/data/history/<id>.json; the tab stays hidden for games without one.
+  // Its introduction presents the randomizer at the top of the page
   let historyData = null;
   // Latest release of each of the game's projects, sent with the game: the last line of the
   // timeline, kept up to date by the server (services/seo-pages.js draws the same one)
@@ -531,8 +561,8 @@
     } catch {
       return;
     }
-    const btn = document.querySelector('.tab-btn[data-tab="history"]');
-    if (btn) btn.style.display = '';
+    setTabFilled('history', true);
+    renderIntro();
     renderHistory();
   }
 
@@ -540,6 +570,17 @@
   function historyText(value) {
     if (!value || typeof value === 'string') return value || '';
     return value[getCurrentLanguage()] || value.en || value.fr || '';
+  }
+
+  // Written by the server in the language of the address, which may not be the visitor's
+  function renderIntro() {
+    const el = document.getElementById('game-intro');
+    const intro = historyData?.intro;
+    if (!el || !intro) return;
+    el.textContent = historyText(intro);
+    // Screen readers and browser translations need to know when it is in another language
+    if (typeof intro === 'object' && !intro[getCurrentLanguage()]) el.lang = intro.en ? 'en' : 'fr';
+    else el.removeAttribute('lang');
   }
 
   function renderLatestReleases() {
@@ -581,7 +622,6 @@
       })
       .join('');
     el.innerHTML = `
-      <p class="history-intro">${escapeHtml(historyText(historyData.intro))}</p>
       <ol class="history-timeline">${events}${renderLatestReleases()}</ol>
       ${sources ? `<h3 class="history-sources-title">${escapeHtml(t('gameDetail.historySources', 'Sources'))}</h3><ul class="history-sources">${sources}</ul>` : ''}
     `;
@@ -1108,28 +1148,31 @@
     return (window.i18n && window.i18n.getLanguage) ? window.i18n.getLanguage() : undefined;
   }
 
-  // Key figures and what is happening now, built from the game's data. Platforms stay in
-  // the database but are not shown: most randomizers are played on PC (emulator, decompilation)
+  // Key figures (the server writes the first ones, without their links) and what is happening
+  // now. Platforms stay in the database but are not shown: most randomizers are played on PC
+  // (emulator, decompilation)
   function renderOverview(game, stats, liveCount) {
     const el = document.getElementById('game-overview');
     if (!el) return;
     const fmt = (n) => Number(n || 0).toLocaleString(overviewLocale());
-
-    const facts = [];
-    if (game.official?.releaseYear) facts.push(escHtml(overviewT('gameDetail.released', 'Released in {year}', { year: game.official.releaseYear })));
+    const racesUrl = `/races?game=${encodeURIComponent(game.id)}`;
+    const tournamentsUrl = `/tournaments?game=${encodeURIComponent(game.id)}`;
 
     // Many catalog games have no race on racetime yet: only the figures that exist
     const hasRaces = stats.totalRaces > 0;
     const hasTournaments = stats.totalTournaments > 0;
     const figures = [];
+    if (game.official?.releaseYear) {
+      figures.push(`<span>${escHtml(overviewT('gameDetail.released', 'Released in {year}', { year: game.official.releaseYear }))}</span>`);
+    }
     if (hasRaces) {
-      figures.push(`<a href="/races?game=${encodeURIComponent(game.id)}"><strong>${fmt(stats.totalRaces)}</strong> ${escHtml(overviewT('gameDetail.overviewRaces', 'races'))}</a>`);
+      figures.push(`<a href="${racesUrl}"><strong>${fmt(stats.totalRaces)}</strong> ${escHtml(plural('gameDetail.overviewRaces', stats.totalRaces, 'races'))}</a>`);
     }
     if (hasTournaments) {
-      figures.push(`<a href="/tournaments?game=${encodeURIComponent(game.id)}"><strong>${fmt(stats.totalTournaments)}</strong> ${escHtml(overviewT('gameDetail.overviewTournaments', 'tournaments'))}</a>`);
+      figures.push(`<a href="${tournamentsUrl}"><strong>${fmt(stats.totalTournaments)}</strong> ${escHtml(plural('gameDetail.overviewTournaments', stats.totalTournaments, 'tournaments'))}</a>`);
     }
     if (liveCount > 0) {
-      figures.push(`<a href="#" data-overview-tab="streams"><strong>${fmt(liveCount)}</strong> ${escHtml(overviewT('gameDetail.overviewLive', 'live now'))}</a>`);
+      figures.push(`<a href="#" data-open-tab="streams"><strong>${fmt(liveCount)}</strong> ${escHtml(overviewT('gameDetail.overviewLive', 'live now'))}</a>`);
     }
 
     // The tournaments in progress (a few, the others behind "+N") and the next one
@@ -1148,7 +1191,7 @@
         ? overviewT('gameDetail.ongoingTournaments', 'Tournaments in progress:')
         : overviewT('gameDetail.ongoingTournament', 'Tournament in progress:');
       const more = ongoing.length > MAX_ONGOING
-        ? ` <a href="/tournaments?game=${encodeURIComponent(game.id)}">+${ongoing.length - MAX_ONGOING}</a>`
+        ? ` <a href="${tournamentsUrl}">+${ongoing.length - MAX_ONGOING}</a>`
         : '';
       tournamentHtml += `<p class="game-overview-tournament">🏆 ${escHtml(label)} ${ongoing.slice(0, MAX_ONGOING).map(tournamentLink).join(' · ')}${more}</p>`;
     }
@@ -1160,30 +1203,22 @@
     }
 
     el.innerHTML = `
-      ${facts.length ? `<p class="game-overview-facts">${facts.join(' · ')}</p>` : ''}
       ${figures.length ? `<div class="game-overview-figures">${figures.join('')}</div>` : ''}
       ${tournamentHtml}
-      <div class="game-overview-actions">
-        <button type="button" class="home-hero-btn home-hero-btn-primary" data-overview-tab="resources">${escHtml(overviewT('gameDetail.ctaStart', '🚀 Get started'))}</button>
-        ${hasRaces ? `<a class="home-hero-btn" href="/races?game=${encodeURIComponent(game.id)}">${escHtml(overviewT('gameDetail.ctaRaces', 'See the races'))}</a>` : ''}
-        ${hasTournaments ? `<a class="home-hero-btn" href="/tournaments?game=${encodeURIComponent(game.id)}">${escHtml(overviewT('gameDetail.ctaTournaments', 'See the tournaments'))}</a>` : ''}
-      </div>
     `;
 
-    // "Get started" and the live count open their tab and bring it into view
-    el.querySelectorAll('[data-overview-tab]').forEach(link => {
-      link.addEventListener('click', (event) => {
-        event.preventDefault();
-        selectTab(link.getAttribute('data-overview-tab'));
-        document.querySelector('.tabs-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
+    // After the buttons the server wrote: the randomizer's link, "Get started"
+    const activityEl = document.getElementById('game-activity-links');
+    if (!activityEl) return;
+    activityEl.innerHTML = [
+      hasRaces ? `<a class="home-hero-btn" href="${racesUrl}">${escHtml(overviewT('gameDetail.ctaRaces', 'See the races'))}</a>` : '',
+      hasTournaments ? `<a class="home-hero-btn" href="${tournamentsUrl}">${escHtml(overviewT('gameDetail.ctaTournaments', 'See the tournaments'))}</a>` : ''
+    ].join('');
   }
 
   async function load(){
     try{
       const game = await fetchJson('/api/games/'+encodeURIComponent(id));
-      titleEl.textContent = game.name || id;
       latestReleases = game.latestReleases || [];
       renderHistory();
       
@@ -1211,22 +1246,13 @@
       metaEl.textContent = displayTitle || '';
       titleEl.textContent = gameName || '';
       
-      if (siteEl) {
-        const website = officialSiteUrl(game.resources);
-        const websiteLinkAttrs = buildExternalLinkAttrs(website);
-        const renderSite = () => {
-          siteEl.innerHTML = websiteLinkAttrs ? `<div><a ${websiteLinkAttrs} style="color:#60a5fa;">${escHtml(overviewT('common.officialSite', 'Official site'))}</a></div>` : '';
-        };
-        renderSite();
-        window.addEventListener('languageChanged', renderSite);
-      }
-
       // Load and render resources (sites, trackers, guides)
       loadResources(id);
 
       // Load stats with recent data
       const stats = await fetchJson('/api/games/'+encodeURIComponent(id)+'/stats');
       applyGameSeo(game, stats);
+      setTabFilled('stats', stats.totalRaces > 0 || stats.totalTournaments > 0);
 
       let liveCount = 0;
       renderOverview(game, stats, liveCount);
@@ -1235,7 +1261,9 @@
       fetchJson('/api/streams/stats/by-game')
         .then(data => {
           liveCount = data?.stats?.[game.id]?.streamers || 0;
-          if (liveCount > 0) renderOverview(game, stats, liveCount);
+          if (liveCount <= 0) return;
+          setTabFilled('streams', true);
+          renderOverview(game, stats, liveCount);
         })
         .catch(() => {});
       
@@ -1299,17 +1327,18 @@
     loadLeaderboard();
     loadHistory(id);
     tabs = tabHistory({
-      current: () => document.querySelector('.tab-btn.active')?.getAttribute('data-tab'),
+      current: openTab,
       show: switchTab,
-      isTab: (tab) => !!document.getElementById('tab-content-' + tab)
+      isTab: (tab) => visibleTabs().includes(tab)
     });
-    if (tabs.initial !== 'leaderboards') switchTab(tabs.initial);
+    switchTab(tabs.initial);
   }
 
   window.addEventListener('languageChanged', () => {
     rerenderLocalizedResources();
     renderLeaderboard();
     renderCategories();
+    renderIntro();
     renderHistory();
   });
 })();

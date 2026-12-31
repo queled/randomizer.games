@@ -737,6 +737,19 @@ const pageViewSchema = new mongoose.Schema({
 pageViewSchema.index({ at: 1 }, { expireAfterSeconds: 395 * 24 * 3600 });
 pageViewSchema.index({ source: 1, at: 1 });
 
+// Audience: one document per link followed to another site, kept as long as the page views
+const outboundClickSchema = new mongoose.Schema({
+  at: { type: Date, required: true },
+  // The page left and its visitor, as in a page view
+  path: String,
+  page: String,
+  lang: String,
+  visitor: String,
+  // Host of the site opened
+  to: { type: String, required: true }
+}, { versionKey: false });
+outboundClickSchema.index({ at: 1 }, { expireAfterSeconds: 395 * 24 * 3600 });
+
 // Search engine crawlers (services/crawl-log.js): what each verified crawler fetched
 // per day, in Google's days (Pacific time) to sit beside the Search Console figures
 const crawlerDaySchema = new mongoose.Schema({
@@ -771,6 +784,7 @@ module.exports = {
   ProjectReleases: mongoose.model('ProjectReleases', projectReleasesSchema, 'projectreleases'),
   AdminSession: mongoose.model('AdminSession', adminSessionSchema),
   PageView: mongoose.model('PageView', pageViewSchema),
+  OutboundClick: mongoose.model('OutboundClick', outboundClickSchema),
   CrawlerDay: mongoose.model('CrawlerDay', crawlerDaySchema),
   AudienceSalt: mongoose.model('AudienceSalt', audienceSaltSchema),
   YoutubeChannel: mongoose.model('YoutubeChannel', youtubeChannelSchema),

@@ -8,7 +8,8 @@
  *    - un nom que seule une forme plus lâche relie à une fiche (sans
  *      parenthèses, sous-titre, titre principal) est signalé à vérifier, sans
  *      rien créer ni rattacher : on tranche dans OVERRIDES ;
- * 3. Met à jour les liens (sites) des jeux rattachés
+ * 3. Met à jour les liens (sites) des jeux rattachés, et leur donne la série où
+ *    rando-list les range s'ils n'en ont pas (« Dans la même série » sur les fiches)
  * 4. Une fiche créée depuis rando-list dont le jeu disparaît de la liste (ou
  *    n'a plus que des randomizers obsolètes) perd ses liens rando-list ; une
  *    semaine plus tard, s'il ne reste rien dessus, elle est supprimée.
@@ -38,6 +39,7 @@ const SERIES_DIR = path.join(TMP_DIR, 'src', 'series');
 const connectDB = require('../config/database');
 const { Game } = require('../models');
 const { isDiscordUrl } = require('../helpers/official-site');
+const { seriesNames, listedSeries } = require('../helpers/game-series');
 const { norm, withoutBrackets, subtitle, mainTitle, gameNames, newGameId, randomizerShortNames, runEnrichment } = require('../services/game-names');
 const { deleteOrphans } = require('../services/orphan-games');
 
@@ -339,6 +341,7 @@ async function updateGameResources(seriesData, dryRun = false, now = new Date())
   console.log(`  ${games.length} jeux en BDD`);
   
   const { byIdentifier, byGameName } = buildRandomizerIndex(seriesData);
+  const knownSeries = seriesNames(games);
   
   const stats = { updated: 0, notFound: 0, multipleUrls: 0, skippedManual: 0, left: [] };
   const leaving = [];
@@ -449,6 +452,10 @@ async function updateGameResources(seriesData, dryRun = false, now = new Date())
       updates['resources.officialSite'] = officialSite;
     }
     
+    // La série d'un jeu qui n'en a jamais eu (vidée dans l'admin, elle est à null et le reste)
+    const series = game.series === undefined && uniqueRandomizers.map(r => listedSeries(r.seriesName, knownSeries)).find(Boolean);
+    if (series) updates.series = series;
+    
     // Mettre à jour les infos randomizer SEULEMENT si pas de liaison manuelle
     if (!isManuallyLinked) {
       const primaryRando = uniqueRandomizers[0];
@@ -472,7 +479,7 @@ async function updateGameResources(seriesData, dryRun = false, now = new Date())
     }
     
     if (dryRun) {
-      console.log(`  📋 [DRY-RUN] ${game.id}: ${allSites.length} site(s)${isManuallyLinked ? ' (liaison manuelle)' : ''}`);
+      console.log(`  📋 [DRY-RUN] ${game.id}: ${allSites.length} site(s)${isManuallyLinked ? ' (liaison manuelle)' : ''}${series ? `, série « ${series} »` : ''}`);
     } else {
       const namesUpdate = randoListNamesUpdate(game, matchedNames);
       Object.assign(updates, namesUpdate.$set);

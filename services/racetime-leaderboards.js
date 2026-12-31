@@ -72,6 +72,16 @@ function getCategory(slug) {
   return entry.pending;
 }
 
+// A category with only the goals the filter of the game keeps
+function filterGoals(category, filter) {
+  if (!filter) return category;
+  return {
+    ...category,
+    activeGoals: category.activeGoals.filter(goal => filter.test(goal)),
+    leaderboards: category.leaderboards.filter(board => filter.test(board.goal))
+  };
+}
+
 /**
  * Racetime categories of a game (its configured slugs), with only the goals its
  * goal filters keep. A category racetime does not answer for is left out and
@@ -91,20 +101,23 @@ async function getGameCategories(game) {
       return;
     }
     const category = result.value;
-    if (!category) return;
-    const filter = filters.get(category.slug);
-    if (!filter) {
-      categories.push(category);
-      return;
-    }
-    categories.push({
-      ...category,
-      activeGoals: category.activeGoals.filter(goal => filter.test(goal)),
-      leaderboards: category.leaderboards.filter(board => filter.test(board.goal))
-    });
+    if (category) categories.push(filterGoals(category, filters.get(category.slug)));
   });
 
   return { categories, unavailable };
 }
 
-module.exports = { getCategory, getGameCategories };
+/**
+ * Whether racetime ranks players of the game, told without asking it: from the
+ * copies in memory, old ones included (a ranking does not empty). Null when a
+ * category that could hold one was never fetched.
+ */
+function knownRanking(game) {
+  const filters = gameGoalFilters(game?.integrations?.racetime);
+  const copies = getExplicitRacetimeSlugs(game).map(slug => cache.get(slug)?.value);
+  const ranked = copies.some(category => category
+    && filterGoals(category, filters.get(category.slug)).leaderboards.some(board => board.numRanked > 0));
+  return ranked || (copies.includes(undefined) ? null : false);
+}
+
+module.exports = { getCategory, getGameCategories, knownRanking };

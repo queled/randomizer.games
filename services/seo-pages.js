@@ -10,7 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
-const { Game, Tournament, Player, Race } = require('../models');
+const { Game, Tournament, Player, Race, MarathonRun } = require('../models');
 const { calculateTournamentStatus } = require('../helpers/tournament-status');
 const { buildPlayerRacesFilter } = require('../helpers/player-races-filter');
 const { listPlayerTournaments, participantLabel } = require('../helpers/player-tournaments');
@@ -19,11 +19,17 @@ const { gameLabel, tournamentGameLabel } = require('../helpers/game-label');
 const { categoryLabel, multiworldRaceName } = require('../helpers/multiworld-races');
 const { coverUrl, historyIds } = require('../helpers/game-covers');
 const { readHistory } = require('../helpers/game-history');
+const { getExplicitRacetimeSlugs } = require('../helpers/game-matching');
+const { visibleResources } = require('../helpers/game-resources');
+const { officialLink } = require('../helpers/official-link');
+const { gameTabs } = require('../helpers/game-tabs');
+const { sameSeries } = require('../helpers/game-series');
 const { cachedGameStats, cachedGamesWithStats } = require('../routes/games');
+const { cachedLiveStreams } = require('../routes/streams');
+const { knownRanking } = require('./racetime-leaderboards');
 const { LANGUAGES, localizedPath } = require('../helpers/site-routes');
 const { texts, fill, count } = require('./seo-texts');
 const { isThinGame, isThinPlayer } = require('../helpers/thin-pages');
-const { pickOfficialSite } = require('../helpers/official-site');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 // Square logo for social previews and the Organization logo
@@ -137,13 +143,14 @@ async function gameMeta(query, siteUrl, lang) {
   const gameName = game.official?.name || game.name || displayTitle;
   // Each page gets its own description: what the randomizer does (the first
   // sentence of its history) and how much of it the site follows
-  const [history, stats, tournaments] = await Promise.all([
+  const [history, stats, tournaments, marathonRun, series] = await Promise.all([
     readHistory(game.id).catch(() => null),
     cachedGameStats(game.id),
-    Tournament.find({ $or: [{ game: game._id }, { otherGames: game._id }] }).sort({ startDate: -1 }).limit(GAME_TOURNAMENT_LINKS).select('name').lean()
+    Tournament.find({ $or: [{ game: game._id }, { otherGames: game._id }] }).sort({ startDate: -1 }).limit(GAME_TOURNAMENT_LINKS).select('name').lean(),
+    MarathonRun.exists({ gameSlug: game.id }),
+    seriesGames(game)
   ]);
-  // Histories are written in English and French: the other languages take the English one
-  const intro = String(history?.intro?.[lang] || history?.intro?.en || '').trim();
+  const intro = historyText(history?.intro, lang).trim();
   const firstSentence = intro.match(/^.+?[.!?](?=\s|$)/)?.[0] || intro;
   const counts = stats && [
     stats.totalRaces && count(lang, 'races', stats.totalRaces),
@@ -156,9 +163,18 @@ async function gameMeta(query, siteUrl, lang) {
     : (firstSentence ? `${firstSentence} ${t.gameFallback}` : fill(t.gameFallbackLead, { lead }));
   const canonicalPath = `/games/${encodeURIComponent(game.id)}`;
   const image = coverUrl(game.id);
-  // The site shown on the page as its official one
-  const website = pickOfficialSite(game.resources || {})?.url;
-  const sameAs = [website].filter((url) => /^https?:\/\//i.test(String(url || '')));
+  const resources = visibleResources(game.resources);
+  const link = officialLink(resources.officialSite?.url);
+  const tabs = gameTabs({
+    game,
+    resources,
+    stats,
+    racetimeSlugs: getExplicitRacetimeSlugs(game),
+    ranked: knownRanking(game),
+    hasHistory: Boolean(history),
+    hasMarathonRuns: Boolean(marathonRun),
+    liveStreams: cachedLiveStreams(game.id)
+  });
 
   // Counts not computed yet (server just started): indexable until known
   const thin = stats && isThinGame({ ...stats, hasHistory: Boolean(history) });
@@ -176,6 +192,16 @@ async function gameMeta(query, siteUrl, lang) {
       lang,
       'page-links'
     ),
+    tabs,
+    // The header and the games of the series, which game-detail.js completes
+    // (races and tournaments in progress) and translates
+    fills: [
+      ['<h2 id="game-title"></h2>', `<h2 id="game-title">${htmlEscape(gameName)}</h2>`],
+      ['<p id="game-intro" class="game-intro"></p>', renderIntro(history, lang)],
+      ['<div id="game-actions" class="game-overview-actions">', `<div id="game-actions" class="game-overview-actions">${renderGameActions(link, tabs, lang)}`],
+      ['<div id="game-overview" class="game-overview"></div>', `<div id="game-overview" class="game-overview">${renderGameFigures(game, stats, lang)}</div>`],
+      ['<section id="game-series" class="game-series"></section>', renderSeries(series, lang)]
+    ],
     jsonLd: [
       breadcrumb(siteUrl, [
         { name: t.crumbs.home, url: '/' },
@@ -197,10 +223,19 @@ async function gameMeta(query, siteUrl, lang) {
           name: gameName,
           gamePlatform: game.platforms?.length ? game.platforms : undefined
         }) : undefined,
-        sameAs: sameAs.length ? sameAs : undefined
+        sameAs: link ? [link.url] : undefined
       })
     ]
   };
+}
+
+// The other games of the game's series; their counts, computed with the games
+// list, put the most played first once the server has them
+async function seriesGames(game) {
+  if (!game.series) return [];
+  const games = cachedGamesWithStats()
+    || await Game.find({ series: { $nin: [null, ''] } }).select('id name official.name official.releaseYear series enabled').lean();
+  return sameSeries(game, games);
 }
 
 // A history text in the language of the page: histories are written in English
@@ -208,6 +243,80 @@ async function gameMeta(query, siteUrl, lang) {
 function historyText(value, lang) {
   if (!value || typeof value === 'string') return value || '';
   return value[lang] || value.en || value.fr || '';
+}
+
+// What the randomizer is, in a sentence or two: the introduction of its history
+function renderIntro(history, lang) {
+  const intro = history?.intro;
+  // Screen readers and browser translations need to know when it is in another language
+  const written = intro && typeof intro === 'object' && !intro[lang] ? ` lang="${intro.en ? 'en' : 'fr'}"` : '';
+  return `<p id="game-intro" class="game-intro"${written}>${htmlEscape(historyText(intro, lang))}</p>`;
+}
+
+const LINK_KEYS = { visit: 'linkVisit', download: 'linkDownload', view: 'linkView' };
+
+/**
+ * The buttons of a game page: straight to the randomizer, then to the other
+ * resources when their tab is not the open one. Without an official link, the
+ * resources are the main button.
+ */
+function renderGameActions(link, tabs, lang) {
+  const t = texts(lang);
+  const main = link
+    ? `<a class="home-hero-btn home-hero-btn-primary" href="${htmlEscape(link.url)}" target="_blank" rel="noopener noreferrer" data-i18n="gameDetail.${LINK_KEYS[link.action]}" data-i18n-params="${htmlEscape(JSON.stringify({ place: link.place }))}">${htmlEscape(fill(t.gameLink[link.action], { place: link.place }))}</a>`
+    : '';
+  const start = tabs.moreResources && !(link && tabs.open === 'resources')
+    ? `<button type="button" class="home-hero-btn${link ? '' : ' home-hero-btn-primary'}" data-open-tab="resources" data-i18n="gameDetail.ctaStart">${htmlEscape(t.getStarted)}</button>`
+    : '';
+  return main + start;
+}
+
+// Release year and counts, without links: game-detail.js draws them again with
+// their links and what is going on now
+function renderGameFigures(game, stats, lang) {
+  const year = game.official?.releaseYear;
+  const figures = [
+    year && `<span>${htmlEscape(fill(texts(lang).released, { year }))}</span>`,
+    ...['races', 'tournaments'].map((key) => {
+      const n = stats?.[key === 'races' ? 'totalRaces' : 'totalTournaments'];
+      // The number, whatever separates its thousands in the language
+      return n && `<span>${count(lang, key, n).replace(/^[\d\s.,]+(?=\s)/, '<strong>$&</strong>')}</span>`;
+    })
+  ].filter(Boolean);
+  return figures.length ? `<div class="game-overview-figures">${figures.join('')}</div>` : '';
+}
+
+// Other games of the series, as small covers leading to their pages
+function renderSeries(games, lang) {
+  if (!games.length) return '';
+  const cards = games.map((game) => {
+    const cover = coverUrl(game.id);
+    const picture = cover
+      ? `<img src="${htmlEscape(cover)}" alt="" width="256" height="360" loading="lazy" decoding="async">`
+      : `<span class="series-card-missing" aria-hidden="true"><span class="poster-missing-name">${htmlEscape(game.id)}</span></span>`;
+    return `
+        <a class="series-card" href="${htmlEscape(localizedPath(lang, `/games/${encodeURIComponent(game.id)}`))}">${picture}<span class="series-card-name">${htmlEscape(game.name)}</span></a>`;
+  }).join('');
+  return `<section id="game-series" class="game-series">
+      <h2 data-i18n="gameDetail.sameSeries">${htmlEscape(texts(lang).sameSeries)}</h2>
+      <div class="series-grid">${cards}
+      </div>
+    </section>`;
+}
+
+/**
+ * The tabs as helpers/game-tabs.js sorted them out: the empty ones hidden, the
+ * page open on the chosen one.
+ */
+function renderTabs(html, { hidden, open, next }) {
+  return html
+    .replace('<div class="tabs-container">', `<div class="tabs-container" data-next-tab="${next}">`)
+    .replace(/<button class="tab-btn(?: active)?" data-tab="(\w+)"([^>]*?)(?: hidden)?>/g, (match, tab, attrs) => (
+      `<button class="tab-btn${tab === open ? ' active' : ''}" data-tab="${tab}"${attrs}${hidden.includes(tab) ? ' hidden' : ''}>`
+    ))
+    .replace(/(<div id="tab-content-(\w+)" class="tab-content" style="display:)\w+;"/g, (match, start, tab) => (
+      `${start}${tab === open ? 'block' : 'none'};"`
+    ));
 }
 
 // Projects shown on the last line of a history
@@ -234,6 +343,7 @@ function renderLatestReleases(releases, lang) {
 /**
  * The history of a game as game-detail.js draws it: in the HTML itself, crawlers
  * read the text that sets a game page apart without running the page scripts.
+ * Its introduction is at the top of the page (renderIntro).
  */
 function renderHistory(history, lang, releases) {
   if (!history) return '';
@@ -248,7 +358,6 @@ function renderHistory(history, lang, releases) {
     .map((source) => `<li><a href="${htmlEscape(source.url)}" target="_blank" rel="noopener noreferrer">${htmlEscape(source.label)}</a></li>`)
     .join('');
   return `
-      <p class="history-intro">${htmlEscape(historyText(history.intro, lang))}</p>
       <ol class="history-timeline">${events}${renderLatestReleases(releases, lang)}
       </ol>${sources ? `
       <h3 class="history-sources-title">${htmlEscape(texts(lang).historySources)}</h3><ul class="history-sources">${sources}</ul>` : ''}
@@ -734,12 +843,11 @@ async function renderPage(route, siteUrl) {
       `<img id="game-poster" src="${htmlEscape(meta.image)}" alt="${htmlEscape(meta.heading)}" width="256" height="360" fetchpriority="high"`
     ));
   }
-  // The history and its tab, as the page scripts show them once loaded
+  // The history, as the page scripts show it once loaded
   if (specific && file === '/game-detail.html' && meta.historyHtml) {
-    html = html
-      .replace('<div id="history-content"></div>', () => `<div id="history-content">${meta.historyHtml}</div>`)
-      .replace(/(<button class="tab-btn" data-tab="history"[^>]*?)\s+style="display:none;"/i, '$1');
+    html = html.replace('<div id="history-content"></div>', () => `<div id="history-content">${meta.historyHtml}</div>`);
   }
+  if (specific && meta.tabs) html = renderTabs(html, meta.tabs);
   // The latest tournaments of the game, in the list game-detail.js fills afterwards
   if (specific && file === '/game-detail.html' && meta.tournamentsHtml) {
     html = html.replace('<div id="game-tournaments" class="card-list"></div>', () => `<div id="game-tournaments" class="card-list">${meta.tournamentsHtml}</div>`);
@@ -764,4 +872,18 @@ async function renderPage(route, siteUrl) {
   return { status, html };
 }
 
-module.exports = { renderPage, renderHistory, gameTitle, gameLinks, renderLinks, playerLinks, plainText, tournamentTitle };
+module.exports = {
+  renderPage,
+  renderHistory,
+  renderIntro,
+  renderGameActions,
+  renderGameFigures,
+  renderSeries,
+  renderTabs,
+  gameTitle,
+  gameLinks,
+  renderLinks,
+  playerLinks,
+  plainText,
+  tournamentTitle
+};

@@ -4,7 +4,8 @@ const router = express.Router();
 const { Game } = require('../models');
 const { requireAdmin } = require('../middleware/admin-auth');
 const { coverIds, coverUrl, coverPublicUrl } = require('../helpers/game-covers');
-const { pickOfficialSite, isDiscordUrl } = require('../helpers/official-site');
+const { isDiscordUrl } = require('../helpers/official-site');
+const { visibleResources } = require('../helpers/game-resources');
 
 const GAMES_WITH_STATS_CACHE_TTL = 10 * 60 * 1000;
 let gamesWithStatsCache = null;
@@ -306,22 +307,6 @@ router.get('/:id/stats', async (req, res, next) => {
   }
 });
 
-// "archipelago" / "multiworld" for a link to one of these sites, else null
-function multiworldHost(url) {
-  return (String(url || '').match(/^https?:\/\/(?:www\.)?(archipelago|multiworld)\.gg(?:\/|$)/i) || [])[1]?.toLowerCase() || null;
-}
-
-// "host/owner/repo" of a link to a code repository, else null
-function repoKey(url) {
-  const m = String(url || '').match(/^https?:\/\/(?:www\.)?(github\.com|gitlab\.com|codeberg\.org)\/([^/?#]+)\/([^/?#]+)/i);
-  return m ? `${m[1]}/${m[2]}/${m[3].replace(/\.git$/, '')}`.toLowerCase() : null;
-}
-
-// Archipelago link hosted elsewhere than archipelago.gg / multiworld.gg (GitHub…)
-function isCommunityApworld(site) {
-  return !!(site?.isArchipelago || site?.isMultiworld) && !multiworldHost(site.url);
-}
-
 // Get game resources (sites, trackers, guides)
 router.get('/:id/resources', async (req, res, next) => {
   try {
@@ -331,43 +316,12 @@ router.get('/:id/resources', async (req, res, next) => {
       return res.status(404).json({ error: 'Game not found' });
     }
     
-    const resources = game.resources || {};
-    
-    // Site officiel à afficher : celui choisi, sinon le seul site connu (jamais un fil Discord)
-    const picked = pickOfficialSite(resources);
-    const officialSite = picked && (picked === resources.officialSite ? picked : {
-      url: picked.url,
-      name: picked.name || 'Site officiel',
-      isArchipelago: picked.isArchipelago || false
-    });
-    
-    // Filtrer les sites obsolètes pour l'affichage, ainsi que les liens génériques
-    // vers archipelago.gg / multiworld.gg (rando-list) quand le jeu a sa page sur ce site.
-    // Les APWorlds communautaires d'autres sources (rando-list, ajout à la main) s'effacent
-    // aussi derrière ces pages (sans être supprimés) ; ceux du tableur (source "apworld")
-    // sont déjà triés par sync-community-apworlds.js, qui garde les variantes, et passent
-    // devant les autres liens vers le même dépôt (rando-list), sans statut ni mention APWorld
-    const apworldRepos = new Set((resources.sites || [])
-      .filter(s => s.source === 'apworld' && !s.isObsolete)
-      .map(s => repoKey(s.url)).filter(Boolean));
-    const syncedHosts = new Set((resources.sites || [])
-      .filter(s => s.source === 'archipelago')
-      .map(s => multiworldHost(s.url)));
-    const activeSites = (resources.sites || []).filter(s =>
-      !s.isObsolete &&
-      !(s.source !== 'archipelago' && syncedHosts.has(multiworldHost(s.url))) &&
-      !(syncedHosts.size && s.source !== 'apworld' && isCommunityApworld(s)) &&
-      !(s.source !== 'apworld' && apworldRepos.has(repoKey(s.url))));
+    const resources = visibleResources(game.resources);
 
     res.json({
-      officialSite,
-      hasMultiworldPage: syncedHosts.size > 0,
-      sites: activeSites,
-      trackers: resources.trackers || [],
-      guides: resources.guides || [],
-      other: resources.other || [],
-      hasSingleSite: activeSites.length === 1,
-      hasMultipleSites: activeSites.length > 1
+      ...resources,
+      hasSingleSite: resources.sites.length === 1,
+      hasMultipleSites: resources.sites.length > 1
     });
   } catch (error) {
     next(error);

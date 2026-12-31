@@ -38,6 +38,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true
 
 const connectDB = require('../config/database');
 const { Game } = require('../models');
+const { seriesOfTitle } = require('../helpers/game-series');
 const { SITES, fetchGames, resolveWikiLinks } = require('../services/archipelago');
 const { norm, withoutBrackets, subtitle, mainTitle, gameNames, pickCandidate, newGameId, randomizerShortNames, runEnrichment } = require('../services/game-names');
 
@@ -391,7 +392,7 @@ async function main() {
   }
 
   await connectDB();
-  const games = await Game.find({}, { id: 1, name: 1, official: 1, randomizer: 1, resources: 1, integrations: 1 }).lean();
+  const games = await Game.find({}, { id: 1, name: 1, official: 1, randomizer: 1, resources: 1, integrations: 1, series: 1 }).lean();
   const indexes = buildIndexes(games);
   if (options.dryRun) console.log('ℹ️ Simulation (--dry-run) : rien n’est écrit');
 
@@ -470,11 +471,12 @@ async function main() {
     console.log(`\n${options.create ? '🆕 Jeux créés' : '🆕 Jeux à créer (--no-create)'} :`);
     for (const { id, worlds } of created) {
       const names = Object.entries(worlds).filter(([, w]) => w).map(([s, w]) => `${SITES[s].label} « ${w.name} »`).join(', ');
-      console.log(`  + ${id} — ${names}`);
+      const series = seriesOfTitle(newGameName(worlds), games);
+      console.log(`  + ${id} — ${names}${series ? `, série « ${series} »` : ''}`);
       if (!options.create || options.dryRun) continue;
       const doc = newGameDoc(id, worlds, now);
       const { set } = planGame(doc, worlds, fetchedSites, now);
-      await Game.create({ ...doc, resources: { ...doc.resources, sites: set['resources.sites'] || [], guides: set['resources.guides'] || [], officialSite: set['resources.officialSite'] } });
+      await Game.create({ ...doc, series, resources: { ...doc.resources, sites: set['resources.sites'] || [], guides: set['resources.guides'] || [], officialSite: set['resources.officialSite'] } });
       stats.created++;
     }
   }
@@ -496,7 +498,9 @@ async function main() {
   if (!options.dryRun && options.enrich && stats.created) runEnrichment(created.map(c => c.id));
 }
 
-main().catch(error => {
-  console.error('❌ Erreur :', error.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch(error => {
+    console.error('❌ Erreur :', error.message);
+    process.exit(1);
+  });
+}

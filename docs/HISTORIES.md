@@ -1,6 +1,6 @@
 # Histoires des jeux
 
-Chaque fiche jeu a un onglet « Histoire », lu depuis `public/data/history/<id>.json`. Une tâche planifiée Claude dans le cloud l'entretient chaque lundi : elle écrit l'histoire des nouvelles fiches et met à jour celles des jeux qui ont vraiment bougé. Ce document est sa consigne ; il vaut aussi pour une histoire écrite à la main.
+Chaque fiche jeu a un onglet « Histoire », lu depuis `public/data/history/<id>.json` ; l'intro présente le randomizer tout en haut de la fiche et dans les moteurs de recherche. Une tâche planifiée Claude dans le cloud l'entretient chaque lundi : elle écrit l'histoire des nouvelles fiches et met à jour celles des jeux qui ont vraiment bougé. Ce document est sa consigne ; il vaut aussi pour une histoire écrite à la main.
 
 ## Comment une histoire reste à jour
 
@@ -60,6 +60,7 @@ L'exactitude prime sur tout.
 - Uniquement des faits présents dans une source citée. Aucune date, aucun auteur, aucune version devinés. Un pseudo n'est pas un nom réel, et deux pseudos différents ne sont jamais assimilés. L'auteur d'un dépôt est son propriétaire, sauf si le README dit autre chose.
 - Lire les sources elles-mêmes, jamais un résumé de recherche web.
 - Pour un fork d'Archipelago (dépôt nommé « Archipelago »), ne retenir que les versions et passages au nom du jeu, et pas la date de création du fork.
+- L'intro se lit sans la frise : en une ou deux phrases, ce qu'est le randomizer et depuis quand il existe.
 - Seulement des jalons, jamais le détail des versions mineures.
 - Année en cours : aucun chiffre exact (versions, téléchargements, courses). Rien, ou un ordre de grandeur (« une dizaine »). Les dates restent permises.
 - Jamais « la plus récente », « à ce jour », « au 12 mars » : une phrase doit rester vraie dans un an.

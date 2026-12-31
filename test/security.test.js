@@ -176,6 +176,7 @@ test('mongo sanitizing accepts a request without a body', () => {
 
 test('errors: no message nor stack outside development, and a sane status', (t) => {
   t.mock.method(console, 'error', () => {});
+  t.mock.method(console, 'warn', () => {});
   const previous = process.env.NODE_ENV;
   t.after(() => {
     if (previous === undefined) delete process.env.NODE_ENV;
@@ -205,4 +206,17 @@ test('errors: no message nor stack outside development, and a sane status', (t) 
   assert.equal(handle(new Error('boom')).statusCode, 500);
   assert.equal(handle(Object.assign(new Error('boom'), { status: 200 })).statusCode, 500);
   assert.equal(handle(Object.assign(new Error('boom'), { status: 'abc' })).statusCode, 500);
+});
+
+test('errors: the log keeps the stack of a failure, not of a malformed request', (t) => {
+  const failures = t.mock.method(console, 'error', () => {});
+  const refusals = t.mock.method(console, 'warn', () => {});
+  const req = { url: '/x', method: 'POST', ip: '::1' };
+  errorHandler(Object.assign(new Error('not valid JSON'), { status: 400 }), req, fakeRes(), () => {});
+  assert.equal(failures.mock.callCount(), 0);
+  assert.deepEqual(refusals.mock.calls[0].arguments.slice(1), [400, { message: 'not valid JSON', ...req }]);
+
+  errorHandler(new Error('boom'), req, fakeRes(), () => {});
+  assert.equal(refusals.mock.callCount(), 1);
+  assert.match(failures.mock.calls[0].arguments[1].stack, /Error: boom/);
 });

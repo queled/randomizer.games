@@ -18,8 +18,12 @@ mongoose.connection.on('error', (err) => {
   console.error('❌ MongoDB error:', err);
 });
 
+// A lost connection only: 'disconnecting' comes first when we close it ourselves
+let closing = false;
+mongoose.connection.on('connecting', () => { closing = false; });
+mongoose.connection.on('disconnecting', () => { closing = true; });
 mongoose.connection.on('disconnected', () => {
-  console.log('⚠️ MongoDB disconnected');
+  if (!closing) console.warn('⚠️ MongoDB disconnected');
 });
 
 // Runs fn once MongoDB is connected: a query sent earlier sits in mongoose's

@@ -210,19 +210,16 @@ const validateProxyUrl = (req, res, next) => {
 // Secure error handler (don't leak stack traces in production)
 // Express reconnaît un gestionnaire d'erreurs à ses 4 paramètres : `_next` doit rester
 const errorHandler = (err, req, res, _next) => {
-  console.error('Error:', {
-    message: err.message,
-    stack: err.stack,
-    url: req.url,
-    method: req.method,
-    ip: req.ip
-  });
-  
+  const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 600 ? err.status : 500;
+  const request = { message: err.message, url: req.url, method: req.method, ip: req.ip };
+  // A malformed request (invalid JSON, body too large) is the client's mistake: no stack to read
+  if (status < 500) console.warn('Request refused:', status, request);
+  else console.error('Error:', { ...request, stack: err.stack });
+
   // Only expose error details when explicitly running in development, so a
   // server started without NODE_ENV never leaks stack traces.
   const showDetails = process.env.NODE_ENV === 'development';
-  const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 600 ? err.status : 500;
-  
+
   res.status(status).json({
     error: {
       message: showDetails ? err.message : 'An error occurred',

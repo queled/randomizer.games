@@ -41,6 +41,7 @@ test('rando-list series take the spelling of the site', () => {
   assert.equal(listedSeries('Sun Saga Series', seriesNames(GAMES)), 'Sun Saga');
   // Its file of games without a series of their own
   assert.equal(listedSeries('Multi-series'), null);
+  assert.deepEqual(seriesOf({ series: 'Multi-series' }), []);
   assert.equal(listedSeries(undefined), null);
 });
 

@@ -2,7 +2,10 @@
 // A game belonging to two series names both, separated by a semicolon: a line
 // break would be lost in the admin's one-line field.
 
-const seriesOf = (game) => String(game?.series || '').split(/[;\n]/).map((name) => name.trim()).filter(Boolean);
+// The file where rando-list keeps the games without a series of their own
+const CATCH_ALL = /^multi-series$/i;
+
+const seriesOf = (game) => String(game?.series || '').split(/[;\n]/).map((name) => name.trim()).filter((name) => name && !CATCH_ALL.test(name));
 
 // Every name in use, in the spelling of the site
 const seriesNames = (games) => [...new Set(games.flatMap(seriesOf))];
@@ -58,7 +61,7 @@ function sameSeries(game, games, limit = 12) {
  */
 function listedSeries(name, known = []) {
   const series = String(name || '').trim().replace(/\s+series$/i, '');
-  if (!series || /^multi-series$/i.test(series)) return null;
+  if (!series || CATCH_ALL.test(series)) return null;
   return known.find((other) => other.toLowerCase() === series.toLowerCase()) || series;
 }
 

@@ -21,26 +21,12 @@
         "en": "April 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub JammyGeeza/CursedWords-Archipelago, qui héberge l'APWorld de Cursed Words: The Word Game That Isn't.",
-        "en": "The GitHub repository JammyGeeza/CursedWords-Archipelago, home of the Cursed Words: The Word Game That Isn't APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Mai 2026",
-        "en": "May 2026"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, v0.0.0 (préversion).",
-        "en": "The first version, v0.0.0 (pre-release), is released."
+        "fr": "Création du dépôt GitHub JammyGeeza/CursedWords-Archipelago, qui héberge l'APWorld de Cursed Words: The Word Game That Isn't, puis, en mai 2026, publication de la première version, v0.0.0 (préversion).",
+        "en": "The GitHub repository JammyGeeza/CursedWords-Archipelago, home of the Cursed Words: The Word Game That Isn't APWorld, is created, and the first version, v0.0.0 (pre-release), is released in May 2026."
       }
     },
     {

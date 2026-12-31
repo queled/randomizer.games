@@ -21,26 +21,12 @@
         "en": "May 2025"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub KitLemonfoot/ArchipelagoHolo8, qui héberge l'APWorld de holo8.",
-        "en": "The GitHub repository KitLemonfoot/ArchipelagoHolo8, home of the holo8 APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Mai 2025",
-        "en": "May 2025"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, alpha_v0.1.0.",
-        "en": "The first version, alpha_v0.1.0, is released."
+        "fr": "Création du dépôt GitHub KitLemonfoot/ArchipelagoHolo8, qui héberge l'APWorld de holo8, et publication de la première version, alpha_v0.1.0.",
+        "en": "The GitHub repository KitLemonfoot/ArchipelagoHolo8, home of the holo8 APWorld, is created and the first version, alpha_v0.1.0, is released."
       }
     },
     {

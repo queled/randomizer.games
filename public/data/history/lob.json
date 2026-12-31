@@ -21,26 +21,12 @@
         "en": "March 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub YarRuin/LOBAP, qui héberge l'APWorld de Library of Babel.",
-        "en": "The GitHub repository YarRuin/LOBAP, home of the Library of Babel APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Avril 2026",
-        "en": "April 2026"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, 0.3.1b.",
-        "en": "The first version, 0.3.1b, is released."
+        "fr": "Création du dépôt GitHub YarRuin/LOBAP, qui héberge l'APWorld de Library of Babel, puis, en avril 2026, publication de la première version, 0.3.1b.",
+        "en": "The GitHub repository YarRuin/LOBAP, home of the Library of Babel APWorld, is created, and the first version, 0.3.1b, is released in April 2026."
       }
     },
     {

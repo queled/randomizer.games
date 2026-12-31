@@ -21,26 +21,12 @@
         "en": "April 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub SoaringWyvern/RaccoinArchipeligo, qui héberge l'APWorld de Raccoin.",
-        "en": "The GitHub repository SoaringWyvern/RaccoinArchipeligo, home of the Raccoin APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Avril 2026",
-        "en": "April 2026"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, Raccoin Archipelago v1.0.",
-        "en": "The first version, Raccoin Archipelago v1.0, is released."
+        "fr": "Création du dépôt GitHub SoaringWyvern/RaccoinArchipeligo, qui héberge l'APWorld de Raccoin, et publication de la première version, Raccoin Archipelago v1.0.",
+        "en": "The GitHub repository SoaringWyvern/RaccoinArchipeligo, home of the Raccoin APWorld, is created and the first version, Raccoin Archipelago v1.0, is released."
       }
     },
     {

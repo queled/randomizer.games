@@ -21,26 +21,12 @@
         "en": "November 2024"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub TheNooodle/MinishootRandomizer, qui héberge l'APWorld de Minishoot' Adventures.",
-        "en": "The GitHub repository TheNooodle/MinishootRandomizer, home of the Minishoot' Adventures APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Novembre 2024",
-        "en": "November 2024"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, v0.1.0.",
-        "en": "The first version, v0.1.0, is released."
+        "fr": "Création du dépôt GitHub TheNooodle/MinishootRandomizer, qui héberge l'APWorld de Minishoot' Adventures, et publication de la première version, v0.1.0.",
+        "en": "The GitHub repository TheNooodle/MinishootRandomizer, home of the Minishoot' Adventures APWorld, is created and the first version, v0.1.0, is released."
       }
     },
     {

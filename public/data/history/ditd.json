@@ -21,26 +21,12 @@
         "en": "September 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub Skytttle/DITD-Archipelago, qui héberge l'APWorld de Die in the Dungeon.",
-        "en": "The GitHub repository Skytttle/DITD-Archipelago, home of the Die in the Dungeon APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Septembre 2026",
-        "en": "September 2026"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, 1.0.",
-        "en": "The first version, 1.0, is released."
+        "fr": "Création du dépôt GitHub Skytttle/DITD-Archipelago, qui héberge l'APWorld de Die in the Dungeon, et publication de la première version, 1.0.",
+        "en": "The GitHub repository Skytttle/DITD-Archipelago, home of the Die in the Dungeon APWorld, is created and the first version, 1.0, is released."
       }
     },
     {

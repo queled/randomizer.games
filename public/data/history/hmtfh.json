@@ -21,26 +21,12 @@
         "en": "August 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub DannySchultzDev/Archipelago-Horse-Magnifier-Client, qui héberge l'APWorld de Horse Magnifier: The Full Horse.",
-        "en": "The GitHub repository DannySchultzDev/Archipelago-Horse-Magnifier-Client, home of the Horse Magnifier: The Full Horse APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Août 2026",
-        "en": "August 2026"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, V0.0.1.",
-        "en": "The first version, V0.0.1, is released."
+        "fr": "Création du dépôt GitHub DannySchultzDev/Archipelago-Horse-Magnifier-Client, qui héberge l'APWorld de Horse Magnifier: The Full Horse, et publication de la première version, V0.0.1.",
+        "en": "The GitHub repository DannySchultzDev/Archipelago-Horse-Magnifier-Client, home of the Horse Magnifier: The Full Horse APWorld, is created and the first version, V0.0.1, is released."
       }
     },
     {

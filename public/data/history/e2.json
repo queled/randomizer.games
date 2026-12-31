@@ -21,26 +21,12 @@
         "en": "April 2025"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub DeamonHunter/ArchipelagoEverhood2, qui héberge l'APWorld de Everhood 2.",
-        "en": "The GitHub repository DeamonHunter/ArchipelagoEverhood2, home of the Everhood 2 APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Juin 2025",
-        "en": "June 2025"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, v0.1.0.",
-        "en": "The first version, v0.1.0, is released."
+        "fr": "Création du dépôt GitHub DeamonHunter/ArchipelagoEverhood2, qui héberge l'APWorld de Everhood 2, puis, en juin 2025, publication de la première version, v0.1.0.",
+        "en": "The GitHub repository DeamonHunter/ArchipelagoEverhood2, home of the Everhood 2 APWorld, is created, and the first version, v0.1.0, is released in June 2025."
       }
     },
     {

@@ -21,26 +21,12 @@
         "en": "June 2025"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub POD-io/Oblivion-ArchipelagoWorld, qui héberge l'APWorld de The Elder Scrolls IV: Oblivion Remastered.",
-        "en": "The GitHub repository POD-io/Oblivion-ArchipelagoWorld, home of the The Elder Scrolls IV: Oblivion Remastered APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Juillet 2025",
-        "en": "July 2025"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, v0.2.0-beta.",
-        "en": "The first version, v0.2.0-beta, is released."
+        "fr": "Création du dépôt GitHub POD-io/Oblivion-ArchipelagoWorld, qui héberge l'APWorld de The Elder Scrolls IV: Oblivion Remastered, puis, en juillet 2025, publication de la première version, v0.2.0-beta.",
+        "en": "The GitHub repository POD-io/Oblivion-ArchipelagoWorld, home of the The Elder Scrolls IV: Oblivion Remastered APWorld, is created, and the first version, v0.2.0-beta, is released in July 2025."
       }
     },
     {

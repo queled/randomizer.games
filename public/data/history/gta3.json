@@ -21,26 +21,26 @@
         "en": "June 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub Leiqart/gta3-archipelago, qui héberge l'APWorld de Grand Theft Auto III.",
-        "en": "The GitHub repository Leiqart/gta3-archipelago, home of the Grand Theft Auto III APWorld, is created."
+        "fr": "Création du dépôt GitHub Leiqart/gta3-archipelago, qui héberge l'APWorld de Grand Theft Auto III, et publication de la première version, v0.6.7.",
+        "en": "The GitHub repository Leiqart/gta3-archipelago, home of the Grand Theft Auto III APWorld, is created and the first version, v0.6.7, is released."
       }
     },
     {
       "date": {
-        "fr": "Juin 2026",
-        "en": "June 2026"
+        "fr": "Novembre 2026",
+        "en": "November 2026"
       },
       "title": {
-        "fr": "Première version",
-        "en": "First release"
+        "fr": "Une réécriture complète",
+        "en": "A complete rewrite"
       },
       "text": {
-        "fr": "Publication de la version v0.6.7, seule version parue au 21 octobre 2026.",
-        "en": "Version v0.6.7 is released, the only one as of October 21, 2026."
+        "fr": "La version 0.3.0, publiée le 11 novembre 2026, réécrit de zéro le plugin du jeu et l'APWorld.",
+        "en": "Version 0.3.0, released on November 11, 2026, rewrites the game plugin and the APWorld from scratch."
       }
     },
     {

@@ -21,26 +21,12 @@
         "en": "May 2024"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub Automagic00/ACT-AP-Client-Plugin, qui héberge l'APWorld de Another Crab's Treasure.",
-        "en": "The GitHub repository Automagic00/ACT-AP-Client-Plugin, home of the Another Crab's Treasure APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Septembre 2024",
-        "en": "September 2024"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, 0.1.1.",
-        "en": "The first version, 0.1.1, is released."
+        "fr": "Création du dépôt GitHub Automagic00/ACT-AP-Client-Plugin, qui héberge l'APWorld de Another Crab's Treasure, puis, en septembre 2024, publication de la première version, 0.1.1.",
+        "en": "The GitHub repository Automagic00/ACT-AP-Client-Plugin, home of the Another Crab's Treasure APWorld, is created, and the first version, 0.1.1, is released in September 2024."
       }
     },
     {

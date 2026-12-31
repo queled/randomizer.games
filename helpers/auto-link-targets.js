@@ -1,8 +1,11 @@
 /**
  * Which tournaments the recurring auto-link handles: the active ones, and those just
  * imported whatever their state (a finished tournament never becomes active, its races
- * would stay unlinked).
+ * would stay unlinked). An event its organizer never closed stays "active" for years: once
+ * over, it is only handled in the day after its weekly refresh (sync-tournaments.js).
  */
+
+const { isOver } = require('./tournament-refresh');
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -38,6 +41,13 @@ function autoLinkTargetsQuery(now = Date.now()) {
   };
 }
 
+// Among the tournaments of autoLinkTargetsQuery()
+function isAutoLinkDue(tournament, { playedLately = false, now = Date.now() } = {}) {
+  if (!isOver(tournament, playedLately, now)) return true;
+  return [tournament.createdAt, tournament.source?.importedAt]
+    .some((date) => date && now - new Date(date).getTime() <= IMPORTED_LOOKBACK_MS);
+}
+
 function isFinishedTournament(tournament) {
   const state = String(tournament?.state || '');
   return state !== 'created' && !ACTIVE_TOURNAMENT_STATES.includes(state);
@@ -55,4 +65,4 @@ function keepSureProposals(tournament, proposals) {
   return isFinishedTournament(tournament) ? proposals.filter((proposal) => !proposal.otherWinner) : proposals;
 }
 
-module.exports = { autoLinkTargetsQuery, isFinishedTournament, autoLinkLimits, keepSureProposals };
+module.exports = { autoLinkTargetsQuery, isAutoLinkDue, isFinishedTournament, autoLinkLimits, keepSureProposals };

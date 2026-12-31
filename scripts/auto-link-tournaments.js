@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Auto-link races already present in DB to the matches of active tournaments, and of
- * the ones imported in the last 24 hours, even finished.
+ * the ones imported or refreshed in the last 24 hours, even finished.
  *
  * By default, scans these start.gg and Challonge tournaments and applies
  * confident proposals automatically.
@@ -29,7 +29,8 @@ const {
 } = require('../services/tournament-autolink');
 const { findTiebreakRaces, applyTiebreakRaces } = require('../services/tournament-tiebreaks');
 
-const { autoLinkTargetsQuery, autoLinkLimits, keepSureProposals } = require('../helpers/auto-link-targets');
+const { autoLinkTargetsQuery, isAutoLinkDue, autoLinkLimits, keepSureProposals } = require('../helpers/auto-link-targets');
+const { playedLatelyIds } = require('../helpers/tournament-refresh');
 
 function parseNumberFlag(args, flagName, fallback) {
   const index = args.indexOf(flagName);
@@ -77,10 +78,14 @@ async function main() {
           $and: [sourceQuery, autoLinkTargetsQuery()]
         };
 
-  const tournaments = await Tournament.find(query)
+  let tournaments = await Tournament.find(query)
     .populate('game')
     .sort({ updatedAt: -1 })
     .lean();
+  if (!opts.tournamentId && !opts.all) {
+    const playedLately = await playedLatelyIds(tournaments, Race);
+    tournaments = tournaments.filter((tournament) => isAutoLinkDue(tournament, { playedLately: playedLately.has(String(tournament._id)) }));
+  }
 
   if (!tournaments.length) {
     console.log('Aucun tournoi correspondant');

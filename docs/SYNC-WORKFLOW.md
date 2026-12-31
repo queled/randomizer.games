@@ -93,7 +93,8 @@ node scripts/sync-race-restreams.js --days $DAYS
 Points d'attention :
 
 - **Racetime** : sans `--catch-up-since`, le script ne repasse qu'une tranche de catégories par exécution (un quart) ; pour une période, il faut le rattrapage.
-- **Auto-link** : sans argument, il traite les tournois actifs et ceux importés depuis moins de 24 h, même terminés (scores plus exigeants, et aucune course que le vainqueur du match a perdue). Pour un tournoi terminé plus ancien : `node scripts/auto-link-tournaments.js <tournamentId>`.
+- **Tournois actifs** : un tournoi terminé que son organisateur n'a jamais clos n'est relu qu'une fois par semaine, sauf si une course y a été jouée depuis ; les tournois Challonge, une fois par jour.
+- **Auto-link** : sans argument, il traite les tournois actifs et ceux importés ou relus depuis moins de 24 h, même terminés (scores plus exigeants, et aucune course que le vainqueur du match a perdue). Pour un tournoi terminé plus ancien : `node scripts/auto-link-tournaments.js <tournamentId>`.
 - **Twitch** : par défaut les étapes 6 et 7 prennent les 2 derniers jours. Au-delà, passer `--days N` ; Twitch ne garde les rediffusions que 7 à 60 jours selon la chaîne. Pour des races plus anciennes, `sync-race-restreams.js --highlights` cherche dans les temps forts. Les rediffusions de la catégorie du jeu, qui rattrapent un restream manqué en direct, ne remontent qu'à une semaine : pour une chaîne inconnue, un `--days` plus long n'y change rien.
 - Chaque script accepte `--dry-run` (sauf `sync-racetime-global.js`) pour vérifier avant d'écrire.
 

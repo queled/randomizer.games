@@ -17,8 +17,9 @@
  *   node scripts/sync-tournaments.js --challonge-hours 6 # Refresh Challonge tournaments every 6 h (default: 24)
  *
  * The Challonge plan allows 500 API requests per 30 days: a Challonge tournament is
- * refreshed once per --challonge-hours, and once a week while it awaits the organizer's
- * review (played, final ranks not published), whatever the job's own schedule.
+ * refreshed once per --challonge-hours, whatever the job's own schedule. A tournament over
+ * but never closed by its organizer, or awaiting their review (played, final ranks not
+ * published), is refreshed once a week (helpers/tournament-refresh.js).
  */
 
 const path = require('path');
@@ -34,11 +35,10 @@ const { saveGroupedChallongeBracket } = require('../services/challonge-bracket-g
 const { fillMissingFinalRanks, computeEliminationRanks, computeChallongeProvisionalRanks } = require('../helpers/bracket-ranks');
 const { settledSeries } = require('../helpers/settled-series');
 const { markDoubleForfeits, findUnfinishedRooms } = require('../helpers/double-forfeits');
+const { isRefreshDue, playedLatelyIds } = require('../helpers/tournament-refresh');
 
 const RATE_LIMIT_MS = 1500;
 const HOUR_MS = 60 * 60 * 1000;
-// Played brackets the organizer has not finalized: often left like that for good
-const AWAITING_REVIEW_HOURS = 7 * 24;
 // start.gg keeps some events "created" for good once played without being started:
 // a "created" tournament is refreshed only around its start date
 const CREATED_LOOKBACK_DAYS = 90;
@@ -81,12 +81,6 @@ function cleanDescription(description) {
 
 // ─── Update existing in-progress tournaments ─────────────────────────────────
 
-function isChallongeRefreshDue(tournament, challongeHours) {
-  if (!tournament.challongeSyncedAt) return true;
-  const hours = tournament.state === 'awaiting_review' ? Math.max(challongeHours, AWAITING_REVIEW_HOURS) : challongeHours;
-  return Date.now() - new Date(tournament.challongeSyncedAt).getTime() >= hours * HOUR_MS;
-}
-
 async function updateActiveTournaments({ dryRun, challongeHours }) {
   const stats = { updated: 0, skipped: 0, errors: 0 };
 
@@ -100,11 +94,14 @@ async function updateActiveTournaments({ dryRun, challongeHours }) {
     ]
   }).lean();
 
+  const playedLately = await playedLatelyIds(activeTournaments, Race);
+
   console.log(`\n🔄 Updating ${activeTournaments.length} active tournament(s)...`);
 
   for (const tournament of activeTournaments) {
     const fromChallonge = !tournament.startggId && Boolean(tournament.challongeBrackets?.length || tournament.challongeId);
-    if (fromChallonge && (challongeAPI.quotaExhausted || !isChallongeRefreshDue(tournament, challongeHours))) {
+    if ((fromChallonge && challongeAPI.quotaExhausted) ||
+      !isRefreshDue(tournament, { challongeHours, playedLately: playedLately.has(String(tournament._id)) })) {
       stats.skipped++;
       continue;
     }
@@ -153,17 +150,18 @@ async function updateActiveTournaments({ dryRun, challongeHours }) {
           winnerId: set.winnerId
         }));
 
-        // Preserve existing race links (raceUrl, raceUrls, linkScore) from current DB data
+        // Preserve existing race links (raceUrl, raceUrls, linkScore), read again now: the run began
+        // minutes ago, and links were made since (admin page, sync-schedule-sites.js)
+        const current = await Tournament.findById(tournament._id)
+          .select('matches.startggSetId matches.raceUrl matches.raceUrls matches.linkScore').lean();
         const existingLinkMap = new Map();
-        if (Array.isArray(tournament.matches)) {
-          for (const m of tournament.matches) {
-            if (m.startggSetId && (m.raceUrl || m.raceUrls?.length || m.linkScore)) {
-              existingLinkMap.set(String(m.startggSetId), {
-                raceUrl: m.raceUrl || null,
-                raceUrls: m.raceUrls || [],
-                linkScore: m.linkScore || null
-              });
-            }
+        for (const m of current?.matches || []) {
+          if (m.startggSetId && (m.raceUrl || m.raceUrls?.length || m.linkScore)) {
+            existingLinkMap.set(String(m.startggSetId), {
+              raceUrl: m.raceUrl || null,
+              raceUrls: m.raceUrls || [],
+              linkScore: m.linkScore || null
+            });
           }
         }
 

@@ -12,10 +12,6 @@ const en = {
     
     // Common
     common: {
-        all: "All",
-        upcoming: "Upcoming",
-        inProgress: "In Progress",
-        completed: "Completed",
         loading: "Loading...",
         loadingBracket: "Loading bracket...",
         loadingMatches: "Loading matches...",
@@ -25,24 +21,7 @@ const en = {
         noGamesFound: "No games found",
         viewMore: "View more",
         viewAll: "View all",
-        back: "Back",
-        close: "Close",
-        save: "Save",
-        cancel: "Cancel",
-        yes: "Yes",
-        no: "No",
-        or: "or",
-        and: "and",
-        of: "of",
-        to: "to",
-        from: "from",
-        on: "on",
-        at: "at",
-        by: "by",
-        vs: "vs",
         unknown: "Unknown",
-        none: "None",
-        allGames: "All games",
         officialSite: "Official site"
     },
     
@@ -61,7 +40,6 @@ const en = {
         liveTitle: "🔴 Live now",
         liveAll: "See all live streams →",
         pageTitle: "Randomizer - Races, Tournaments and Players for Randomizer Games",
-        title: "Randomizer",
         recentRaces: "Recent Races",
         recentTournaments: "Recent Tournaments",
         startDate: "Start date",
@@ -72,12 +50,7 @@ const en = {
     // Games page
     games: {
         heading: "Randomizer Games",
-        title: "Games",
         pageTitle: "Randomizer Games - Randomizer",
-        tournaments: "tournaments",
-        races: "races",
-        players: "players",
-        liveNow: "live now",
         sortBy: "Sort by:",
         sortName: "Name",
         sortStreamersMost: "Most live streams",
@@ -161,7 +134,6 @@ const en = {
         goalRankedPlayers: "Ranked players",
         streams: "Streams",
         liveStreams: "Live Streams",
-        streamsComingSoon: "Twitch/YouTube/Kick integration coming soon...",
         marathonRuns: "At marathons",
         marathonRunsDescription: "Runs and races of this randomizer at speedrun marathons (Games Done Quick and others), with their VOD and restreams in other languages.",
         marathonEvent: "Marathon",
@@ -178,10 +150,6 @@ const en = {
         stats: "Stats",
         recentRaces: "Recent Races",
         recentTournaments: "Recent Tournaments",
-        comingSoon: "Coming soon...",
-        noStreams: "Twitch/YouTube/Kick integration coming soon...",
-        noCommunity: "Community links (official Discord, forums...) to be added later.",
-        noResources: "Trackers and resources coming soon...",
         noRecentRaces: "No recent races",
         noRecentTournaments: "No recent tournaments",
         races: "Races",
@@ -201,13 +169,11 @@ const en = {
     races: {
         multiworldHint: "Multiworld race (Archipelago), played in teams: not counted in the stats",
         heading: "Randomizer Races",
-        title: "Races",
         pageTitle: "Randomizer Races - Randomizer",
         filterAll: "All",
         filterUpcoming: "Upcoming",
         filterInProgress: "Ongoing",
         filterFinished: "Finished",
-        filterCompleted: "Completed",
         allGames: "All games",
         race: "race",
         racePlural: "races"
@@ -222,14 +188,7 @@ const en = {
         participants: "👥 Participants",
         ranking: "🏅 Ranking",
         partOfTournament: "🏆 This race is part of the tournament: ",
-        place: "Place",
-        player: "Player",
-        time: "Time",
         status: "Status",
-        finished: "Finished",
-        forfeit: "Forfeit",
-        dnf: "DNF",
-        dq: "DQ",
         inProgress: "In Progress",
         watchRestream: "Watch the restream",
         restream: "Restream",
@@ -242,18 +201,12 @@ const en = {
     // Tournaments page
     tournaments: {
         heading: "Randomizer Tournaments",
-        title: "Tournaments",
         pageTitle: "Randomizer Tournaments - Randomizer",
         filterAll: "All",
         filterUpcoming: "Upcoming",
         filterOngoing: "Ongoing",
-        filterInProgress: "In Progress",
         filterFinished: "Finished",
-        filterCompleted: "Completed",
         allGames: "All games",
-        participants: "participants",
-        startDate: "Start date",
-        endDate: "End date",
         tournament: "tournament",
         tournamentPlural: "tournaments",
         noTournaments: "No tournaments found"
@@ -311,7 +264,7 @@ const en = {
         fullResults: "Full results",
         asyncResultsHidden: "Results hidden in spoiler-free mode",
         forfeit: "Forfeit",
-        matchesHiddenSpoiler: "Matches hidden in anti-spoiler mode",
+        matchesHiddenSpoiler: "Matches hidden in spoiler-free mode",
         bracketHiddenSpoiler: "Bracket hidden in spoiler-free mode",
         winner: "Winner",
         loser: "Loser",
@@ -383,20 +336,14 @@ const en = {
         bracketNotStarted: "Bracket not started yet",
         seed: "Seed",
         wins: "Wins",
-        losses: "Losses",
-        ties: "Ties",
-        points: "Points"
+        losses: "Losses"
     },
     
     // Players page
     players: {
         heading: "Randomizer Players",
-        title: "Players",
         pageTitle: "Randomizer Players - Randomizer",
         searchPlaceholder: "Search players...",
-        races: "races",
-        tournaments: "tournaments",
-        wins: "wins",
         sortBy: "Sort by:",
         sortRecent: "Recently active",
         sortRaces: "Most races",
@@ -446,7 +393,6 @@ const en = {
         gamesPlayed: "Games Played",
         races: "Races",
         tournaments: "Tournaments",
-        ranking: "Ranking",
         inProgress: "In progress",
         noTournaments: "No tournament participation.",
         noRaces: "No races found.",
@@ -458,13 +404,7 @@ const en = {
         record: "{wins} W – {losses} L",
         rankComputed: "Rank computed from the bracket",
         dnf: "Forfeit",
-        dq: "Disqualified",
-        totalRaces: "Total Races",
-        totalTournaments: "Total Tournaments",
-        totalWins: "Total Wins",
-        winRate: "Win Rate",
-        averageTime: "Average Time",
-        bestTime: "Best Time"
+        dq: "Disqualified"
     },
     
     // Streams page
@@ -480,7 +420,6 @@ const en = {
         comeBackLater: "Come back later or check the",
         currentRaces: "current races",
         loadError: "Unable to load streams",
-        tryAgainLater: "Try again later or check out the",
         live: "LIVE"
     },
     
@@ -510,9 +449,7 @@ const en = {
         glossaryQualifiersDef: "Races before a tournament that decide who takes part and how players are seeded.",
         glossaryVodTerm: "Restream / VOD",
         glossaryVodDef: "A restream broadcasts a match with commentary; a VOD is its recording. Turn on No spoilers before watching one.",
-        title: "About",
         pageTitle: "About - Randomizer",
-        heroTitle: "🎲 Randomizer",
         heroSubtitle: "The reference platform for the French and international randomizer community",
         whatIsTitle: "🎮 What is a Randomizer?",
         whatIsPara1: "A randomizer is a video game modification that randomly rearranges the location of items, skills, or other game elements. This mechanic creates a unique experience with each playthrough, transforming games you know by heart into completely new challenges.",
@@ -602,8 +539,7 @@ const en = {
         discordDesc: "Most randomizer communities are organized on Discord. Each game usually has its own server, with guides, tournament announcements and help.",
         visitDiscord: "Visit discord.com →",
         emotrackerDesc: "A popular item tracker for randomizers: it shows your progress, the items collected and the reachable locations, thanks to packs made by the community.",
-        visitEmotracker: "Visit emotracker.net →",
-        visitSite: "Visit"
+        visitEmotracker: "Visit emotracker.net →"
     },
     
     // Terms page
@@ -647,8 +583,6 @@ const en = {
         title: "Search",
         pageTitle: "Search - Randomizer",
         searchResults: "SEARCH RESULTS",
-        results: "results",
-        noResults: "No results found",
         tabAll: "All",
         tabGames: "Games",
         tabTournaments: "Tournaments",
@@ -687,9 +621,7 @@ const en = {
     
     // Spoiler mode
     spoiler: {
-        toggleLabel: "No spoilers",
-        show: "Show",
-        hide: "Hide"
+        toggleLabel: "No spoilers"
     },
     
     // Status badges
@@ -743,15 +675,11 @@ const en = {
     
     // Dates and times
     dateTime: {
-        today: "Today",
         yesterday: "Yesterday",
-        tomorrow: "Tomorrow",
         daysAgo: "{n} day ago | {n} days ago",
         hoursAgo: "{n} hour ago | {n} hours ago",
         minutesAgo: "{n} minute ago | {n} minutes ago",
-        justNow: "Just now",
-        in: "in",
-        ago: "ago"
+        justNow: "Just now"
     },
     
     // Tooltips

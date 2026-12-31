@@ -12,10 +12,6 @@ const it = {
     
     // Common
     common: {
-        all: "Tutti",
-        upcoming: "In arrivo",
-        inProgress: "In corso",
-        completed: "Completato",
         loading: "Caricamento...",
         loadingBracket: "Caricamento bracket...",
         loadingMatches: "Caricamento partite...",
@@ -23,24 +19,7 @@ const it = {
         error: "Errore",
         noResults: "Nessun risultato",        noGamesFound: "Nessun gioco trovato",        viewMore: "Mostra di più",
         viewAll: "Mostra tutto",
-        back: "Indietro",
-        close: "Chiudi",
-        save: "Salva",
-        cancel: "Annulla",
-        yes: "Sì",
-        no: "No",
-        or: "o",
-        and: "e",
-        of: "di",
-        to: "a",
-        from: "da",
-        on: "il",
-        at: "alle",
-        by: "di",
-        vs: "vs",
         unknown: "Sconosciuto",
-        none: "Nessuno",
-        allGames: "Tutti i giochi",
         officialSite: "Sito ufficiale"
     },
     
@@ -59,7 +38,6 @@ const it = {
         liveTitle: "🔴 In diretta ora",
         liveAll: "Vedi tutti gli stream →",
         pageTitle: "Randomizer - Gare, tornei e giocatori dei giochi randomizer",
-        title: "Randomizer",
         recentRaces: "Gare Recenti",
         recentTournaments: "Tornei Recenti",
         startDate: "Inizio",
@@ -70,12 +48,7 @@ const it = {
     // Games page
     games: {
         heading: "Giochi Randomizer",
-        title: "Giochi",
         pageTitle: "Giochi randomizer - Randomizer",
-        tournaments: "tornei",
-        races: "gare",
-        players: "giocatori",
-        liveNow: "in diretta",
         sortBy: "Ordina per:",
         sortName: "Nome",
         sortStreamersMost: "Più stream in diretta",
@@ -160,6 +133,7 @@ const it = {
         streams: "Streams",
         community: "Comunità",
         resources: "Risorse",
+        statistics: "Statistiche",
         stats: "Statistiche",
         liveStreams: "Streams in diretta",
         marathonRuns: "Alle maratone",
@@ -172,10 +146,8 @@ const it = {
         marathonNoVod: "Nessun VOD",
         recentRaces: "Gare recenti",
         recentTournaments: "Tornei recenti",
-        comingSoon: "Prossimamente...",
-        noStreams: "Integrazione Twitch/YouTube/Kick in arrivo...",
-        noCommunity: "Link della comunità (Discord ufficiali, forum...) saranno aggiunti in seguito.",
-        noResources: "Tracker e risorse in arrivo...",
+        communityComingSoon: "Link della comunità (Discord ufficiali, forum...) saranno aggiunti in seguito.",
+        resourcesComingSoon: "Tracker e risorse in arrivo...",
         noRecentRaces: "Nessuna gara recente",
         noRecentTournaments: "Nessun torneo recente",
         races: "Gare",
@@ -195,13 +167,11 @@ const it = {
     races: {
         multiworldHint: "Gara multiworld (Archipelago), giocata in squadra: esclusa dalle statistiche",
         heading: "Gare Randomizer",
-        title: "Gare",
         pageTitle: "Gare di randomizer - Randomizer",
         filterAll: "Tutte",
         filterUpcoming: "In arrivo",
         filterInProgress: "In corso",
         filterFinished: "Terminate",
-        filterCompleted: "Completate",
         allGames: "Tutti i giochi",
         race: "gara",
         racePlural: "gare"
@@ -216,14 +186,7 @@ const it = {
         participants: "👥 Partecipanti",
         ranking: "🏅 Classifica",
         partOfTournament: "🏆 Questa gara fa parte del torneo: ",
-        place: "Posizione",
-        player: "Giocatore",
-        time: "Tempo",
         status: "Stato",
-        finished: "Terminata",
-        forfeit: "Ritirato",
-        dnf: "DNF",
-        dq: "DQ",
         inProgress: "In corso",
         watchRestream: "Guarda il restream",
         restream: "Restream",
@@ -236,18 +199,12 @@ const it = {
     // Tournaments page
     tournaments: {
         heading: "Tornei Randomizer",
-        title: "Tornei",
         pageTitle: "Tornei di randomizer - Randomizer",
         filterAll: "Tutti",
         filterUpcoming: "In arrivo",
         filterOngoing: "In corso",
-        filterInProgress: "In corso",
         filterFinished: "Terminati",
-        filterCompleted: "Completati",
         allGames: "Tutti i giochi",
-        participants: "partecipanti",
-        startDate: "Data di inizio",
-        endDate: "Data di fine",
         tournament: "torneo",
         tournamentPlural: "tornei",
         noTournaments: "Nessun torneo trovato"
@@ -286,6 +243,7 @@ const it = {
         matches: "Partite",
         qualifications: "Qualificazioni",
         participants: "Partecipanti",
+        participantsList: "Partecipanti",
         groupStage: "Fase a gironi",
         startDate: "Data di inizio",
         endDate: "Data di fine",
@@ -376,20 +334,14 @@ match1: "Partita 1",
         bracketNotStarted: "Bracket non ancora iniziato",
         seed: "Seed",
         wins: "Vittorie",
-        losses: "Sconfitte",
-        ties: "Pareggi",
-        points: "Punti"
+        losses: "Sconfitte"
     },
     
     // Players page
     players: {
         heading: "Giocatori Randomizer",
-        title: "Giocatori",
         pageTitle: "Giocatori di randomizer - Randomizer",
         searchPlaceholder: "Cerca giocatori...",
-        races: "gare",
-        tournaments: "tornei",
-        wins: "vittorie",
         sortBy: "Ordina per:",
         sortRecent: "Attivi di recente",
         sortRaces: "Più gare",
@@ -439,7 +391,6 @@ match1: "Partita 1",
         gamesPlayed: "Giochi giocati",
         races: "Gare",
         tournaments: "Tornei",
-        ranking: "Classifica",
         inProgress: "In corso",
         noTournaments: "Nessuna partecipazione a tornei.",
         noRaces: "Nessuna gara trovata.",
@@ -451,13 +402,7 @@ match1: "Partita 1",
         record: "{wins} V – {losses} S",
         rankComputed: "Classifica calcolata dal tabellone",
         dnf: "Ritirato",
-        dq: "Squalificato",
-        totalRaces: "Totale gare",
-        totalTournaments: "Totale tornei",
-        totalWins: "Totale vittorie",
-        winRate: "Tasso di vittoria",
-        averageTime: "Tempo medio",
-        bestTime: "Miglior tempo"
+        dq: "Squalificato"
     },
     
     // Streams page
@@ -473,7 +418,6 @@ match1: "Partita 1",
         comeBackLater: "Torna più tardi o controlla le",
         currentRaces: "gare in corso",
         loadError: "Impossibile caricare gli streams",
-        tryAgainLater: "Riprova più tardi o controlla le",
         live: "IN DIRETTA"
     },
     
@@ -503,9 +447,7 @@ match1: "Partita 1",
         glossaryQualifiersDef: "Gare prima di un torneo che decidono chi partecipa e l'ordine delle teste di serie.",
         glossaryVodTerm: "Restream / VOD",
         glossaryVodDef: "Un restream trasmette una partita con commento; un VOD ne è la registrazione. Attiva No spoiler prima di guardarne uno.",
-        title: "Chi siamo",
         pageTitle: "Chi siamo - Randomizer",
-        heroTitle: "🎲 Randomizer",
         heroSubtitle: "La piattaforma di riferimento per la comunità internazionale dei randomizer",
         whatIsTitle: "🎮 Cos'è un Randomizer?",
         whatIsPara1: "Un randomizer è una modifica di un videogioco che riorganizza casualmente la posizione di oggetti, abilità o altri elementi di gioco. Questa meccanica crea un'esperienza unica ad ogni partita, trasformando giochi che conosci a memoria in sfide completamente nuove.",
@@ -595,8 +537,7 @@ match1: "Partita 1",
         discordDesc: "La maggior parte delle comunità randomizer è organizzata su Discord. Ogni gioco ha di solito il suo server, con guide, annunci di tornei e aiuto.",
         visitDiscord: "Visita discord.com →",
         emotrackerDesc: "Un tracker di oggetti popolare per i randomizer: mostra i tuoi progressi, gli oggetti raccolti e le posizioni raggiungibili, grazie a pacchetti creati dalla comunità.",
-        visitEmotracker: "Visita emotracker.net →",
-        visitSite: "Visita"
+        visitEmotracker: "Visita emotracker.net →"
     },
     
     // Terms page
@@ -640,8 +581,6 @@ match1: "Partita 1",
         title: "Ricerca",
         pageTitle: "Ricerca - Randomizer",
         searchResults: "RISULTATI DELLA RICERCA",
-        results: "risultati",
-        noResults: "Nessun risultato trovato",
         tabAll: "Tutti",
         tabGames: "Giochi",
         tabTournaments: "Tornei",
@@ -680,9 +619,7 @@ match1: "Partita 1",
     
     // Spoiler mode
     spoiler: {
-        toggleLabel: "No spoiler",
-        show: "Mostra",
-        hide: "Nascondi"
+        toggleLabel: "No spoiler"
     },
     
     // Status badges
@@ -736,15 +673,11 @@ match1: "Partita 1",
     
     // Dates and times
     dateTime: {
-        today: "Oggi",
         yesterday: "Ieri",
-        tomorrow: "Domani",
         daysAgo: "{n} giorno fa | {n} giorni fa",
         hoursAgo: "{n} ora fa | {n} ore fa",
         minutesAgo: "{n} minuto fa | {n} minuti fa",
-        justNow: "Proprio ora",
-        in: "tra",
-        ago: "fa"
+        justNow: "Proprio ora"
     },
     
     // Tooltips

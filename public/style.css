@@ -590,13 +590,16 @@ body.spoiler-mode #bracket-container .bracket-container {
     display: none !important;
 }
 
-body.spoiler-mode #matches-list > *:not(.spoiler-message) {
+body.spoiler-mode #matches-list {
     display: none !important;
 }
 
-/* Show spoiler message for matches */
-body.spoiler-mode #matches-list::before {
-    content: 'Matchs masqués en mode anti-spoiler';
+/* Said in place of the matches */
+.matches-hidden-message {
+    display: none;
+}
+
+body.spoiler-mode .matches-hidden-message {
     display: block;
     color: #9ca3af;
     font-style: italic;

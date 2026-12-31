@@ -12,10 +12,6 @@ const de = {
     
     // Common
     common: {
-        all: "Alle",
-        upcoming: "Bevorstehend",
-        inProgress: "Laufend",
-        completed: "Beendet",
         loading: "Laden...",
         loadingBracket: "Bracket wird geladen...",
         loadingMatches: "Matches werden geladen...",
@@ -25,24 +21,7 @@ const de = {
         noGamesFound: "Keine Spiele gefunden",
         viewMore: "Mehr anzeigen",
         viewAll: "Alle anzeigen",
-        back: "Zurück",
-        close: "Schließen",
-        save: "Speichern",
-        cancel: "Abbrechen",
-        yes: "Ja",
-        no: "Nein",
-        or: "oder",
-        and: "und",
-        of: "von",
-        to: "bis",
-        from: "von",
-        on: "am",
-        at: "um",
-        by: "von",
-        vs: "vs",
         unknown: "Unbekannt",
-        none: "Keine",
-        allGames: "Alle Spiele",
         officialSite: "Offizielle Website"
     },
     
@@ -61,7 +40,6 @@ const de = {
         liveTitle: "🔴 Jetzt live",
         liveAll: "Alle Livestreams ansehen →",
         pageTitle: "Randomizer - Rennen, Turniere und Spieler von Randomizer-Spielen",
-        title: "Randomizer",
         recentRaces: "Aktuelle Rennen",
         recentTournaments: "Aktuelle Turniere",
         startDate: "Start",
@@ -72,12 +50,7 @@ const de = {
     // Games page
     games: {
         heading: "Randomizer-Spiele",
-        title: "Spiele",
         pageTitle: "Randomizer-Spiele - Randomizer",
-        tournaments: "Turniere",
-        races: "Rennen",
-        players: "Spieler",
-        liveNow: "jetzt live",
         sortBy: "Sortieren nach:",
         sortName: "Name",
         sortStreamersMost: "Meiste Livestreams",
@@ -162,6 +135,7 @@ const de = {
         streams: "Streams",
         community: "Community",
         resources: "Ressourcen",
+        statistics: "Statistiken",
         stats: "Statistiken",
         liveStreams: "Live-Streams",
         marathonRuns: "Bei Marathons",
@@ -174,10 +148,8 @@ const de = {
         marathonNoVod: "Kein VOD",
         recentRaces: "Aktuelle Rennen",
         recentTournaments: "Aktuelle Turniere",
-        comingSoon: "Demnächst...",
-        noStreams: "Twitch/YouTube/Kick-Integration kommt bald...",
-        noCommunity: "Community-Links (offizielle Discord-Server, Foren...) werden später hinzugefügt.",
-        noResources: "Tracker und Ressourcen kommen bald...",
+        communityComingSoon: "Community-Links (offizielle Discord-Server, Foren...) werden später hinzugefügt.",
+        resourcesComingSoon: "Tracker und Ressourcen kommen bald...",
         noRecentRaces: "Keine aktuellen Rennen",
         noRecentTournaments: "Keine aktuellen Turniere",
         races: "Rennen",
@@ -197,13 +169,11 @@ const de = {
     races: {
         multiworldHint: "Multiworld-Rennen (Archipelago), im Team gespielt: nicht in den Statistiken",
         heading: "Randomizer-Rennen",
-        title: "Rennen",
         pageTitle: "Randomizer-Rennen - Randomizer",
         filterAll: "Alle",
         filterUpcoming: "Bevorstehend",
         filterInProgress: "Laufend",
         filterFinished: "Beendet",
-        filterCompleted: "Beendet",
         allGames: "Alle Spiele",
         race: "Rennen",
         racePlural: "Rennen"
@@ -218,14 +188,7 @@ const de = {
         participants: "👥 Teilnehmer",
         ranking: "🏅 Rangliste",
         partOfTournament: "🏆 Dieses Rennen ist Teil des Turniers: ",
-        place: "Platz",
-        player: "Spieler",
-        time: "Zeit",
         status: "Status",
-        finished: "Beendet",
-        forfeit: "Aufgegeben",
-        dnf: "DNF",
-        dq: "DQ",
         inProgress: "Laufend",
         watchRestream: "Restream ansehen",
         restream: "Restream",
@@ -238,18 +201,12 @@ const de = {
     // Tournaments page
     tournaments: {
         heading: "Randomizer-Turniere",
-        title: "Turniere",
         pageTitle: "Randomizer-Turniere - Randomizer",
         filterAll: "Alle",
         filterUpcoming: "Bevorstehend",
         filterOngoing: "Laufend",
-        filterInProgress: "Laufend",
         filterFinished: "Beendet",
-        filterCompleted: "Beendet",
         allGames: "Alle Spiele",
-        participants: "Teilnehmer",
-        startDate: "Startdatum",
-        endDate: "Enddatum",
         tournament: "Turnier",
         tournamentPlural: "Turniere",
         noTournaments: "Keine Turniere gefunden"
@@ -288,6 +245,7 @@ const de = {
         matches: "Matches",
         qualifications: "Qualifikationen",
         participants: "Teilnehmer",
+        participantsList: "Teilnehmer",
         groupStage: "Gruppenphase",
         startDate: "Startdatum",
         endDate: "Enddatum",
@@ -306,7 +264,7 @@ const de = {
         fullResults: "Alle Ergebnisse",
         asyncResultsHidden: "Ergebnisse im Spoiler-Schutz ausgeblendet",
         forfeit: "Aufgegeben",
-        matchesHiddenSpoiler: "Matches im Anti-Spoiler-Modus ausgeblendet",
+        matchesHiddenSpoiler: "Matches im spoilerfreien Modus ausgeblendet",
         bracketHiddenSpoiler: "Bracket im spoilerfreien Modus ausgeblendet",
         winner: "Gewinner",
         loser: "Verlierer",
@@ -378,20 +336,14 @@ roundOf16: "Achtelfinale",
         bracketNotStarted: "Bracket noch nicht gestartet",
         seed: "Seed",
         wins: "Siege",
-        losses: "Niederlagen",
-        ties: "Unentschieden",
-        points: "Punkte"
+        losses: "Niederlagen"
     },
     
     // Players page
     players: {
         heading: "Randomizer-Spieler",
-        title: "Spieler",
         pageTitle: "Randomizer-Spieler - Randomizer",
         searchPlaceholder: "Spieler suchen...",
-        races: "Rennen",
-        tournaments: "Turniere",
-        wins: "Siege",
         sortBy: "Sortieren nach:",
         sortRecent: "Zuletzt aktiv",
         sortRaces: "Meiste Rennen",
@@ -441,7 +393,6 @@ roundOf16: "Achtelfinale",
         gamesPlayed: "Gespielte Spiele",
         races: "Rennen",
         tournaments: "Turniere",
-        ranking: "Rangliste",
         inProgress: "Laufend",
         noTournaments: "Keine Turnierteilnahme.",
         noRaces: "Keine Rennen gefunden.",
@@ -453,13 +404,7 @@ roundOf16: "Achtelfinale",
         record: "{wins} S – {losses} N",
         rankComputed: "Aus dem Bracket berechnete Platzierung",
         dnf: "Aufgegeben",
-        dq: "Disqualifiziert",
-        totalRaces: "Gesamte Rennen",
-        totalTournaments: "Gesamte Turniere",
-        totalWins: "Gesamte Siege",
-        winRate: "Siegquote",
-        averageTime: "Durchschnittszeit",
-        bestTime: "Beste Zeit"
+        dq: "Disqualifiziert"
     },
     
     // Streams page
@@ -475,7 +420,6 @@ roundOf16: "Achtelfinale",
         comeBackLater: "Komm später wieder oder schau dir die",
         currentRaces: "laufenden Rennen an",
         loadError: "Streams konnten nicht geladen werden",
-        tryAgainLater: "Versuche es später erneut oder schau dir die",
         live: "LIVE"
     },
     
@@ -505,9 +449,7 @@ roundOf16: "Achtelfinale",
         glossaryQualifiersDef: "Rennen vor einem Turnier, die entscheiden, wer teilnimmt und wie gesetzt wird.",
         glossaryVodTerm: "Restream / VOD",
         glossaryVodDef: "Ein Restream überträgt ein Match mit Kommentar, ein VOD ist die Aufzeichnung. Schalte vorher Spoilerfrei ein.",
-        title: "Über uns",
         pageTitle: "Über uns - Randomizer",
-        heroTitle: "🎲 Randomizer",
         heroSubtitle: "Die Referenzplattform für die internationale Randomizer-Community",
         whatIsTitle: "🎮 Was ist ein Randomizer?",
         whatIsPara1: "Ein Randomizer ist eine Modifikation eines Videospiels, die den Standort von Gegenständen, Fähigkeiten oder anderen Spielelementen zufällig neu organisiert. Diese Mechanik schafft bei jedem Durchspielen ein einzigartiges Erlebnis und verwandelt Spiele, die du auswendig kennst, in völlig neue Herausforderungen.",
@@ -597,8 +539,7 @@ roundOf16: "Achtelfinale",
         discordDesc: "Die meisten Randomizer-Communities sind auf Discord organisiert. Jedes Spiel hat meist einen eigenen Server mit Guides, Turnierankündigungen und Hilfe.",
         visitDiscord: "discord.com besuchen →",
         emotrackerDesc: "Ein beliebter Item-Tracker für Randomizer: Er zeigt deinen Fortschritt, die gesammelten Items und die erreichbaren Orte, dank von der Community erstellter Packs.",
-        visitEmotracker: "emotracker.net besuchen →",
-        visitSite: "Besuchen"
+        visitEmotracker: "emotracker.net besuchen →"
     },
     
     // Terms page
@@ -642,8 +583,6 @@ roundOf16: "Achtelfinale",
         title: "Suche",
         pageTitle: "Suche - Randomizer",
         searchResults: "SUCHERGEBNISSE",
-        results: "Ergebnisse",
-        noResults: "Keine Ergebnisse gefunden",
         tabAll: "Alle",
         tabGames: "Spiele",
         tabTournaments: "Turniere",
@@ -682,9 +621,7 @@ roundOf16: "Achtelfinale",
     
     // Spoiler mode
     spoiler: {
-        toggleLabel: "Spoilerfrei",
-        show: "Anzeigen",
-        hide: "Ausblenden"
+        toggleLabel: "Spoilerfrei"
     },
     
     // Status badges
@@ -738,15 +675,11 @@ roundOf16: "Achtelfinale",
     
     // Dates and times
     dateTime: {
-        today: "Heute",
         yesterday: "Gestern",
-        tomorrow: "Morgen",
         daysAgo: "vor {n} Tag | vor {n} Tagen",
         hoursAgo: "vor {n} Stunde | vor {n} Stunden",
         minutesAgo: "vor {n} Minute | vor {n} Minuten",
-        justNow: "Gerade eben",
-        in: "in",
-        ago: "vor"
+        justNow: "Gerade eben"
     },
     
     // Tooltips

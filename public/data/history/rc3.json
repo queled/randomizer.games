@@ -17,6 +17,20 @@
     },
     {
       "date": {
+        "fr": "Octobre 2025",
+        "en": "October 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Taoshix publie le 22 octobre 2025 la version 0.1.0 de Archipelago-RaC3, un monde Archipelago pour Ratchet & Clank 3.",
+        "en": "Taoshix releases version 0.1.0 of Archipelago-RaC3 on October 22, 2025, an Archipelago world for Ratchet & Clank 3."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -34,6 +48,10 @@
     {
       "label": "Multiworld — Ratchet and Clank 3",
       "url": "https://multiworld.gg/games/Ratchet%20and%20Clank%203/info/en"
+    },
+    {
+      "label": "GitHub — Taoshix/Archipelago-RaC3 (releases)",
+      "url": "https://github.com/Taoshix/Archipelago-RaC3/releases"
     }
   ]
 }

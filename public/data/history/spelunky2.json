@@ -25,12 +25,30 @@
         "fr": "Dregu publie The Randomizer sur spelunky.fyi, en mod script issu d'Overlunky. Sa seconde version change la progression, rend les boutiques aléatoires, génère des niveaux déroutants, avec plusieurs fins et des secrets ; contenus des conteneurs, ennemis et pièges sont randomisés.",
         "en": "Dregu releases The Randomizer on spelunky.fyi, as a script mod from Overlunky. Its second incarnation changes progression, randomizes shops, generates wild levels, with multiple endings and secrets; container contents, enemies and traps are randomized."
       }
+    },
+    {
+      "date": {
+        "fr": "Août 2025",
+        "en": "August 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "DDR-Khat publie dès le 4 août 2025 la version 0.2.3 de Spelunky2-Archipelago, un monde Archipelago pour le jeu.",
+        "en": "DDR-Khat releases version 0.2.3 of Spelunky2-Archipelago on August 4, 2025, an Archipelago world for the game."
+      }
     }
   ],
   "sources": [
     {
       "label": "spelunky.fyi — The Randomizer",
       "url": "https://spelunky.fyi/mods/m/randomizer/"
+    },
+    {
+      "label": "GitHub — DDR-Khat/Spelunky2-Archipelago (releases)",
+      "url": "https://github.com/DDR-Khat/Spelunky2-Archipelago/releases"
     }
   ]
 }

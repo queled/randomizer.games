@@ -17,6 +17,20 @@
     },
     {
       "date": {
+        "fr": "Avril 2026",
+        "en": "April 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Ishigh1 publie le 23 avril 2026 la version initiale (2048-1.0.0) de son monde Archipelago pour 2048.",
+        "en": "Ishigh1 releases the initial version (2048-1.0.0) of its Archipelago world for 2048 on April 23, 2026."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -34,6 +48,10 @@
     {
       "label": "Multiworld — 2048",
       "url": "https://multiworld.gg/games/2048/info/en"
+    },
+    {
+      "label": "GitHub — Ishigh1/Archipelago (releases)",
+      "url": "https://github.com/Ishigh1/Archipelago/releases"
     }
   ]
 }

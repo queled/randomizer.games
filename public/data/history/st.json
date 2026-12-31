@@ -17,6 +17,20 @@
     },
     {
       "date": {
+        "fr": "Août 2025",
+        "en": "August 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "DayKat publie le 20 août 2025 la version 0.1.0 de spirit-tracks, un monde Archipelago pour le jeu.",
+        "en": "DayKat releases version 0.1.0 of spirit-tracks on August 20, 2025, an Archipelago world for the game."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -34,6 +48,10 @@
     {
       "label": "Multiworld — Spirit Tracks",
       "url": "https://multiworld.gg/games/Spirit%20Tracks/info/en"
+    },
+    {
+      "label": "GitHub — DayKat/spirit-tracks (releases)",
+      "url": "https://github.com/DayKat/spirit-tracks/releases"
     }
   ]
 }

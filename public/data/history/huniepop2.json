@@ -17,6 +17,20 @@
     },
     {
       "date": {
+        "fr": "Août 2024",
+        "en": "August 2024"
+      },
+      "title": {
+        "fr": "Un plugin Archipelago",
+        "en": "An Archipelago plugin"
+      },
+      "text": {
+        "fr": "DotsofdarknessArchipelago publie le 30 août 2024 la version 0.1 de HuniePop2Archipelago, un plugin Archipelago pour le jeu.",
+        "en": "DotsofdarknessArchipelago releases version 0.1 of HuniePop2Archipelago on August 30, 2024, an Archipelago plugin for the game."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -34,6 +48,10 @@
     {
       "label": "Multiworld — Hunie Pop 2",
       "url": "https://multiworld.gg/games/Hunie%20Pop%202/info/en"
+    },
+    {
+      "label": "GitHub — DotsofdarknessArchipelago/HuniePop2Archipelago (releases)",
+      "url": "https://github.com/DotsofdarknessArchipelago/HuniePop2Archipelago/releases"
     }
   ]
 }

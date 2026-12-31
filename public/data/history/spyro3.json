@@ -17,6 +17,20 @@
     },
     {
       "date": {
+        "fr": "Août 2025",
+        "en": "August 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Uroogla publie dès le 14 août 2025 la version 1.0.1 de S3AP, un monde Archipelago pour Spyro: Year of the Dragon.",
+        "en": "Uroogla releases version 1.0.1 of S3AP on August 14, 2025, an Archipelago world for Spyro: Year of the Dragon."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -34,6 +48,10 @@
     {
       "label": "Multiworld — Spyro 3",
       "url": "https://multiworld.gg/games/Spyro%203/info/en"
+    },
+    {
+      "label": "GitHub — Uroogla/S3AP (releases)",
+      "url": "https://github.com/Uroogla/S3AP/releases"
     }
   ]
 }

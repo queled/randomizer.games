@@ -17,6 +17,20 @@
     },
     {
       "date": {
+        "fr": "Mai 2024",
+        "en": "May 2024"
+      },
+      "title": {
+        "fr": "Un client Archipelago",
+        "en": "An Archipelago client"
+      },
+      "text": {
+        "fr": "wcolding publie dès le 4 mai 2024 la version 0.5.2 de SWR_AP_Client, un client Archipelago pour le jeu.",
+        "en": "wcolding releases version 0.5.2 of SWR_AP_Client on May 4, 2024, an Archipelago client for the game."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -34,6 +48,10 @@
     {
       "label": "Multiworld — Star Wars Episode I Racer",
       "url": "https://multiworld.gg/games/Star%20Wars%20Episode%20I%20Racer/info/en"
+    },
+    {
+      "label": "GitHub — wcolding/SWR_AP_Client (releases)",
+      "url": "https://github.com/wcolding/SWR_AP_Client/releases"
     }
   ]
 }

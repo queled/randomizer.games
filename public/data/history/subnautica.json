@@ -16,6 +16,17 @@
       }
     },
     {
+      "date": "2021-2023",
+      "title": {
+        "fr": "Des randomizers sur Nexus Mods",
+        "en": "Randomizers on Nexus Mods"
+      },
+      "text": {
+        "fr": "Plusieurs randomizers sortent sur Nexus Mods : le Subnautica Randomiser Remade en version 0.3.1 le 29 mai 2021, le Transition Randomiser en 1.0.0 le 2 avril 2022 et l'Aci's Drop Randomizer Challenge en 1.0.0 le 18 mars 2023.",
+        "en": "Several randomizers are released on Nexus Mods: the Subnautica Randomiser Remade in version 0.3.1 on May 29, 2021, the Transition Randomiser in 1.0.0 on April 2, 2022 and Aci's Drop Randomizer Challenge in 1.0.0 on March 18, 2023."
+      }
+    },
+    {
       "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
@@ -34,6 +45,18 @@
     {
       "label": "Archipelago — Subnautica",
       "url": "https://archipelago.gg/games/Subnautica/info/en"
+    },
+    {
+      "label": "Nexus Mods — Randomizer Remade",
+      "url": "https://www.nexusmods.com/subnautica/mods/764"
+    },
+    {
+      "label": "Nexus Mods — Transition Randomiser",
+      "url": "https://www.nexusmods.com/subnautica/mods/960"
+    },
+    {
+      "label": "Nexus Mods — Aci's Drop Randomizer Challenge",
+      "url": "https://www.nexusmods.com/subnautica/mods/1230"
     }
   ]
 }

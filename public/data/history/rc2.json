@@ -17,6 +17,20 @@
     },
     {
       "date": {
+        "fr": "Décembre 2024",
+        "en": "December 2024"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "evilwb publie le 15 décembre 2024 la version 0.1.0 de APRac2, un monde Archipelago pour Ratchet & Clank 2.",
+        "en": "evilwb releases version 0.1.0 of APRac2 on December 15, 2024, an Archipelago world for Ratchet & Clank 2."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -34,6 +48,10 @@
     {
       "label": "Multiworld — Ratchet & Clank 2",
       "url": "https://multiworld.gg/games/Ratchet%20%26%20Clank%202/info/en"
+    },
+    {
+      "label": "GitHub — evilwb/APRac2 (releases)",
+      "url": "https://github.com/evilwb/APRac2/releases"
     }
   ]
 }

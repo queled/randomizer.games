@@ -16,6 +16,17 @@
       }
     },
     {
+      "date": "2020",
+      "title": {
+        "fr": "Resident Evil 3 Remake Randomizer",
+        "en": "Resident Evil 3 Remake Randomizer"
+      },
+      "text": {
+        "fr": "Le Resident Evil 3 Remake Randomizer de naitsircNH, publié sur Nexus Mods, sort en version 1.1 le 21 avril 2020, puis en 4.0 le 16 octobre 2020.",
+        "en": "naitsircNH's Resident Evil 3 Remake Randomizer, published on Nexus Mods, is released in version 1.1 on April 21, 2020, then 4.0 on October 16, 2020."
+      }
+    },
+    {
       "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
@@ -34,6 +45,10 @@
     {
       "label": "Multiworld — Resident Evil 3 Remake",
       "url": "https://multiworld.gg/games/Resident%20Evil%203%20Remake/info/en"
+    },
+    {
+      "label": "Nexus Mods — Resident Evil 3 Remake Randomizer",
+      "url": "https://www.nexusmods.com/residentevil32020/mods/158"
     }
   ]
 }

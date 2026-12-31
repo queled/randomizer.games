@@ -67,20 +67,6 @@
         "fr": "La version 0.1.0, « Attila the Hun », est la première alpha jouable.",
         "en": "Version 0.1.0, \"Attila the Hun\", is the first playable alpha."
       }
-    },
-    {
-      "date": {
-        "fr": "Septembre 2026",
-        "en": "September 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "Après « The Building Update » (0.2.1) en juin, la version 0.2.3 sort en septembre 2026 ; c'est la plus récente au 23 octobre 2026 (10 versions publiées).",
-        "en": "After \"The Building Update\" (0.2.1) in June, version 0.2.3 comes out in September 2026; it is the latest as of October 23, 2026 (10 versions released)."
-      }
     }
   ],
   "sources": [

@@ -39,22 +39,8 @@
         "en": "The Randomizer"
       },
       "text": {
-        "fr": "La version 0.3 du 26 septembre 2021 ajoute l'outil Randomizer : il remplace ennemis et objets d'un niveau par un assortiment aléatoire, aux emplacements d'origine ou à de nouveaux emplacements.",
-        "en": "Version 0.3 on September 26, 2021 adds the Randomizer tool: it replaces a level's enemies and items with a random assortment, at the original spawn points or at new ones."
-      }
-    },
-    {
-      "date": {
-        "fr": "Mars 2024",
-        "en": "March 2024"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 1.1.3.8 sort le 31 mars 2024 ; c'est la plus récente au 23 octobre 2026. L'outil est aussi utilisable en ligne.",
-        "en": "Version 1.1.3.8 is released on March 31, 2024; it is the latest as of October 23, 2026. The tool can also be used online."
+        "fr": "La version 0.3 du 26 septembre 2021 ajoute l'outil Randomizer : il remplace ennemis et objets d'un niveau par un assortiment aléatoire, aux emplacements d'origine ou à de nouveaux emplacements. L'outil est aussi utilisable en ligne.",
+        "en": "Version 0.3 on September 26, 2021 adds the Randomizer tool: it replaces a level's enemies and items with a random assortment, at the original spawn points or at new ones. The tool can also be used online."
       }
     }
   ],

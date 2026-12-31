@@ -2389,9 +2389,43 @@ a:hover {
   white-space: nowrap;
 }
 
-/* Search Console tables: short headers and tight cells on phones, long searches wrap */
+/* Search tables: long searches and addresses wrap instead of scrolling sideways;
+   short headers and tight cells on phones and in side by side columns */
 .search-table .th-short {
   display: none;
+}
+
+.search-table .search-key {
+  overflow-wrap: anywhere;
+}
+
+.stats-columns > .card {
+  min-width: 0;
+}
+
+@media (min-width: 769px) {
+  .stats-columns .search-table th,
+  .stats-columns .search-table td {
+    padding: 0.625rem 0.5rem;
+  }
+
+  .stats-columns .search-table th:first-child,
+  .stats-columns .search-table td:first-child {
+    padding-left: 0.875rem;
+  }
+
+  .stats-columns .search-table th:last-child,
+  .stats-columns .search-table td:last-child {
+    padding-right: 0.875rem;
+  }
+
+  .stats-columns .search-table .th-full {
+    display: none;
+  }
+
+  .stats-columns .search-table .th-short {
+    display: inline;
+  }
 }
 
 @media (max-width: 768px) {
@@ -2429,12 +2463,7 @@ a:hover {
     display: inline;
   }
 
-  .search-table .search-key {
-    overflow-wrap: anywhere;
-  }
-
   .stats-columns > .card {
-    min-width: 0;
     padding: 1rem;
   }
 }

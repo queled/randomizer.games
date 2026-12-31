@@ -67,15 +67,17 @@ function crowdedYears(history) {
 /**
  * Links of the game to a randomizer its history does not cite: [{ key, url, name }].
  * A page of a cited site is cited, and so is a repository cited under its new name.
+ * A deleted repository has nothing left to tell.
  */
 function uncitedLinks(game, history, projects = []) {
   const cited = (history.sources || []).map(source => linkKey(source.url));
   const renamed = new Map(projects.filter(p => p.host === 'github').map(p => [p.key, `github.com/${String(p.name).toLowerCase()}`]));
+  const deleted = new Set(projects.filter(p => /HTTP 404/.test(p.error || '')).map(p => p.key));
   const isCited = key => cited.some(other => other === key || other.startsWith(`${key}/`) || (other.includes('/') && key.startsWith(`${other}/`)));
   const links = new Map();
   for (const { url, name } of siteLinks(game.resources)) {
     const key = linkKey(url);
-    if (isCited(key) || (renamed.has(key) && isCited(renamed.get(key)))) continue;
+    if (deleted.has(key) || isCited(key) || (renamed.has(key) && isCited(renamed.get(key)))) continue;
     if (!UNREADABLE_HOSTS.test(key) && !links.has(key)) links.set(key, { key, url, name });
   }
   return [...links.values()];

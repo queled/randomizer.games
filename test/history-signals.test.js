@@ -43,6 +43,9 @@ test('a randomizer the history does not cite is reported once', () => {
   assert.deepEqual(types({ game: withLink }), ['uncited-randomizer']);
   assert.deepEqual(types({ game: { ...withLink, randomizer: { updatedDate: '2030-01-15' } } }), ['new-randomizer']);
   assert.deepEqual(types({ game: withLink, review: { ...review, links: ['gamebanana.com/mods/99'] } }), []);
+  // A deleted repository has nothing left to tell
+  const gone = { key: 'github.com/someone/gone', host: 'github', name: 'someone/gone', games: ['moon'], releases: [], error: 'github.com : HTTP 404' };
+  assert.deepEqual(types({ game: { ...game, resources: { sites: [...game.resources.sites, { url: 'https://github.com/someone/gone' }] } }, projects: [gone] }), []);
   // A download or a chat gives nothing to write
   assert.deepEqual(types({ game: { ...game, resources: { sites: [...game.resources.sites, { url: 'https://discord.gg/abc' }] } } }), []);
 });

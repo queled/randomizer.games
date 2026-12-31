@@ -61,22 +61,8 @@
         "en": "Races"
       },
       "text": {
-        "fr": "La première course recensée sur ce site a lieu le 27 février 2026 sur racetime.gg ; c'est la seule à ce jour.",
-        "en": "The first race listed on this site takes place on February 27, 2026 on racetime.gg; it is the only one so far."
-      }
-    },
-    {
-      "date": {
-        "fr": "Octobre 2026",
-        "en": "October 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 1.4.2 sort le 23 octobre 2026 (48 versions publiées).",
-        "en": "Version 1.4.2 is released on October 23, 2026 (48 versions released)."
+        "fr": "La première course recensée sur ce site a lieu le 27 février 2026 sur racetime.gg.",
+        "en": "The first race listed on this site takes place on February 27, 2026 on racetime.gg."
       }
     }
   ],

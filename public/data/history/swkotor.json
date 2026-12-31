@@ -22,8 +22,8 @@
         "en": "Races"
       },
       "text": {
-        "fr": "La première course recensée sur ce site a lieu le 21 décembre 2020 sur racetime.gg ; c'est la seule à ce jour.",
-        "en": "The first race listed on this site takes place on December 21, 2020 on racetime.gg; it is the only one so far."
+        "fr": "La première course recensée sur ce site a lieu le 21 décembre 2020 sur racetime.gg.",
+        "en": "The first race listed on this site takes place on December 21, 2020 on racetime.gg."
       }
     },
     {
@@ -38,20 +38,6 @@
       "text": {
         "fr": "Firebringer92 publie le 4 septembre 2026 les premières versions du KOTOR Archipelago Randomizer. Le mod, réservé à la version Steam sous Windows, réécrit des fichiers du jeu et s'appuie sur un extender maison et du NWScript généré qui dialogue avec Archipelago.",
         "en": "Firebringer92 releases the first versions of the KOTOR Archipelago Randomizer on September 4, 2026. The mod, limited to the Steam version on Windows, rewrites game files and relies on a custom extender and generated NWScript that talks to Archipelago."
-      }
-    },
-    {
-      "date": {
-        "fr": "Octobre 2026",
-        "en": "October 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 0.1.9 sort le 15 octobre 2026 ; c'est la plus récente au 23 octobre 2026 (9 versions publiées).",
-        "en": "Version 0.1.9 is released on October 15, 2026; it is the latest as of October 23, 2026 (9 versions released)."
       }
     }
   ],

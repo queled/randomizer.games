@@ -31,16 +31,16 @@
     },
     {
       "date": {
-        "fr": "Septembre 2026",
-        "en": "September 2026"
+        "fr": "Février 2026",
+        "en": "February 2026"
       },
       "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
+        "fr": "Le jeu complet",
+        "en": "The full game"
       },
       "text": {
-        "fr": "Le jeu complet arrive avec CVLoD apworld 1.0 le 13 février 2026. La version 2.0.2 sort le 14 septembre 2026 ; c'est la plus récente au 23 octobre 2026.",
-        "en": "The full game arrives with CVLoD apworld 1.0 on February 13, 2026. Version 2.0.2 comes out on September 14, 2026; it is the latest as of October 23, 2026."
+        "fr": "Le jeu complet arrive avec CVLoD apworld 1.0 le 13 février 2026.",
+        "en": "The full game arrives with CVLoD apworld 1.0 on February 13, 2026."
       }
     }
   ],

@@ -38,6 +38,20 @@
       }
     },
     {
+      "date": {
+        "fr": "Avril 2026",
+        "en": "April 2026"
+      },
+      "title": {
+        "fr": "BloodstainedAP",
+        "en": "BloodstainedAP"
+      },
+      "text": {
+        "fr": "vgfreak95 publie le 26 avril 2026 la version 1.0.0 de BloodstainedAP, un monde Archipelago pour le jeu.",
+        "en": "vgfreak95 releases version 1.0.0 of BloodstainedAP, an Archipelago world for the game, on April 26, 2026."
+      }
+    },
+    {
       "date": "2026",
       "title": {
         "fr": "Back to Black",
@@ -69,6 +83,10 @@
     {
       "label": "racetime.gg — Bloodstained Randomizer",
       "url": "https://racetime.gg/bsrotnr"
+    },
+    {
+      "label": "GitHub — vgfreak95/BloodstainedAP (releases)",
+      "url": "https://github.com/vgfreak95/BloodstainedAP/releases"
     }
   ]
 }

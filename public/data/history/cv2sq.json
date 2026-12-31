@@ -1,7 +1,7 @@
 {
   "intro": {
-    "fr": "Castlevania II: Simon's Quest a eu son premier randomizer en 2017 avec Deadly Curse d'abyssonym, puis CV2R, qui mélange objets, armes, fouets et reliques de Dracula, et dont la scène de courses n'a jamais été aussi active qu'en 2026.",
-    "en": "Castlevania II: Simon's Quest got its first randomizer in 2017 with abyssonym's Deadly Curse, then CV2R, which shuffles items, weapons, whips and Dracula's relics, and whose racing scene has never been as active as in 2026."
+    "fr": "Castlevania II: Simon's Quest a eu son premier randomizer en 2017 avec Deadly Curse d'abyssonym, puis CV2R, qui mélange objets, armes, fouets et reliques de Dracula, et dont la scène de courses n'a jamais été aussi active qu'en 2026. Il se joue aussi en multiworld Archipelago depuis 2026.",
+    "en": "Castlevania II: Simon's Quest got its first randomizer in 2017 with abyssonym's Deadly Curse, then CV2R, which shuffles items, weapons, whips and Dracula's relics, and whose racing scene has never been as active as in 2026. It has also been playable in an Archipelago multiworld since 2026."
   },
   "events": [
     {
@@ -47,6 +47,20 @@
         "fr": "Les premières courses recensées sur ce site ont lieu en décembre 2020 sur racetime.gg. Le site du randomizer est aujourd'hui cv2r.kaelari.tech, et ce site recense déjà 90 courses en 2026, un record.",
         "en": "The first races listed on this site take place in December 2020 on racetime.gg. The randomizer's site is now cv2r.kaelari.tech, and this site already counts 90 races in 2026, a record."
       }
+    },
+    {
+      "date": {
+        "fr": "Novembre 2026",
+        "en": "November 2026"
+      },
+      "title": {
+        "fr": "Castlevania II Archipelago",
+        "en": "Castlevania II Archipelago"
+      },
+      "text": {
+        "fr": "PinkSwitch publie le 21 novembre 2026 la version 1.0 de son APWorld Castlevania II: Simon's Quest, dans le dépôt PinkSwitch/Archipelago : une sauvegarde remplace le mot de passe et il n'y a plus de game over.",
+        "en": "PinkSwitch releases version 1.0 of the Castlevania II: Simon's Quest APWorld on November 21, 2026, in the PinkSwitch/Archipelago repository: a save system replaces the password and there is no more game over."
+      }
     }
   ],
   "sources": [
@@ -65,6 +79,10 @@
     {
       "label": "racetime.gg — CV2R",
       "url": "https://racetime.gg/cv2r"
+    },
+    {
+      "label": "GitHub — PinkSwitch/Archipelago (releases)",
+      "url": "https://github.com/PinkSwitch/Archipelago/releases"
     }
   ]
 }

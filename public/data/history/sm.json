@@ -80,6 +80,20 @@
         "fr": "Les courses de randomizer Super Metroid recensées sur ce site passent de 275 en 2021 à 2 695 en 2025, et dépassent déjà 3 200 en 2026. Map Rando a ses tournois : le Mentor Tournament 2026 (35 joueurs) et un tournoi en Bo3 « Ammo Balanced » (16 joueurs).",
         "en": "Super Metroid randomizer races listed on this site go from 275 in 2021 to 2,695 in 2025, and already exceed 3,200 in 2026. Map Rando has its own tournaments: the 2026 Mentor Tournament (35 players) and an \"Ammo Balanced\" Bo3 tournament (16 players)."
       }
+    },
+    {
+      "date": {
+        "fr": "Novembre 2026",
+        "en": "November 2026"
+      },
+      "title": {
+        "fr": "SMZ3 Universe",
+        "en": "SMZ3 Universe"
+      },
+      "text": {
+        "fr": "doctor-utsugi publie le 28 novembre 2026 la première version de SMZ3 Universe, un randomizer de Super Metroid et d'A Link to the Past pour l'AYN Thor, la Nintendo 3DS et le PC.",
+        "en": "doctor-utsugi releases the first version of SMZ3 Universe on November 28, 2026, a Super Metroid and A Link to the Past randomizer for the AYN Thor, the Nintendo 3DS and PC."
+      }
     }
   ],
   "sources": [
@@ -110,6 +124,10 @@
     {
       "label": "racetime.gg — Super Metroid Randomizer",
       "url": "https://racetime.gg/smr"
+    },
+    {
+      "label": "GitHub — doctor-utsugi/smz3-universe",
+      "url": "https://github.com/doctor-utsugi/smz3-universe"
     }
   ]
 }

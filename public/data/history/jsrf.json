@@ -1,7 +1,7 @@
 {
   "intro": {
-    "fr": "Jet Set Radio Future a un randomizer, un exécutable modifié partagé sur Discord en 2020.",
-    "en": "Jet Set Radio Future has a randomizer, a modified executable shared on Discord in 2020."
+    "fr": "Jet Set Radio Future a un randomizer, un exécutable modifié partagé sur Discord en 2020, et se joue en multiworld Archipelago depuis novembre 2026.",
+    "en": "Jet Set Radio Future has a randomizer, a modified executable shared on Discord in 2020, and has been playable in an Archipelago multiworld since November 2026."
   },
   "events": [
     {
@@ -28,6 +28,20 @@
         "fr": "fusecv partage sur Discord un exécutable randomisé du jeu : la documentation d'une première version date de septembre 2020, la version recensée par rando-list d'octobre 2020.",
         "en": "fusecv shares a randomized executable of the game on Discord: documentation for a first version dates from September 2020, the version listed by rando-list from October 2020."
       }
+    },
+    {
+      "date": {
+        "fr": "Novembre 2026",
+        "en": "November 2026"
+      },
+      "title": {
+        "fr": "JSRF Archipelago",
+        "en": "JSRF Archipelago"
+      },
+      "text": {
+        "fr": "rvanmatre50 publie le 20 novembre 2026 la première version de JSRF Archipelago, un randomizer multiworld Archipelago de Jet Set Radio Future qui se joue sur JSRF Unleashed.",
+        "en": "rvanmatre50 releases the first version of JSRF Archipelago on November 20, 2026, an Archipelago multiworld randomizer for Jet Set Radio Future played on JSRF Unleashed."
+      }
     }
   ],
   "sources": [
@@ -38,6 +52,10 @@
     {
       "label": "rando-list — Jet Set Radio",
       "url": "https://github.com/video-game-randomizers/rando-list/blob/main/src/series/Jet_Set_Radio.yml"
+    },
+    {
+      "label": "GitHub — rvanmatre50/JSRF-Archipelago-Randomizer (releases)",
+      "url": "https://github.com/rvanmatre50/JSRF-Archipelago-Randomizer/releases"
     }
   ]
 }

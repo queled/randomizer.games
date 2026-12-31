@@ -25,8 +25,8 @@
         "en": "First release"
       },
       "text": {
-        "fr": "Publication de la version Dota_2_Release, seule version au nom du jeu sur ce dépôt au 21 octobre 2026.",
-        "en": "Version Dota_2_Release is released, the only one named after the game on this repository as of October 21, 2026."
+        "fr": "Publication de la première version, Dota_2_Release, suivie de la v0.1.0 le 2 novembre 2026, qui ajoute les mini-jeux de CrownFall, chacun débloqué par son propre objet.",
+        "en": "The first version, Dota_2_Release, is published, followed by v0.1.0 on November 2, 2026, which adds the CrownFall minigames, each unlocked by its own item."
       }
     },
     {

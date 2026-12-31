@@ -28,6 +28,20 @@
         "fr": "DeDeDeK publie le 17 juin 2025 la version 0.0.1 de KARchipelago, jouable en multiworld ou seul, avec un pack PopTracker.",
         "en": "DeDeDeK releases KARchipelago 0.0.1, playable in a multiworld or solo, with a PopTracker pack on June 17, 2025."
       }
+    },
+    {
+      "date": {
+        "fr": "Octobre 2026",
+        "en": "October 2026"
+      },
+      "title": {
+        "fr": "Les versions 1.x",
+        "en": "The 1.x versions"
+      },
+      "text": {
+        "fr": "La 1.0.0-TEST du 12 juin 2026 ouvre la série 1.x ; la version 1.3.0 sort le 29 octobre 2026 avec les dernières vérifications de la liste Archipelago, l'accès aux courses du Top Ride aligné sur celui de l'Air Ride, la prise en charge des arguments du lanceur et des liens de webhost.",
+        "en": "The 1.0.0-TEST of June 12, 2026 opens the 1.x series; version 1.3.0 is released on October 29, 2026 with the remaining Archipelago checklist checks, Top Ride course gating matched to Air Ride's, and support for launcher arguments and webhost links."
+      }
     }
   ],
   "sources": [

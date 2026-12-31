@@ -25,6 +25,20 @@
         "fr": "Les premières courses recensées sur ce site ont lieu en octobre 2023 sur racetime.gg, et 2024 en compte 14.",
         "en": "The first races listed on this site take place in October 2023 on racetime.gg, and 2024 counts 14."
       }
+    },
+    {
+      "date": {
+        "fr": "Décembre 2026",
+        "en": "December 2026"
+      },
+      "title": {
+        "fr": "Le premier tournoi",
+        "en": "The first tournament"
+      },
+      "text": {
+        "fr": "Le premier tournoi du randomizer, le Digimon World 3 Randomizer Tournament #1, démarre en décembre 2026 et se joue sur start.gg.",
+        "en": "The randomizer's first tournament, the Digimon World 3 Randomizer Tournament #1, starts in December 2026 and is played on start.gg."
+      }
     }
   ],
   "sources": [
@@ -35,6 +49,10 @@
     {
       "label": "racetime.gg — DMW3R",
       "url": "https://racetime.gg/dmw3r"
+    },
+    {
+      "label": "randomizer.games — Digimon World 3 Randomizer Tournament #1",
+      "url": "https://randomizer.games/tournaments/6b2798412fe1bc2b5e0051b3"
     }
   ]
 }

@@ -28,6 +28,20 @@
         "fr": "ZAPaDASH04 publie le 16 août 2025 l'alpha 0.1.1 de l'APWorld.",
         "en": "ZAPaDASH04 releases alpha 0.1.1 of the APWorld on August 16, 2025."
       }
+    },
+    {
+      "date": {
+        "fr": "Octobre 2026",
+        "en": "October 2026"
+      },
+      "title": {
+        "fr": "Version 1.0.0",
+        "en": "Version 1.0.0"
+      },
+      "text": {
+        "fr": "La version 1.0.0 sort le 31 octobre 2026 comme une réédition de l'APWorld : personnages et costumes deviennent des objets et des emplacements, les mini-kits peuvent être groupés par 1, 2, 5 ou 10, et la logique est réécrite avec le Rule Builder, compatible avec la commande /explain d'Universal Tracker.",
+        "en": "Version 1.0.0 is released on October 31, 2026 as a re-release of the APWorld: characters and suits become items and locations, minikits can be grouped in packs of 1, 2, 5 or 10, and the logic is rewritten with the Rule Builder, compatible with Universal Tracker's /explain command."
+      }
     }
   ],
   "sources": [

@@ -21,26 +21,26 @@
         "en": "June 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub imklubb/Archipelago-Toy-Story-2, qui héberge l'APWorld de Toy Story 2.",
-        "en": "The GitHub repository imklubb/Archipelago-Toy-Story-2, home of the Toy Story 2 APWorld, is created."
+        "fr": "Création du dépôt GitHub imklubb/Archipelago-Toy-Story-2, qui héberge l'APWorld de Toy Story 2, et publication de la première version, 1.0.0.",
+        "en": "The GitHub repository imklubb/Archipelago-Toy-Story-2, home of the Toy Story 2 APWorld, is created and the first version, 1.0.0, is released."
       }
     },
     {
       "date": {
-        "fr": "Juin 2026",
-        "en": "June 2026"
+        "fr": "Décembre 2026",
+        "en": "December 2026"
       },
       "title": {
-        "fr": "Première version",
-        "en": "First release"
+        "fr": "Version 4.0.0 : le jeu PC",
+        "en": "Version 4.0.0: the PC game"
       },
       "text": {
-        "fr": "Publication de la première version, 1.0.0.",
-        "en": "The first version, 1.0.0, is released."
+        "fr": "La version 4.0.0 sort le 3 décembre 2026 : Toy Story 2 sur PC peut jouer Archipelago grâce à ToyStory2AP, le plugin de cheeseandcereal, et la configuration change. Elle suit la 3.4.0 du 26 novembre 2026, qui permet de randomiser les « âmes » des personnages, ennemis, boss et serrures.",
+        "en": "Version 4.0.0 is released on December 3, 2026: Toy Story 2 on PC can play Archipelago through ToyStory2AP, cheeseandcereal's plugin, and the setup changes. It follows 3.4.0 of November 26, 2026, which lets the souls of characters, enemies, bosses and locks be randomized."
       }
     },
     {

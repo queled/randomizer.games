@@ -1,7 +1,7 @@
 {
   "intro": {
-    "fr": "Pokémon Noir 2 et Blanc 2 se randomisent notamment avec l'Universal Warp Randomizer, conçu à l'origine pour le streamer PointCrow.",
-    "en": "Pokémon Black 2 and White 2 are notably randomized with the Universal Warp Randomizer, originally made for streamer PointCrow."
+    "fr": "Pokémon Noir 2 et Blanc 2 se randomisent notamment avec l'Universal Warp Randomizer, conçu à l'origine pour le streamer PointCrow. Il se joue aussi en multiworld Archipelago depuis novembre 2026.",
+    "en": "Pokémon Black 2 and White 2 are notably randomized with the Universal Warp Randomizer, originally made for streamer PointCrow. It has also been playable in an Archipelago multiworld since November 2026."
   },
   "events": [
     {
@@ -13,6 +13,20 @@
       "text": {
         "fr": "Game Freak et Nintendo sortent Pokémon Noir 2 et Blanc 2 sur Nintendo DS en 2012.",
         "en": "Game Freak and Nintendo release Pokémon Black 2 and White 2 on the Nintendo DS in 2012."
+      }
+    },
+    {
+      "date": {
+        "fr": "Novembre 2026",
+        "en": "November 2026"
+      },
+      "title": {
+        "fr": "Pokémon Black 2 & White 2 Archipelago",
+        "en": "Pokémon Black 2 & White 2 Archipelago"
+      },
+      "text": {
+        "fr": "Voltar1a publie le 19 novembre 2026 la première version de son APWorld Archipelago pour Pokémon Noir 2 et Blanc 2.",
+        "en": "Voltar1a releases the first version of the Archipelago APWorld for Pokémon Black 2 and White 2 on November 19, 2026."
       }
     },
     {
@@ -34,6 +48,10 @@
     {
       "label": "Universal Warp Randomizer",
       "url": "https://warprandomizer.com/"
+    },
+    {
+      "label": "GitHub — Voltar1a/B2W2-Archipelago (releases)",
+      "url": "https://github.com/Voltar1a/B2W2-Archipelago/releases"
     }
   ]
 }

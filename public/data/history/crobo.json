@@ -60,12 +60,12 @@
         "en": "September 2026"
       },
       "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
+        "fr": "Version 1.0",
+        "en": "Version 1.0"
       },
       "text": {
-        "fr": "La version 1.0 sort le 21 septembre 2026 (6 versions publiées).",
-        "en": "Version 1.0 is released on September 21, 2026 (6 versions released)."
+        "fr": "La version 1.0 de Custom Robo AP sort le 21 septembre 2026.",
+        "en": "Version 1.0 of Custom Robo AP is released on September 21, 2026."
       }
     }
   ],

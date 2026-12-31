@@ -4,7 +4,6 @@ Disallow: /admin/
 # The pages load their content from /api/: crawlers must reach it to render them.
 # The API answers carry X-Robots-Tag: noindex, so they stay out of the results.
 Disallow: /api/admin/
-Disallow: /api/sync/
 Disallow: /api/search
 
 # AI crawlers that fetch tens of thousands of pages a day and bring no visitors.

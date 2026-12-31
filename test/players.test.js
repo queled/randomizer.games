@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { normalizePlayerName, buildAliasIndex, getCanonicalName, getAliases } = require('../helpers/player-aliases');
+const { normalizePlayerName, buildAliasIndex, getCanonicalName } = require('../helpers/player-aliases');
 const { buildPlayerRacesFilter } = require('../helpers/player-races-filter');
 
 test('normalizePlayerName ignores case, accents and extra spaces', () => {
@@ -18,9 +18,6 @@ test('alias index resolves aliases to the canonical name', () => {
   assert.equal(getCanonicalName(index, 'ALF'), 'Alpha');
   assert.equal(getCanonicalName(index, 'Bravo'), 'Bravo');
   assert.equal(getCanonicalName(index, 'Ghost'), 'Ghost');
-  // The canonical name itself is not an alias
-  assert.deepEqual(getAliases(index, 'alpha'), ['Alpha_FR', 'Alf']);
-  assert.deepEqual(getAliases(index, 'Bravo'), []);
   assert.equal(getCanonicalName(null, 'Alpha'), 'Alpha');
 });
 

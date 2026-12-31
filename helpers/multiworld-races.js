@@ -36,10 +36,6 @@ const ROOM_RE = /https?:\/\/(?:www\.)?archipelago\.gg\/(new_room|room)\/([A-Za-z
 const ROOM_API = 'https://archipelago.gg';
 const HTTP_HEADERS = { 'User-Agent': 'RandomizerWebsite/1.0' };
 
-function isMultiworldCategory(category) {
-  return MULTIWORLD_CATEGORIES.includes(String(category || '').toLowerCase().trim());
-}
-
 function categoryLabel(category) {
   return CATEGORY_LABELS[String(category || '').toLowerCase().trim()] || null;
 }
@@ -202,7 +198,6 @@ async function resolveMultiworldRaces({ Race, Game, all = false, log = () => {},
 module.exports = {
   MULTIWORLD_CATEGORIES,
   GOAL_GAMES,
-  isMultiworldCategory,
   categoryLabel,
   multiworldRaceName,
   gamesOfGoal,

@@ -23,7 +23,6 @@ function normalizePlayerName(name) {
  */
 function buildAliasIndex(players) {
   const canonicalByAlias = new Map();
-  const aliasesByCanonical = new Map();
 
   for (const player of players || []) {
     const canonical = player?.name;
@@ -34,12 +33,10 @@ function buildAliasIndex(players) {
       const aliasKey = normalizePlayerName(alias);
       if (!aliasKey || aliasKey === canonicalKey) continue;
       canonicalByAlias.set(aliasKey, canonical);
-      if (!aliasesByCanonical.has(canonicalKey)) aliasesByCanonical.set(canonicalKey, []);
-      aliasesByCanonical.get(canonicalKey).push(alias);
     }
   }
 
-  return { canonicalByAlias, aliasesByCanonical };
+  return { canonicalByAlias };
 }
 
 /**
@@ -60,17 +57,9 @@ function getCanonicalName(index, name) {
   return index?.canonicalByAlias.get(normalizePlayerName(name)) || name;
 }
 
-/**
- * Get all known aliases for a canonical name.
- */
-function getAliases(index, canonicalName) {
-  return index?.aliasesByCanonical.get(normalizePlayerName(canonicalName)) || [];
-}
-
 module.exports = {
   normalizePlayerName,
   buildAliasIndex,
   loadAliasIndex,
-  getCanonicalName,
-  getAliases
+  getCanonicalName
 };

@@ -46,13 +46,6 @@ const mediaLimiter = createRateLimiter(
   (req) => !isMediaRequest(req)
 );
 
-// Strict rate limiter for write operations - More lenient in development (100 req/hour vs 20 in prod)
-const strictLimiter = createRateLimiter(
-  60 * 60 * 1000,
-  isDevelopment ? 100 : 20,
-  'Too many requests to this endpoint, please try again later'
-);
-
 // Search rate limiter - More lenient in development (500 req/min vs 50 in prod)
 const searchLimiter = createRateLimiter(
   60 * 1000,
@@ -260,7 +253,6 @@ const setRelayedImageHeaders = (res) => {
 module.exports = {
   apiLimiter,
   mediaLimiter,
-  strictLimiter,
   searchLimiter,
   adminLoginLimiter,
   validatePagination,

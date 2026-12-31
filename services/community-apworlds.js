@@ -16,7 +16,6 @@ const zlib = require('zlib');
 const axios = require('axios');
 
 const SHEET_ID = '1iuzDTOAvdoNe8Ne8i461qGNucg5OuEoF-Ikqs8aUQZw';
-const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
 const TAB = 'Playable Worlds';
 const MIN_ROWS = 500;
 
@@ -158,4 +157,4 @@ async function fetchCommunityWorlds() {
   return worlds;
 }
 
-module.exports = { SHEET_URL, fetchCommunityWorlds, readSheet, unzip };
+module.exports = { fetchCommunityWorlds };

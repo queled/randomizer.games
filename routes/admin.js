@@ -430,34 +430,6 @@ router.post('/games/:id/merge', requireAdmin, async (req, res, next) => {
 });
 
 /**
- * PATCH /api/admin/games/:id
- * Partial update of a game
- */
-router.patch('/games/:id', requireAdmin, async (req, res, next) => {
-  try {
-    const updates = flattenObject(req.body);
-    
-    // Remove protected fields
-    delete updates._id;
-    delete updates.id;
-    
-    const game = await Game.findOneAndUpdate(
-      { id: req.params.id },
-      { $set: updates },
-      { returnDocument: 'after', runValidators: true }
-    );
-    
-    if (!game) {
-      return res.status(404).json({ error: 'Game not found' });
-    }
-    
-    res.json(game);
-  } catch (error) {
-    next(error);
-  }
-});
-
-/**
  * DELETE /api/admin/games/:id
  * Delete a game (soft delete by default)
  */
@@ -624,43 +596,6 @@ router.put('/games/:id/resources', requireAdmin, async (req, res, next) => {
 });
 
 /**
- * PATCH /api/admin/games/:id/resources/official-site
- * Update only the official site
- */
-router.patch('/games/:id/resources/official-site', requireAdmin, async (req, res, next) => {
-  try {
-    const { url, name, isArchipelago, isMultiworld } = req.body;
-    
-    if (!url) {
-      return res.status(400).json({ error: 'URL is required' });
-    }
-    
-    const game = await Game.findOneAndUpdate(
-      { id: req.params.id },
-      { 
-        $set: { 
-          'resources.officialSite': {
-            url,
-            name: name || 'Site officiel',
-            isArchipelago: isArchipelago || false,
-            isMultiworld: isMultiworld || false
-          }
-        } 
-      },
-      { returnDocument: 'after' }
-    );
-    
-    if (!game) {
-      return res.status(404).json({ error: 'Game not found' });
-    }
-    
-    res.json({ success: true, officialSite: game.resources?.officialSite });
-  } catch (error) {
-    next(error);
-  }
-});
-
-/**
  * POST /api/admin/games/:id/resources/trackers
  * Add a tracker
  */
@@ -787,69 +722,6 @@ router.delete('/games/:id/resources/guides/:index', requireAdmin, async (req, re
     await game.save();
     
     res.json({ success: true, guides: game.resources.guides });
-  } catch (error) {
-    next(error);
-  }
-});
-
-// ==================== INTEGRATIONS ====================
-
-/**
- * PATCH /api/admin/games/:id/integrations/racetime
- * Update racetime integration
- */
-router.patch('/games/:id/integrations/racetime', requireAdmin, async (req, res, next) => {
-  try {
-    const { enabled, gameSlug, gameName } = req.body;
-    
-    const updates = {};
-    if (enabled !== undefined) updates['integrations.racetime.enabled'] = enabled;
-    if (gameSlug !== undefined) updates['integrations.racetime.gameSlug'] = gameSlug;
-    if (gameName !== undefined) updates['integrations.racetime.gameName'] = gameName;
-    updates['integrations.racetime.confidence'] = 'manual';
-    
-    const game = await Game.findOneAndUpdate(
-      { id: req.params.id },
-      { $set: updates },
-      { returnDocument: 'after' }
-    );
-    
-    if (!game) {
-      return res.status(404).json({ error: 'Game not found' });
-    }
-    
-    res.json({ success: true, racetime: game.integrations?.racetime });
-  } catch (error) {
-    next(error);
-  }
-});
-
-/**
- * PATCH /api/admin/games/:id/integrations/rando-list
- * Update rando-list integration
- */
-router.patch('/games/:id/integrations/rando-list', requireAdmin, async (req, res, next) => {
-  try {
-    const { enabled, randomizerIdentifier, gameName, seriesFile } = req.body;
-    
-    const updates = {};
-    if (enabled !== undefined) updates['integrations.randoList.enabled'] = enabled;
-    if (randomizerIdentifier !== undefined) updates['integrations.randoList.randomizerIdentifier'] = randomizerIdentifier;
-    if (gameName !== undefined) updates['integrations.randoList.gameName'] = gameName;
-    if (seriesFile !== undefined) updates['integrations.randoList.seriesFile'] = seriesFile;
-    updates['integrations.randoList.confidence'] = 'manual';
-    
-    const game = await Game.findOneAndUpdate(
-      { id: req.params.id },
-      { $set: updates },
-      { returnDocument: 'after' }
-    );
-    
-    if (!game) {
-      return res.status(404).json({ error: 'Game not found' });
-    }
-    
-    res.json({ success: true, randoList: game.integrations?.randoList });
   } catch (error) {
     next(error);
   }

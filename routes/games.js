@@ -2,9 +2,7 @@ const express = require('express');
 const { whenConnected } = require('../config/database');
 const router = express.Router();
 const { Game } = require('../models');
-const { requireAdmin } = require('../middleware/admin-auth');
 const { coverIds, coverUrl, coverPublicUrl } = require('../helpers/game-covers');
-const { isDiscordUrl } = require('../helpers/official-site');
 const { visibleResources } = require('../helpers/game-resources');
 
 const GAMES_WITH_STATS_CACHE_TTL = 10 * 60 * 1000;
@@ -203,19 +201,6 @@ router.get('/:id', async (req, res, next) => {
     }
 
     res.json({ ...game.toJSON(), cover: coverUrl(game.id) });
-  } catch (error) {
-    next(error);
-  }
-});
-
-// Get game tournaments
-router.get('/:id/tournaments', async (req, res, next) => {
-  try {
-    const { Tournament } = require('../models');
-    const tournaments = await Tournament.find({ gameId: req.params.id })
-      .sort({ startDate: -1 });
-
-    res.json({ tournaments });
   } catch (error) {
     next(error);
   }
@@ -489,45 +474,6 @@ router.get('/:id/categories', async (req, res, next) => {
       recentRacesDays: RECENT_RACES_DAYS,
       unavailable
     });
-  } catch (error) {
-    next(error);
-  }
-});
-
-// Update game resources (admin)
-router.patch('/:id/resources', requireAdmin, async (req, res, next) => {
-  try {
-    const { officialSite, trackers, guides, other } = req.body;
-    
-    if (officialSite?.url && isDiscordUrl(officialSite.url)) {
-      return res.status(400).json({ error: 'A Discord link cannot be the official site' });
-    }
-    const updateData = {};
-    
-    if (officialSite !== undefined) {
-      updateData['resources.officialSite'] = officialSite;
-    }
-    if (trackers !== undefined) {
-      updateData['resources.trackers'] = trackers;
-    }
-    if (guides !== undefined) {
-      updateData['resources.guides'] = guides;
-    }
-    if (other !== undefined) {
-      updateData['resources.other'] = other;
-    }
-    
-    const game = await Game.findOneAndUpdate(
-      { id: req.params.id },
-      { $set: updateData },
-      { returnDocument: 'after' }
-    );
-    
-    if (!game) {
-      return res.status(404).json({ error: 'Game not found' });
-    }
-    
-    res.json({ success: true, resources: game.resources });
   } catch (error) {
     next(error);
   }

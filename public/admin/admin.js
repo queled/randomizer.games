@@ -2033,10 +2033,6 @@ const admin = {
     }
   },
 
-  async editSite(index) {
-    this.openResourceModal('site', index);
-  },
-
   async editOfficialSiteTitle() {
     const officialSite = this.currentGame?.resources?.officialSite;
     if (!officialSite?.url) {
@@ -2067,41 +2063,6 @@ const admin = {
     }
   },
   
-  async saveOfficialSite() {
-    const url = document.getElementById('official-site-url').value.trim();
-    const name = document.getElementById('official-site-name').value.trim();
-    const isArchipelago = document.getElementById('official-site-archipelago').checked;
-    
-    if (!url) {
-      this.showToast('URL requise', 'error');
-      return;
-    }
-    
-    try {
-      const response = await fetch(`/api/admin/games/${this.currentGame.id}/resources/official-site`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${this.token}`
-        },
-        body: JSON.stringify({ url, name: name || 'Site officiel', isArchipelago })
-      });
-      
-      if (!response.ok) throw new Error('Failed to save');
-      
-      this.showToast('Site officiel enregistré', 'success');
-      this.loadGameResources(this.currentGame.id);
-      
-      // Clear form
-      document.getElementById('official-site-url').value = '';
-      document.getElementById('official-site-name').value = '';
-      document.getElementById('official-site-archipelago').checked = false;
-      
-    } catch (error) {
-      this.showToast('Erreur lors de l\'enregistrement', 'error');
-    }
-  },
-  
   async removeOfficialSite() {
     if (!confirm('Supprimer le site officiel ?')) return;
     
@@ -2128,34 +2089,6 @@ const admin = {
     }
   },
   
-  async setAsOfficialSite(siteIndex) {
-    const site = this.currentGame.resources.sites[siteIndex];
-    if (!site) return;
-    
-    try {
-      const response = await fetch(`/api/admin/games/${this.currentGame.id}/resources/official-site`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${this.token}`
-        },
-        body: JSON.stringify({ 
-          url: site.url, 
-          name: site.name || 'Site officiel', 
-          isArchipelago: site.isArchipelago || false 
-        })
-      });
-      
-      if (!response.ok) throw new Error('Failed to set');
-      
-      this.showToast('Site officiel défini', 'success');
-      this.loadGameResources(this.currentGame.id);
-      
-    } catch (error) {
-      this.showToast('Erreur', 'error');
-    }
-  },
-
   async removeSite(index) {
     if (!confirm('Supprimer ce site ?')) return;
 
@@ -2233,10 +2166,6 @@ const admin = {
     }
   },
 
-  async editTracker(index) {
-    this.openResourceModal('tracker', index);
-  },
-  
   async addGuide() {
     const url = document.getElementById('guide-url').value.trim();
     const name = document.getElementById('guide-name').value.trim();
@@ -2290,10 +2219,6 @@ const admin = {
     } catch (error) {
       this.showToast('Erreur lors de la suppression', 'error');
     }
-  },
-
-  async editGuide(index) {
-    this.openResourceModal('guide', index);
   },
 
   async addOtherLink() {
@@ -2363,10 +2288,6 @@ const admin = {
     }
   },
 
-  async editOtherLink(index) {
-    this.openResourceModal('other', index);
-  },
-  
   // ==================== MERGE GAMES ====================
   
   showMergeGameModal(gameId) {

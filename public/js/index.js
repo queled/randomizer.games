@@ -1,7 +1,6 @@
 // Homepage logic
 let gamesById = {};
 let gamesBySlug = {};
-const playersCache = {};
 
 // Parse ISO 8601 duration (PT1H23M45S) to milliseconds
 function parseISODuration(str) {

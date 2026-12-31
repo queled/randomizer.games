@@ -102,29 +102,6 @@ class RacetimeAPI {
   }
 
   /**
-   * Search races by tournament name in info field
-   */
-  async searchTournamentRaces(category, tournamentName) {
-    const races = [];
-    let page = 1;
-    let hasNext = true;
-
-    while (hasNext && page <= 10) { // Limit to 10 pages
-      const result = await this.getPastRaces(category, page);
-      
-      const tournamentRaces = result.races.filter(race => 
-        race.info && race.info.toLowerCase().includes(tournamentName.toLowerCase())
-      );
-      
-      races.push(...tournamentRaces);
-      hasNext = result.hasNext;
-      page++;
-    }
-
-    return races;
-  }
-
-  /**
    * Format race data
    */
   formatRace(race) {
@@ -218,37 +195,6 @@ class RacetimeAPI {
       return response.data;
     } catch (error) {
       console.error(`Error fetching leaderboard for ${category}:`, error.message);
-      throw error;
-    }
-  }
-
-  /**
-   * Get all available game categories on racetime.gg
-   * @returns {Promise<Array>} List of game categories
-   */
-  async getAllCategories() {
-    try {
-      const response = await axios.get(`${this.baseURL}/races/data`);
-      const categories = new Map();
-      
-      // Extract unique categories from races
-      if (response.data?.races) {
-        for (const race of response.data.races) {
-          if (race.category && !categories.has(race.category.slug)) {
-            categories.set(race.category.slug, {
-              slug: race.category.slug,
-              name: race.category.name,
-              shortName: race.category.short_name,
-              url: race.category.url,
-              image: race.category.image
-            });
-          }
-        }
-      }
-      
-      return Array.from(categories.values());
-    } catch (error) {
-      console.error('Error fetching racetime categories:', error.message);
       throw error;
     }
   }

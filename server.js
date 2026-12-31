@@ -349,7 +349,6 @@ app.use('/api/games', require('./routes/games'));
 app.use('/api/tournaments', require('./routes/tournaments'));
 app.use('/api/runs', require('./routes/runs'));
 app.use('/api/players', require('./routes/players'));
-app.use('/api/sync', require('./routes/sync'));
 app.use('/api/racetime', require('./routes/racetime'));
 app.use('/api/avatar', require('./routes/avatar'));
 app.use('/api/streams', require('./routes/streams'));

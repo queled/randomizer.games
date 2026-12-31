@@ -1,7 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const {
-  isMultiworldCategory,
   gamesOfGoal,
   roomLinks,
   buildWorldIndex,
@@ -19,12 +18,6 @@ const GAMES = [
   { id: 'gamma', integrations: { apworld: { gameNames: ['Shared Name'] } } },
   { id: 'delta', integrations: { apworld: { gameNames: ['Shared Name'] } } }
 ];
-
-test('only the multi-game categories are multiworld', () => {
-  assert.strictEqual(isMultiworldCategory('archipelago'), true);
-  assert.strictEqual(isMultiworldCategory('Archipelago '), true);
-  assert.strictEqual(isMultiworldCategory('alttpr'), false);
-});
 
 test('a racetime goal names its games, whatever its case and trailing spaces', () => {
   assert.deepStrictEqual(gamesOfGoal('archipelago', 'Kill Ganon (A Link to the Past)\r'), ['alttp']);

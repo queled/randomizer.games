@@ -9,16 +9,6 @@ const API = {
     return response.json();
   },
 
-  async getGame(id) {
-    const response = await fetch(`${API_BASE_URL}/games/${id}`);
-    return response.json();
-  },
-
-  async getGameTournaments(id) {
-    const response = await fetch(`${API_BASE_URL}/games/${id}/tournaments`);
-    return response.json();
-  },
-
   // Tournaments
   async getTournaments(params = {}) {
     const queryString = new URLSearchParams(params).toString();
@@ -26,57 +16,10 @@ const API = {
     return response.json();
   },
 
-  async getTournament(id) {
-    const response = await fetch(`${API_BASE_URL}/tournaments/${id}`);
-    return response.json();
-  },
-
-  async getTournamentMatches(id) {
-    const response = await fetch(`${API_BASE_URL}/tournaments/${id}/matches`);
-    return response.json();
-  },
-
-  async getTournamentRaces(id) {
-    const response = await fetch(`${API_BASE_URL}/tournaments/${id}/races`);
-    return response.json();
-  },
-
   // Runs/Races
   async getRaces(params = {}) {
     const queryString = new URLSearchParams(params).toString();
     const response = await fetch(`${API_BASE_URL}/runs?${queryString}`);
-    return response.json();
-  },
-
-  async getRace(id) {
-    const response = await fetch(`${API_BASE_URL}/runs/${id}`);
-    return response.json();
-  },
-
-  // Players
-  async getPlayers(params = {}) {
-    const queryString = new URLSearchParams(params).toString();
-    const response = await fetch(`${API_BASE_URL}/players?${queryString}`);
-    return response.json();
-  },
-
-  async getPlayer(id) {
-    const response = await fetch(`${API_BASE_URL}/players/${id}`);
-    return response.json();
-  },
-
-  async getPlayerRaces(id) {
-    const response = await fetch(`${API_BASE_URL}/players/${id}/races`);
-    return response.json();
-  },
-
-  // Sync
-  async syncTournament(challongeId, gameId) {
-    const response = await fetch(`${API_BASE_URL}/sync/tournament/${challongeId}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ gameId })
-    });
     return response.json();
   }
 };

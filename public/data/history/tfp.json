@@ -21,12 +21,12 @@
         "en": "October 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub captpurpleheart/tsfp-archipelago, qui héberge l'APWorld de TimeSplitters: Future Perfect.",
-        "en": "The GitHub repository captpurpleheart/tsfp-archipelago, home of the TimeSplitters: Future Perfect APWorld, is created."
+        "fr": "Création du dépôt GitHub captpurpleheart/tsfp-archipelago, qui héberge l'APWorld de TimeSplitters: Future Perfect, et publication de la première version, v1.0.0.",
+        "en": "The GitHub repository captpurpleheart/tsfp-archipelago, home of the TimeSplitters: Future Perfect APWorld, is created, and the first version, v1.0.0, is released."
       }
     },
     {
@@ -35,12 +35,12 @@
         "en": "October 2026"
       },
       "title": {
-        "fr": "Première version",
-        "en": "First release"
+        "fr": "TSFP-AP",
+        "en": "TSFP-AP"
       },
       "text": {
-        "fr": "Publication de la première version, v1.0.0.",
-        "en": "The first version, v1.0.0, is released."
+        "fr": "Str8UpWHITE64 publie le 8 octobre 2026 la version 1.0.0 de TSFP-AP, un autre monde Archipelago pour TimeSplitters: Future Perfect.",
+        "en": "Str8UpWHITE64 releases version 1.0.0 of TSFP-AP on October 8, 2026, another Archipelago world for TimeSplitters: Future Perfect."
       }
     },
     {
@@ -74,6 +74,10 @@
     {
       "label": "Archipelago — spécification des APWorlds",
       "url": "https://github.com/ArchipelagoMW/Archipelago/blob/main/docs/apworld%20specification.md"
+    },
+    {
+      "label": "GitHub — Str8UpWHITE64/TSFP-AP (releases)",
+      "url": "https://github.com/Str8UpWHITE64/TSFP-AP/releases"
     }
   ]
 }

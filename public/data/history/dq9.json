@@ -28,6 +28,20 @@
         "fr": "L'équipe DQIX publie le 9 avril 2026 la version 0.0.6 de son APWorld.",
         "en": "The DQIX team releases version 0.0.6 of its APWorld on April 9, 2026."
       }
+    },
+    {
+      "date": {
+        "fr": "Septembre 2026",
+        "en": "September 2026"
+      },
+      "title": {
+        "fr": "DQIX-RANDOMIZER",
+        "en": "DQIX-RANDOMIZER"
+      },
+      "text": {
+        "fr": "L'équipe DQIX publie le 10 septembre 2026 la version 1.0 de DQIX-RANDOMIZER, un randomizer pour le jeu.",
+        "en": "The DQIX team releases version 1.0 of DQIX-RANDOMIZER on September 10, 2026, a randomizer for the game."
+      }
     }
   ],
   "sources": [
@@ -42,6 +56,10 @@
     {
       "label": "GitHub — DQIX/ArchipelagoDQIX (releases)",
       "url": "https://github.com/DQIX/ArchipelagoDQIX/releases"
+    },
+    {
+      "label": "GitHub — DQIX/DQIX-RANDOMIZER (releases)",
+      "url": "https://github.com/DQIX/DQIX-RANDOMIZER/releases"
     }
   ]
 }

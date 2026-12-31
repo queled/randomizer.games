@@ -31,6 +31,20 @@
     },
     {
       "date": {
+        "fr": "Octobre 2026",
+        "en": "October 2026"
+      },
+      "title": {
+        "fr": "Zuma Deluxe Level Shuffler",
+        "en": "Zuma Deluxe Level Shuffler"
+      },
+      "text": {
+        "fr": "LYJ publie le 30 octobre 2026 sur ModWorkshop le Zuma Deluxe Level Shuffler, un outil qui mélange tous les niveaux du mode Aventure.",
+        "en": "LYJ publishes the Zuma Deluxe Level Shuffler on ModWorkshop on October 30, 2026, a tool that shuffles all the Adventure levels."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -60,6 +74,10 @@
     {
       "label": "Archipelago — spécification des APWorlds",
       "url": "https://github.com/ArchipelagoMW/Archipelago/blob/main/docs/apworld%20specification.md"
+    },
+    {
+      "label": "ModWorkshop — Zuma Deluxe Level Shuffler",
+      "url": "https://modworkshop.net/mod/59800"
     }
   ]
 }

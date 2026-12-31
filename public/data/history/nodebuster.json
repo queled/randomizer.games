@@ -31,6 +31,20 @@
     },
     {
       "date": {
+        "fr": "Mai 2026",
+        "en": "May 2026"
+      },
+      "title": {
+        "fr": "Un second monde Archipelago",
+        "en": "A second Archipelago world"
+      },
+      "text": {
+        "fr": "AzuriCaelum2 publie dès le 14 mai 2026 la version 0.1.4 de Archipelago-Nodebuster, un second monde Archipelago pour le jeu.",
+        "en": "AzuriCaelum2 releases version 0.1.4 of Archipelago-Nodebuster on May 14, 2026, a second Archipelago world for the game."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -60,6 +74,10 @@
     {
       "label": "Archipelago — spécification des APWorlds",
       "url": "https://github.com/ArchipelagoMW/Archipelago/blob/main/docs/apworld%20specification.md"
+    },
+    {
+      "label": "GitHub — AzuriCaelum2/Archipelago-Nodebuster (releases)",
+      "url": "https://github.com/AzuriCaelum2/Archipelago-Nodebuster/releases"
     }
   ]
 }

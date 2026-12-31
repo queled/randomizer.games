@@ -21,12 +21,12 @@
         "en": "October 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub captpurpleheart/ts2-archipelago, qui héberge l'APWorld de Timesplitters 2.",
-        "en": "The GitHub repository captpurpleheart/ts2-archipelago, home of the Timesplitters 2 APWorld, is created."
+        "fr": "Création du dépôt GitHub captpurpleheart/ts2-archipelago, qui héberge l'APWorld de Timesplitters 2, et publication de la première version, v1.0.0.",
+        "en": "The GitHub repository captpurpleheart/ts2-archipelago, home of the Timesplitters 2 APWorld, is created, and the first version, v1.0.0, is released."
       }
     },
     {
@@ -35,12 +35,12 @@
         "en": "October 2026"
       },
       "title": {
-        "fr": "Première version",
-        "en": "First release"
+        "fr": "TS2-AP",
+        "en": "TS2-AP"
       },
       "text": {
-        "fr": "Publication de la première version, v1.0.0.",
-        "en": "The first version, v1.0.0, is released."
+        "fr": "Str8UpWHITE64 publie le 8 octobre 2026 la version 1.0.0 de TS2-AP, un autre monde Archipelago pour Timesplitters 2.",
+        "en": "Str8UpWHITE64 releases version 1.0.0 of TS2-AP on October 8, 2026, another Archipelago world for Timesplitters 2."
       }
     },
     {
@@ -74,6 +74,10 @@
     {
       "label": "Archipelago — spécification des APWorlds",
       "url": "https://github.com/ArchipelagoMW/Archipelago/blob/main/docs/apworld%20specification.md"
+    },
+    {
+      "label": "GitHub — Str8UpWHITE64/TS2-AP (releases)",
+      "url": "https://github.com/Str8UpWHITE64/TS2-AP/releases"
     }
   ]
 }

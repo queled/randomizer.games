@@ -45,6 +45,20 @@
     },
     {
       "date": {
+        "fr": "Août 2019",
+        "en": "August 2019"
+      },
+      "title": {
+        "fr": "Armes d'ennemis aléatoires",
+        "en": "Random enemy weapons"
+      },
+      "text": {
+        "fr": "Le mod Randomized Enemy Weapons (With Vanilla Style Weapon Mods) est publié sur Nexus Mods en version 1.0.0 le 4 août 2019.",
+        "en": "The Randomized Enemy Weapons (With Vanilla Style Weapon Mods) mod is published on Nexus Mods in version 1.0.0 on August 4, 2019."
+      }
+    },
+    {
+      "date": {
         "fr": "Mars 2022",
         "en": "March 2022"
       },
@@ -104,6 +118,10 @@
     {
       "label": "Nexus Mods — Crazy's Armor Overhaul and Stat Randomizer",
       "url": "https://www.nexusmods.com/fallout4/mods/69102"
+    },
+    {
+      "label": "Nexus Mods — Randomized Enemy Weapons",
+      "url": "https://www.nexusmods.com/fallout4/mods/40446"
     }
   ]
 }

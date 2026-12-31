@@ -17,6 +17,20 @@
     },
     {
       "date": {
+        "fr": "Mai 2025",
+        "en": "May 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "TheLX5 publie le 3 mai 2025 la version 1.0.0 de son monde Archipelago pour Donkey Kong Country, dans son dépôt Archipelago.",
+        "en": "TheLX5 releases version 1.0.0 of its Archipelago world for Donkey Kong Country on May 3, 2025, in its Archipelago repository."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -34,6 +48,10 @@
     {
       "label": "Multiworld — Donkey Kong Country",
       "url": "https://multiworld.gg/games/Donkey%20Kong%20Country/info/en"
+    },
+    {
+      "label": "GitHub — TheLX5/Archipelago (releases)",
+      "url": "https://github.com/TheLX5/Archipelago/releases"
     }
   ]
 }

@@ -17,6 +17,20 @@
     },
     {
       "date": {
+        "fr": "Janvier 2026",
+        "en": "January 2026"
+      },
+      "title": {
+        "fr": "Deux mods Archipelago",
+        "en": "Two Archipelago mods"
+      },
+      "text": {
+        "fr": "Stuff691734 publie le 28 janvier 2026 la version 1.0 de ModdedMCArchipelago, pour Minecraft avec modpacks. Le 20 août 2026, threecrowsinatrenchcrowt publie la version 1.2.0 de MinecraftFabricAPWorld, pour Fabric.",
+        "en": "Stuff691734 releases version 1.0 of ModdedMCArchipelago on January 28, 2026, for Minecraft with modpacks. On August 20, 2026, threecrowsinatrenchcrowt releases version 1.2.0 of MinecraftFabricAPWorld, for Fabric."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -34,6 +48,14 @@
     {
       "label": "Multiworld — Minecraft",
       "url": "https://multiworld.gg/games/Minecraft/info/en"
+    },
+    {
+      "label": "GitHub — Stuff691734/ModdedMCArchipelago (releases)",
+      "url": "https://github.com/Stuff691734/ModdedMCArchipelago/releases"
+    },
+    {
+      "label": "GitHub — threecrowsinatrenchcrowt/MinecraftFabricAPWorld (releases)",
+      "url": "https://github.com/threecrowsinatrenchcrowt/MinecraftFabricAPWorld/releases"
     }
   ]
 }

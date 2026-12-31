@@ -16,6 +16,17 @@
       }
     },
     {
+      "date": "2021",
+      "title": {
+        "fr": "Hades Randomizer Mod",
+        "en": "Hades Randomizer Mod"
+      },
+      "text": {
+        "fr": "Le Hades Randomizer Mod de ZebraFish, publié sur Nexus Mods, sort en version 0.1 le 21 février 2021.",
+        "en": "ZebraFish's Hades Randomizer Mod, published on Nexus Mods, is released in version 0.1 on February 21, 2021."
+      }
+    },
+    {
       "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
@@ -34,6 +45,10 @@
     {
       "label": "Multiworld — Hades",
       "url": "https://multiworld.gg/games/Hades/info/en"
+    },
+    {
+      "label": "Nexus Mods — Hades Randomizer Mod",
+      "url": "https://www.nexusmods.com/hades/mods/86"
     }
   ]
 }

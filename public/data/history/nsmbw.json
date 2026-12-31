@@ -17,6 +17,20 @@
     },
     {
       "date": {
+        "fr": "Mars 2026",
+        "en": "March 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Miiroun publie le 6 mars 2026 la première alpha (0.0.1) de Archipelago-NewSuperMarioBrosWii, un monde Archipelago pour le jeu.",
+        "en": "Miiroun releases the first alpha (0.0.1) of Archipelago-NewSuperMarioBrosWii on March 6, 2026, an Archipelago world for the game."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -34,6 +48,10 @@
     {
       "label": "NSMRW — New Super Mario Randomizer Wii",
       "url": "https://hbrohei.github.io/NSMRWii/"
+    },
+    {
+      "label": "GitHub — Miiroun/Archipelago-NewSuperMarioBrosWii (releases)",
+      "url": "https://github.com/Miiroun/Archipelago-NewSuperMarioBrosWii/releases"
     }
   ]
 }

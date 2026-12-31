@@ -17,6 +17,20 @@
     },
     {
       "date": {
+        "fr": "Mars 2024",
+        "en": "March 2024"
+      },
+      "title": {
+        "fr": "Un mod Archipelago",
+        "en": "An Archipelago mod"
+      },
+      "text": {
+        "fr": "Le « Lunacid Randomizer for Archipelago » est publié sur Nexus Mods : sa version 0.3.0 date du 29 mars 2024.",
+        "en": "The \"Lunacid Randomizer for Archipelago\" is published on Nexus Mods: its version 0.3.0 dates from March 29, 2024."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -34,6 +48,10 @@
     {
       "label": "Multiworld — Lunacid",
       "url": "https://multiworld.gg/games/Lunacid/info/en"
+    },
+    {
+      "label": "Nexus Mods — Lunacid Randomizer for Archipelago",
+      "url": "https://www.nexusmods.com/lunacid/mods/11"
     }
   ]
 }

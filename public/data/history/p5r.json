@@ -25,12 +25,30 @@
         "fr": "Le 23 mars 2024, Screenments publie sur GameBanana le Royal Randomizer pour la version PC : un script Python qui remplace les ennemis de presque toutes les rencontres par n'importe quel ennemi, en option avec le décor du combat. Il remercie ShrineFox, auteur du Persona Randomizer original qui couvrait déjà Persona 5.",
         "en": "On March 23, 2024, Screenments releases the Royal Randomizer for the PC version on GameBanana: a Python script that replaces the enemies in almost every encounter with any enemy, optionally with the battlefield too. It thanks ShrineFox, author of the original Persona Randomizer that already covered Persona 5."
       }
+    },
+    {
+      "date": {
+        "fr": "Mai 2025",
+        "en": "May 2025"
+      },
+      "title": {
+        "fr": "Un mod Archipelago",
+        "en": "An Archipelago mod"
+      },
+      "text": {
+        "fr": "Daphoa publie dès le 11 mai 2025 la version 0.1.1 de ArchipelagoP5RMod, un mod Archipelago pour le jeu.",
+        "en": "Daphoa releases version 0.1.1 of ArchipelagoP5RMod on May 11, 2025, an Archipelago mod for the game."
+      }
     }
   ],
   "sources": [
     {
       "label": "GameBanana — Royal Randomizer",
       "url": "https://gamebanana.com/mods/502477"
+    },
+    {
+      "label": "GitHub — Daphoa/ArchipelagoP5RMod (releases)",
+      "url": "https://github.com/Daphoa/ArchipelagoP5RMod/releases"
     }
   ]
 }

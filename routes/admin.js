@@ -1485,15 +1485,13 @@ router.get('/tournaments', requireAdmin, async (req, res, next) => {
       isStartgg: !!t.startggId,
       isChallonge: !!t.challongeId,
       participantsCount: t.participantsCount || 0,
-      matchesCount: t.startggId
-        ? (t.matches?.length || 0)
-        : (challongeCountMap.get(String(t._id)) || 0),
+      matchesCount: t.matches?.length || challongeCountMap.get(String(t._id)) || 0,
       coverage: coverage.get(String(t._id))
     }));
 
-    // "todo": played matches without races, or races attached to no match
+    // "todo": played matches without races, or races attached to no match, that can be linked here
     if (coverageFilter === 'todo') {
-      results = results.filter(t => t.coverage.status === 'partial' || t.coverage.orphanRaces > 0);
+      results = results.filter(t => !t.coverage.rebuilt && (t.coverage.status === 'partial' || t.coverage.orphanRaces > 0));
     } else if (['partial', 'complete', 'none'].includes(coverageFilter)) {
       results = results.filter(t => t.coverage.status === coverageFilter);
     }

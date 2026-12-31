@@ -21,26 +21,12 @@
         "en": "March 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub themasterzuku-debug/knd_apworld, qui héberge l'APWorld de Codename: Kids Next Door, Operation: VIDEOGAME.",
-        "en": "The GitHub repository themasterzuku-debug/knd_apworld, home of the Codename: Kids Next Door, Operation: VIDEOGAME APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Juin 2026",
-        "en": "June 2026"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, v1.",
-        "en": "The first version, v1, is released."
+        "fr": "Création du dépôt GitHub themasterzuku-debug/knd_apworld, qui héberge l'APWorld de Codename: Kids Next Door, Operation: VIDEOGAME, puis, en juin 2026, publication de la première version, v1.",
+        "en": "The GitHub repository themasterzuku-debug/knd_apworld, home of the Codename: Kids Next Door, Operation: VIDEOGAME APWorld, is created, and the first version, v1, is released in June 2026."
       }
     },
     {

@@ -21,26 +21,12 @@
         "en": "May 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub LucasRenaudineau/hytelago, qui héberge l'APWorld de Hytale.",
-        "en": "The GitHub repository LucasRenaudineau/hytelago, home of the Hytale APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Juin 2026",
-        "en": "June 2026"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, Hytelago 1.2.0.",
-        "en": "The first version, Hytelago 1.2.0, is released."
+        "fr": "Création du dépôt GitHub LucasRenaudineau/hytelago, qui héberge l'APWorld de Hytale, puis, en juin 2026, publication de la première version, Hytelago 1.2.0.",
+        "en": "The GitHub repository LucasRenaudineau/hytelago, home of the Hytale APWorld, is created, and the first version, Hytelago 1.2.0, is released in June 2026."
       }
     },
     {

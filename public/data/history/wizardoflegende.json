@@ -21,26 +21,12 @@
         "en": "September 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub Skelrin/WoLArchipelago, qui héberge l'APWorld de Wizard of Legende.",
-        "en": "The GitHub repository Skelrin/WoLArchipelago, home of the Wizard of Legende APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Septembre 2026",
-        "en": "September 2026"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, v0.2.0 (préversion).",
-        "en": "The first version, v0.2.0 (pre-release), is released."
+        "fr": "Création du dépôt GitHub Skelrin/WoLArchipelago, qui héberge l'APWorld de Wizard of Legende, et publication de la première version, v0.2.0 (préversion).",
+        "en": "The GitHub repository Skelrin/WoLArchipelago, home of the Wizard of Legende APWorld, is created and the first version, v0.2.0 (pre-release), is released."
       }
     },
     {

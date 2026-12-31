@@ -21,40 +21,12 @@
         "en": "March 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Du dépôt à la version 2.0",
+        "en": "From the repository to version 2.0"
       },
       "text": {
-        "fr": "Création du dépôt GitHub dlueben1/Slay-the-Spire-2-Archipelago, qui héberge l'APWorld de Slay the Spire 2.",
-        "en": "The GitHub repository dlueben1/Slay-the-Spire-2-Archipelago, home of the Slay the Spire 2 APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Mars 2026",
-        "en": "March 2026"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, Proof-of-Concept (préversion).",
-        "en": "The first version, Proof-of-Concept (pre-release), is released."
-      }
-    },
-    {
-      "date": {
-        "fr": "Octobre 2026",
-        "en": "October 2026"
-      },
-      "title": {
-        "fr": "Version 2.0",
-        "en": "Version 2.0"
-      },
-      "text": {
-        "fr": "La version 2.0.0 sort le 18 octobre 2026.",
-        "en": "Version 2.0.0 is released on October 18, 2026."
+        "fr": "Création du dépôt GitHub dlueben1/Slay-the-Spire-2-Archipelago, qui héberge l'APWorld de Slay the Spire 2, et publication de la première version, Proof-of-Concept (préversion). La version 2.0.0 sort le 18 octobre 2026.",
+        "en": "The GitHub repository dlueben1/Slay-the-Spire-2-Archipelago, home of the Slay the Spire 2 APWorld, is created and the first version, Proof-of-Concept (pre-release), is released. Version 2.0.0 is released on October 18, 2026."
       }
     },
     {

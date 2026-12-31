@@ -21,26 +21,12 @@
         "en": "August 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub chickentuna/Archipelago-Zoominoes, qui héberge l'APWorld de Zoominoes.",
-        "en": "The GitHub repository chickentuna/Archipelago-Zoominoes, home of the Zoominoes APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Août 2026",
-        "en": "August 2026"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, v0.1.0.",
-        "en": "The first version, v0.1.0, is released."
+        "fr": "Création du dépôt GitHub chickentuna/Archipelago-Zoominoes, qui héberge l'APWorld de Zoominoes, et publication de la première version, v0.1.0.",
+        "en": "The GitHub repository chickentuna/Archipelago-Zoominoes, home of the Zoominoes APWorld, is created and the first version, v0.1.0, is released."
       }
     },
     {

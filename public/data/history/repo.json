@@ -21,26 +21,12 @@
         "en": "May 2025"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub Automagic00/R.E.P.O.-Archipelago-Client-Mod, qui héberge l'APWorld de R.E.P.O.",
-        "en": "The GitHub repository Automagic00/R.E.P.O.-Archipelago-Client-Mod, home of the R.E.P.O APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Mai 2025",
-        "en": "May 2025"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, 0.0.1.",
-        "en": "The first version, 0.0.1, is released."
+        "fr": "Création du dépôt GitHub Automagic00/R.E.P.O.-Archipelago-Client-Mod, qui héberge l'APWorld de R.E.P.O, et publication de la première version, 0.0.1.",
+        "en": "The GitHub repository Automagic00/R.E.P.O.-Archipelago-Client-Mod, home of the R.E.P.O APWorld, is created and the first version, 0.0.1, is released."
       }
     },
     {

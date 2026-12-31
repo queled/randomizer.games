@@ -21,26 +21,12 @@
         "en": "September 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub ShackledMars261/mio-archipelago, qui héberge l'APWorld de MIO: Memories in Orbit.",
-        "en": "The GitHub repository ShackledMars261/mio-archipelago, home of the MIO: Memories in Orbit APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Octobre 2026",
-        "en": "October 2026"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, v0.0.1.",
-        "en": "The first version, v0.0.1, is released."
+        "fr": "Création du dépôt GitHub ShackledMars261/mio-archipelago, qui héberge l'APWorld de MIO: Memories in Orbit, puis, en octobre 2026, publication de la première version, v0.0.1.",
+        "en": "The GitHub repository ShackledMars261/mio-archipelago, home of the MIO: Memories in Orbit APWorld, is created, and the first version, v0.0.1, is released in October 2026."
       }
     },
     {

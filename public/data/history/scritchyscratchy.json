@@ -21,26 +21,12 @@
         "en": "July 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub ksteve35/ScritchyScratchyAP, qui héberge l'APWorld de Scritchy Scratchy.",
-        "en": "The GitHub repository ksteve35/ScritchyScratchyAP, home of the Scritchy Scratchy APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Juillet 2026",
-        "en": "July 2026"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, v0.1.0 (préversion).",
-        "en": "The first version, v0.1.0 (pre-release), is released."
+        "fr": "Création du dépôt GitHub ksteve35/ScritchyScratchyAP, qui héberge l'APWorld de Scritchy Scratchy, et publication de la première version, v0.1.0 (préversion).",
+        "en": "The GitHub repository ksteve35/ScritchyScratchyAP, home of the Scritchy Scratchy APWorld, is created and the first version, v0.1.0 (pre-release), is released."
       }
     },
     {

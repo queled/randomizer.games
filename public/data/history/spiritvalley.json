@@ -21,26 +21,12 @@
         "en": "September 2025"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub DotsofdarknessArchipelago/Spirit-Valley-Archipelago, qui héberge l'APWorld de Spirit Valley.",
-        "en": "The GitHub repository DotsofdarknessArchipelago/Spirit-Valley-Archipelago, home of the Spirit Valley APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Septembre 2025",
-        "en": "September 2025"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, V0.1.0.",
-        "en": "The first version, V0.1.0, is released."
+        "fr": "Création du dépôt GitHub DotsofdarknessArchipelago/Spirit-Valley-Archipelago, qui héberge l'APWorld de Spirit Valley, et publication de la première version, V0.1.0.",
+        "en": "The GitHub repository DotsofdarknessArchipelago/Spirit-Valley-Archipelago, home of the Spirit Valley APWorld, is created and the first version, V0.1.0, is released."
       }
     },
     {

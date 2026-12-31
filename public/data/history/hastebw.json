@@ -21,26 +21,12 @@
         "en": "April 2025"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub WritingHusky/haste_apworld, qui héberge l'APWorld de HASTE: Broken Worlds.",
-        "en": "The GitHub repository WritingHusky/haste_apworld, home of the HASTE: Broken Worlds APWorld, is created."
-      }
-    },
-    {
-      "date": {
-        "fr": "Avril 2025",
-        "en": "April 2025"
-      },
-      "title": {
-        "fr": "Première version",
-        "en": "First release"
-      },
-      "text": {
-        "fr": "Publication de la première version, v0.1.0.",
-        "en": "The first version, v0.1.0, is released."
+        "fr": "Création du dépôt GitHub WritingHusky/haste_apworld, qui héberge l'APWorld de HASTE: Broken Worlds, et publication de la première version, v0.1.0.",
+        "en": "The GitHub repository WritingHusky/haste_apworld, home of the HASTE: Broken Worlds APWorld, is created and the first version, v0.1.0, is released."
       }
     },
     {

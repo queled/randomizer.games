@@ -44,6 +44,7 @@ const { Game, Tournament, Race, Player } = require('../models');
 const scheduleSites = require('../services/schedule-sites');
 const racetime = require('../services/racetime');
 const { computeProvisionalRanks } = require('../helpers/provisional-ranks');
+const { releaseCancelledRooms } = require('../helpers/schedule-rooms');
 const {
   TIEBREAK_RE, kindOf, isElimination, tiebreakGroup, roundOf, seriesWinner, inferWalkovers, missingForfeits, orderBracket, pendingRounds
 } = require('../helpers/midos-event-matches');
@@ -572,6 +573,7 @@ async function syncEvent(key, config, { game, dryRun, verbose }) {
       }
     });
   }
+  await releaseCancelledRooms(tournament._id, Race);
   return tournament;
 }
 

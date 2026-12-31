@@ -9,7 +9,8 @@
  *   - `midosHouse.schedule`: upcoming races, replaced on each sync;
  *   - `midosHouse.pastRestreams`: played races that were restreamed, kept.
  * A race whose racetime.gg room the site gives with its start.gg set is
- * linked to that match, when it is not linked yet.
+ * linked to that match, when it is not linked yet; a room the site replaced
+ * (race played again in another one) leaves it.
  * Then finds the VOD of past restreams: the link Mido's House gives when it is
  * already a video, the Twitch past broadcast while Twitch keeps it, or a
  * highlight / upload whose title names both players. VODs Twitch has deleted
@@ -37,13 +38,11 @@ const twitchVods = require('../services/twitch-vods');
 const youtube = require('../services/youtube');
 const { applyAutoLinkProposals } = require('../services/tournament-autolink');
 const { normalizeName, titleFitsEvent } = require('../helpers/restream-titles');
+const { planRoomLinks, roomPath, SCHEDULE_LINK_CONFIDENCE } = require('../helpers/schedule-rooms');
 
 const REQUEST_DELAY_MS = 1000;
 // Twitch keeps past broadcasts at most 60 days
 const VOD_MAX_AGE_MS = 60 * 24 * 3600 * 1000;
-// A room the site gives with its start.gg set: below a link made by hand
-const MANUAL_LINK_CONFIDENCE = 999;
-const SCHEDULE_LINK_CONFIDENCE = 900;
 
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -161,33 +160,29 @@ async function findTournamentByBracket(ev) {
   return null;
 }
 
-const roomPath = url => String(url || '').replace(/^https:\/\/racetime\.gg/, '');
+const LINK_FIELDS = { startggSetId: 1, matchConfidence: 1, matchPlayers: 1, tournamentPhase: 1, tournamentPool: 1, tournamentRound: 1 };
 
 // Races the site gives with both their racetime.gg room and their start.gg set: linked to that
 // match outright (the auto-link only guesses from names and times). A race the auto-link put on
-// another match of the tournament moves; one linked by hand stays.
+// another match of the tournament moves, one linked by hand stays, and a room the site replaced
+// leaves its match and the tournament.
 async function linkRooms(tournamentId, races, { dryRun }, stats) {
   const given = races.filter(r => r.roomUrl && r.startggSetId);
   if (!given.length) return;
-  const stored = new Map((await Race.find({ url: { $in: given.map(r => roomPath(r.roomUrl)) } })
-    .select('url tournamentId startggSetId matchId matchConfidence').lean()).map(r => [r.url, r]));
-  const sameTournament = race => !race.tournamentId || String(race.tournamentId) === String(tournamentId);
-  const pending = [];
-  const moved = [];
-  for (const r of given) {
-    const race = stored.get(roomPath(r.roomUrl));
-    if (!race || race.matchId || !sameTournament(race)) continue;
-    if (!race.startggSetId) pending.push(r);
-    else if (String(race.startggSetId) !== String(r.startggSetId) && !(Number(race.matchConfidence) >= MANUAL_LINK_CONFIDENCE)) {
-      pending.push(r);
-      moved.push(race);
-    }
-  }
-  if (!pending.length) return;
+  const stored = await Race.find({
+    $or: [
+      { url: { $in: given.map(r => roomPath(r.roomUrl)) } },
+      { tournamentId, startggSetId: { $in: given.map(r => String(r.startggSetId)) }, matchConfidence: SCHEDULE_LINK_CONFIDENCE }
+    ]
+  }).select('url info status tournamentId startggSetId matchId matchConfidence').lean();
+  const { matches } = await Tournament.findById(tournamentId)
+    .select('matches.startggSetId matches.state matches.displayScore matches.raceUrl matches.raceUrls').lean();
+  const { pending, moved, replaced } = planRoomLinks({ races, stored, matches: matches || [], tournamentId });
+  if (!pending.length && !replaced.length) return;
 
   const tournament = await Tournament.findById(tournamentId).populate('game');
   const matchBySet = new Map((tournament.matches || []).map(m => [String(m.startggSetId), m]));
-  const proposals = pending.filter(r => matchBySet.has(String(r.startggSetId))).map(r => {
+  const proposals = pending.map(r => {
     const match = matchBySet.get(String(r.startggSetId));
     return {
       raceUrl: roomPath(r.roomUrl),
@@ -198,37 +193,38 @@ async function linkRooms(tournamentId, races, { dryRun }, stats) {
       gameNumber: r.game || null
     };
   });
-  const movedUrls = new Set(proposals.map(p => p.raceUrl));
-  const toMove = moved.filter(race => movedUrls.has(race.url));
-  if (!proposals.length) return;
-  const label = `${proposals.length} course(s) à rattacher à leur match par la room${toMove.length ? `, dont ${toMove.length} déplacée(s) d’un autre match` : ''}`;
+  const fromOther = moved.length ? `, dont ${moved.length} déplacée(s) d’un autre match` : '';
+  replaced.forEach(race => console.log(`      ♻️  ${race.url} (${race.status}) : remplacée sur le site, quitte le set ${race.startggSetId}`));
   if (dryRun) {
-    console.log(`      🔗 ${label}`);
-    toMove.forEach(race => console.log(`         ↪ ${race.url} : set ${race.startggSetId} → ${proposals.find(p => p.raceUrl === race.url).matchId}`));
+    console.log(`      🔗 ${proposals.length} course(s) à rattacher à leur match par la room${fromOther}`);
+    moved.forEach(race => console.log(`         ↪ ${race.url} : set ${race.startggSetId} → ${proposals.find(p => p.raceUrl === race.url).matchId}`));
     stats.roomsLinked += proposals.length;
-    stats.roomsMoved += toMove.length;
+    stats.roomsMoved += moved.length;
+    stats.roomsReplaced += replaced.length;
     return;
   }
 
-  // Off the match the auto-link chose, before linking to the right one
-  for (const race of toMove) {
+  // Off the match the auto-link chose, or the one played again, before linking the right room
+  for (const race of [...moved, ...replaced]) {
     const match = matchBySet.get(String(race.startggSetId));
     if (match) {
       match.raceUrls = (match.raceUrls || []).filter(url => url !== race.url);
       if (match.raceUrl === race.url) match.raceUrl = match.raceUrls[0] || null;
     }
-    await Race.updateOne({ url: race.url }, { $unset: { startggSetId: 1, matchConfidence: 1, matchPlayers: 1, tournamentPhase: 1, tournamentPool: 1, tournamentRound: 1 } });
+    // Left on the tournament without a match, a replaced room would show as a qualifier
+    await Race.updateOne({ url: race.url }, { $unset: replaced.includes(race) ? { ...LINK_FIELDS, tournamentId: 1 } : LINK_FIELDS });
   }
-  if (toMove.length) {
+  if (moved.length || replaced.length) {
     tournament.markModified('matches');
     await tournament.save();
   }
 
   const result = await applyAutoLinkProposals({ tournament, proposals, Race, Match });
-  console.log(`      🔗 ${result.linked}/${proposals.length} course(s) rattachée(s) à leur match par la room${toMove.length ? `, dont ${toMove.length} déplacée(s) d’un autre match` : ''}`);
+  console.log(`      🔗 ${result.linked}/${proposals.length} course(s) rattachée(s) à leur match par la room${fromOther}`);
   result.errors.slice(0, 5).forEach(error => console.log(`      ⚠️  ${error}`));
   stats.roomsLinked += result.linked;
-  stats.roomsMoved += toMove.length;
+  stats.roomsMoved += moved.length;
+  stats.roomsReplaced += replaced.length;
 }
 
 async function syncEvent(ev, { dryRun }, stats, syncedIds) {
@@ -551,7 +547,7 @@ async function main() {
   await connectDB();
 
   const homepageMode = !opts.events.length && !opts.archive;
-  const stats = { linked: 0, scheduled: 0, pastRestreams: 0, roomsLinked: 0, roomsMoved: 0, videoLinks: 0, vods: 0, highlights: 0, vodsGone: 0, cleared: 0, noStartgg: 0, notFound: 0, errors: 0 };
+  const stats = { linked: 0, scheduled: 0, pastRestreams: 0, roomsLinked: 0, roomsMoved: 0, roomsReplaced: 0, videoLinks: 0, vods: 0, highlights: 0, vodsGone: 0, cleared: 0, noStartgg: 0, notFound: 0, errors: 0 };
   const syncedIds = [];
   const failedEvents = [];
   // Sites whose home page could be read: only their stale schedules are emptied
@@ -609,6 +605,7 @@ async function main() {
   console.log(`Races planifiées : ${stats.scheduled}`);
   console.log(`Races passées restreamées : ${stats.pastRestreams}`);
   console.log(`Courses rattachées par la room : ${stats.roomsLinked} (dont ${stats.roomsMoved} déplacée(s) d’un autre match)`);
+  console.log(`Rooms remplacées sur les sites : ${stats.roomsReplaced}`);
   console.log(`Liens vidéo des sites : ${stats.videoLinks}`);
   console.log(`VOD trouvées : ${stats.vods}`);
   console.log(`Temps forts trouvés : ${stats.highlights}`);

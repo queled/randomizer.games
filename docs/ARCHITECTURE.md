@@ -112,7 +112,7 @@ Les joueurs des tournois OoTR fixent l'horaire de leurs races sur [Mido's House]
 
 Une race encore listée « à venir » 12 h après son heure compte comme jouée : la page d'un événement terminé n'a qu'un seul tableau, sans titre « Past races ».
 
-Chaque ligne donne aussi la room racetime.gg de la race et son set start.gg : la course est rattachée directement à ce match (confiance 900), sans passer par les noms et les horaires de l'auto-link. Une course que l'auto-link avait mise sur un autre match du tournoi est déplacée ; un lien fait à la main (999) ne bouge pas. Une room en trop pour un set déjà complet (room relancée…) est laissée de côté.
+Chaque ligne donne aussi la room racetime.gg de la race et son set start.gg : la course est rattachée directement à ce match (confiance 900), sans passer par les noms et les horaires de l'auto-link. Une course que l'auto-link avait mise sur un autre match du tournoi est déplacée ; un lien fait à la main (999) ne bouge pas. Un lien fait depuis le site suit le site (`helpers/schedule-rooms.js`) : quand une race est rejouée dans une autre room, seule la nouvelle y est donnée, et l'ancienne quitte le match, qui paraîtrait sinon complet et refuserait la nouvelle. Une room annulée part dès que la nouvelle est en base ; une room terminée, seulement si le set est fini et compte plus de rooms que de manches jouées, car le site oublie parfois une race bien disputée. Une room annulée sans remplaçante reste : elle montre que personne n'a fini.
 
 Le filtre des titres Twitch par série (« tournoi fr », « rsl »…, `helpers/restream-titles.js`) ne vaut que pour Mido's House : sur Hyrule Town Hall, « SpeedGaming » dans un titre ne désigne pas un autre tournoi.
 
@@ -139,7 +139,7 @@ L'[OoTR League](https://league.ootrandomizer.com) fait s'affronter en 1 contre 1
 - les rooms que l'API GraphQL de Mido's House donne pour la saison (série `league`), avec leur division (`round: "Div 7B"`) ;
 - les races de l'objectif de la saison (« League Season 10 ») dont l'info commence par « Div 7D: A vs B » : la League ouvre aussi des rooms que Mido's House ne liste pas. Les races d'entraînement du même objectif (plusieurs joueurs, sans division) sont écartées.
 
-Seules les races à deux joueurs, non annulées, comptent ; le vainqueur est celui qui finit premier. Une race déjà rattachée à un autre tournoi y reste. Les races retenues reçoivent le `tournamentId` de la saison. La page du tournoi montre victoires et défaites par division, pas les points officiels de la League. Mido's House ne connaît la League qu'à partir de la saison 4.
+Seules les races à deux joueurs, non annulées, comptent ; le vainqueur est celui qui finit premier. Une race déjà rattachée à un autre tournoi y reste. Les races retenues reçoivent le `tournamentId` de la saison ; une room rattachée pendant qu'elle était ouverte, puis annulée, le perd (sinon elle s'afficherait parmi les qualifications). La page du tournoi montre victoires et défaites par division, pas les points officiels de la League. Mido's House ne connaît la League qu'à partir de la saison 4.
 
 ### Tournois sans bracket start.gg ni Challonge
 
@@ -147,7 +147,7 @@ Certains événements de Mido's House n'ont aucun bracket ailleurs : le site app
 
 - Les phases et rounds viennent de l'API GraphQL (`phase: "Top 8"`, `round: "Semifinal"`) ; `EVENTS` donne le type de chaque phase (`ROUND_ROBIN`, `SWISS`, `SINGLE_ELIMINATION`, `DOUBLE_ELIMINATION`) et l'ordre des rounds d'élimination (rounds perdants négatifs, à partir de -1), avec `thirdPlace`, le libellé de la petite finale : jouée dans le round de la finale comme sur start.gg, elle départage les perdants des demi-finales (3e et 4e). En poules, le round est le groupe.
 - Les races d'une paire dans un round forment un match (BO3 = 3 races) ; le vainqueur d'une race est celui qui finit premier sur racetime.gg, celui du match le côté qui en gagne le plus, une fois les manches restantes incapables de changer le résultat. Un match d'élimination sans résultat (forfait) revient au seul des deux qui joue un round suivant. Un forfait que Mido's House ne liste pas du tout est ajouté quand le bracket montre qui s'affrontait : le joueur du round suivant sans match dans ce round, contre le seul vainqueur du round d'avant qui ne va pas plus loin.
-- Une room annulée est remplacée par la course que ses deux joueurs ont terminée dans une autre room, à un jour près ; les rooms absentes de la base sont lues sur racetime.gg pour connaître leurs joueurs.
+- Une room annulée quitte le tournoi et est remplacée par la course que ses deux joueurs ont terminée dans une autre room, à un jour près ; les rooms absentes de la base sont lues sur racetime.gg pour connaître leurs joueurs.
 - Les races marquées tie-break, ou à plus de deux côtés, sont rattachées comme tie-breaks de leur groupe (`tiebreak: true`).
 - Événements par équipes (`teams`) : chaque côté est une équipe Mido's House, le joueur de chaque course retrouvé dans la room ; `perRace` fait un match par course (SlugCentral Open : un point par course gagnée en suisse).
 - Les rounds pas encore appariés d'une simple élimination ont des matchs d'attente (vainqueurs déjà connus, TBD sinon), comme sur start.gg.

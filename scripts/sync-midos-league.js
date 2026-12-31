@@ -31,6 +31,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true
 const connectDB = require('../config/database');
 const { Game, Tournament, Race, Player } = require('../models');
 const scheduleSites = require('../services/schedule-sites');
+const { releaseCancelledRooms } = require('../helpers/schedule-rooms');
 
 const SERIES = 'league';
 const GAME_ID = 'oot';
@@ -226,6 +227,7 @@ async function syncSeason(season, mhRaces, { game, dryRun }) {
   for (const { race, division } of tiebreaks) {
     await Race.updateOne({ _id: race._id }, { $set: { tournamentId: tournament._id, tiebreak: true, tournamentPhase: phase, tournamentPool: divisionName(division) } });
   }
+  await releaseCancelledRooms(tournament._id, Race);
   return tournament;
 }
 

@@ -28,16 +28,16 @@
     },
     {
       "date": {
-        "fr": "Aujourd'hui",
-        "en": "Today"
+        "fr": "Juillet 2024",
+        "en": "July 2024"
       },
       "title": {
         "fr": "Multiworld",
         "en": "Multiworld"
       },
       "text": {
-        "fr": "Digimon World est aussi jouable en multiworld.",
-        "en": "Digimon World can also be played in multiworld."
+        "fr": "ArsonAssassin publie le 2 juillet 2024 la première version (0.0.1) de DWAP, un monde Archipelago qui rend le jeu jouable en multiworld.",
+        "en": "ArsonAssassin releases the first version (0.0.1) of DWAP on July 2, 2024, an Archipelago world that makes the game playable in multiworld."
       }
     }
   ],
@@ -49,6 +49,10 @@
     {
       "label": "Multiworld — Digimon World",
       "url": "https://multiworld.gg/games/Digimon%20World/info/en"
+    },
+    {
+      "label": "GitHub — ArsonAssassin/DWAP (releases)",
+      "url": "https://github.com/ArsonAssassin/DWAP/releases"
     }
   ]
 }

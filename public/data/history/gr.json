@@ -25,12 +25,34 @@
         "fr": "CaptainDapper publie la version 0.4 du randomizer en février 2020, puis la 0.4a en juin. Il s'utilise à côté de l'exécutable du jeu, après une sauvegarde des données de carte.",
         "en": "CaptainDapper releases version 0.4 of the randomizer in February 2020, then 0.4a in June. It runs next to the game's executable, after backing up the map data."
       }
+    },
+    {
+      "date": {
+        "fr": "Décembre 2025",
+        "en": "December 2025"
+      },
+      "title": {
+        "fr": "Deux mondes Archipelago",
+        "en": "Two Archipelago worlds"
+      },
+      "text": {
+        "fr": "Ravenmist-Games publie le 11 décembre 2025 la première préversion (0.1.0 alpha) de Gato-Roboto-APWorld, un monde Archipelago pour le jeu. Nitroxyz publie le 30 janvier 2026 la version 0.1.0 de Gato Roboto B-Side Archipelago, un second monde.",
+        "en": "Ravenmist-Games releases the first pre-release (0.1.0 alpha) of Gato-Roboto-APWorld on December 11, 2025, an Archipelago world for the game. Nitroxyz releases version 0.1.0 of Gato Roboto B-Side Archipelago on January 30, 2026, a second world."
+      }
     }
   ],
   "sources": [
     {
       "label": "CaptainDapper/GatoRobotoRandomizer (GitHub)",
       "url": "https://github.com/CaptainDapper/GatoRobotoRandomizer"
+    },
+    {
+      "label": "GitHub — Ravenmist-Games/Gato-Roboto-APWorld (releases)",
+      "url": "https://github.com/Ravenmist-Games/Gato-Roboto-APWorld/releases"
+    },
+    {
+      "label": "GitHub — Nitroxyz/Gato-Roboto-B-Side-Archipelago (releases)",
+      "url": "https://github.com/Nitroxyz/Gato-Roboto-B-Side-Archipelago/releases"
     }
   ]
 }

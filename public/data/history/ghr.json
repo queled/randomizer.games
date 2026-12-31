@@ -25,12 +25,30 @@
         "fr": "Etsuna publie une première bêta le 1er octobre 2021, puis la version 1.6 en novembre 2022. Le randomizer s'installe dans le dossier Steam du jeu et propose ses instructions en français comme en anglais.",
         "en": "Etsuna releases a first beta on October 1, 2021, then version 1.6 in November 2022. The randomizer goes into the game's Steam folder and comes with instructions in both French and English."
       }
+    },
+    {
+      "date": {
+        "fr": "Juillet 2026",
+        "en": "July 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Wakamu publie le 16 juillet 2026 la version 0.2.0, en test, de Grandiarchipelago, un monde Archipelago pour Grandia HD Remaster.",
+        "en": "Wakamu releases version 0.2.0, in testing, of Grandiarchipelago on July 16, 2026, an Archipelago world for Grandia HD Remaster."
+      }
     }
   ],
   "sources": [
     {
       "label": "Etsuna/GrandiaRandomizer (GitHub)",
       "url": "https://github.com/Etsuna/GrandiaRandomizer"
+    },
+    {
+      "label": "GitHub — Wakamu/Grandiarchipelago (releases)",
+      "url": "https://github.com/Wakamu/Grandiarchipelago/releases"
     }
   ]
 }

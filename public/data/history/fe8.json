@@ -28,6 +28,20 @@
     },
     {
       "date": {
+        "fr": "Septembre 2023",
+        "en": "September 2023"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "CT075 publie le 15 septembre 2023 l'alpha 0.0.1 de FE8 Archipelago, un monde Archipelago pour Fire Emblem: The Sacred Stones.",
+        "en": "CT075 releases FE8 Archipelago alpha 0.0.1 on September 15, 2023, an Archipelago world for Fire Emblem: The Sacred Stones."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -53,6 +67,10 @@
     {
       "label": "FEUniverse — Fire Emblem: Illusory Dungeon",
       "url": "https://feuniverse.us/t/fire-emblem-illusory-dungeon-a-fire-emblem-rogue-like-fe8/20754"
+    },
+    {
+      "label": "GitHub — CT075/Archipelago (releases)",
+      "url": "https://github.com/CT075/Archipelago/releases"
     }
   ]
 }

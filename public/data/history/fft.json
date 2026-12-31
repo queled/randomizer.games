@@ -25,12 +25,30 @@
         "fr": "abyssonym commence fin avril 2021 un remake de son randomizer « Rumble Chaos Crashdown » (RCC), en repartant des randomisations simples de l'original. La version 1 sort le 24 mai 2021, la 3 en juin 2021 et la 4 en juin 2022.",
         "en": "In late April 2021 abyssonym starts a remake of the \"Rumble Chaos Crashdown\" (RCC) randomizer, starting from the original's simple randomizations. Version 1 comes out on May 24, 2021, version 3 in June 2021 and version 4 in June 2022."
       }
+    },
+    {
+      "date": {
+        "fr": "Décembre 2025",
+        "en": "December 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Rosalie-A publie le 20 décembre 2025 la version 0.1.0 de l'APWorld de Final Fantasy Tactics, un monde Archipelago pour le jeu.",
+        "en": "Rosalie-A releases version 0.1.0 of the Final Fantasy Tactics APWorld on December 20, 2025, an Archipelago world for the game."
+      }
     }
   ],
   "sources": [
     {
       "label": "abyssonym/fftrctcr (GitHub)",
       "url": "https://github.com/abyssonym/fftrctcr"
+    },
+    {
+      "label": "GitHub — Rosalie-A/Archipelago (versions FFT)",
+      "url": "https://github.com/Rosalie-A/Archipelago/releases?q=tactics&expanded=true"
     }
   ]
 }

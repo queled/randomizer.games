@@ -27,6 +27,20 @@
       }
     },
     {
+      "date": {
+        "fr": "Octobre 2023",
+        "en": "October 2023"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Trexounay publie le 16 octobre 2023 la version 0.1 d'EnderLilies.Archipelago, un monde Archipelago pour Ender Lilies.",
+        "en": "Trexounay releases version 0.1 of EnderLilies.Archipelago on October 16, 2023, an Archipelago world for Ender Lilies."
+      }
+    },
+    {
       "date": "2026",
       "title": {
         "fr": "Version 2.4",
@@ -46,6 +60,10 @@
     {
       "label": "Multiworld — Ender Lilies",
       "url": "https://multiworld.gg/games/Ender%20Lilies/info/en"
+    },
+    {
+      "label": "GitHub — Trexounay/EnderLilies.Archipelago (releases)",
+      "url": "https://github.com/Trexounay/EnderLilies.Archipelago/releases"
     }
   ]
 }

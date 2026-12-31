@@ -25,12 +25,30 @@
         "fr": "Parik27 commence Rainbomizer en juillet 2019 et publie la version 1.0 le 29 septembre 2019, puis la 2.0 en février 2020, la 3.0 en juillet 2021 et la 3.2 en août 2021, avec The123robot parmi les principaux contributeurs. Il randomise notamment les couleurs des voitures et de l'interface, et l'apparence du monde (ciel, eau, éclairage, météo).",
         "en": "Parik27 starts Rainbomizer in July 2019 and releases version 1.0 on September 29, 2019, then 2.0 in February 2020, 3.0 in July 2021 and 3.2 in August 2021, with The123robot among the main contributors. It randomizes, among other things, car and HUD colors, and the look of the world (sky, water, lighting, weather)."
       }
+    },
+    {
+      "date": {
+        "fr": "Juillet 2026",
+        "en": "July 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "awakenbad publie le 18 juillet 2026 la première version (0.1.0) de SanAndreasAP, un monde Archipelago pour San Andreas.",
+        "en": "awakenbad releases the first version (0.1.0) of SanAndreasAP on July 18, 2026, an Archipelago world for San Andreas."
+      }
     }
   ],
   "sources": [
     {
       "label": "Parik27/SA.Rainbomizer (GitHub)",
       "url": "https://github.com/Parik27/SA.Rainbomizer"
+    },
+    {
+      "label": "GitHub — awakenbad/SanAndreasAP (releases)",
+      "url": "https://github.com/awakenbad/SanAndreasAP/releases"
     }
   ]
 }

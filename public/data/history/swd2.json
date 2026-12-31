@@ -25,12 +25,30 @@
         "fr": "clementgallet, déjà auteur du randomizer du premier SteamWorld Dig, publie la version 1.1 le 8 décembre 2017, puis la 1.5 en février 2021. Il randomise les améliorations des podiums, les trois plans secrets, le lance-grenades triple et les grottes à une entrée.",
         "en": "clementgallet, already the author of the first SteamWorld Dig randomizer, releases version 1.1 on December 8, 2017, then 1.5 in February 2021. It randomizes upgrade podiums, the three secret blueprints, the triple grenade launcher and single-entry caves."
       }
+    },
+    {
+      "date": {
+        "fr": "Octobre 2026",
+        "en": "October 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "ClTYOFEVlL publie le 20 octobre 2026 la version 0.1.0 de SWD2-Archipelago, un monde Archipelago pour SteamWorld Dig 2.",
+        "en": "ClTYOFEVlL releases version 0.1.0 of SWD2-Archipelago on October 20, 2026, an Archipelago world for SteamWorld Dig 2."
+      }
     }
   ],
   "sources": [
     {
       "label": "clementgallet/SWD2Randomizer (GitHub)",
       "url": "https://github.com/clementgallet/SWD2Randomizer"
+    },
+    {
+      "label": "GitHub — ClTYOFEVlL/SWD2-Archipelago (releases)",
+      "url": "https://github.com/ClTYOFEVlL/SWD2-Archipelago/releases"
     }
   ]
 }

@@ -17,6 +17,20 @@
     },
     {
       "date": {
+        "fr": "Mai 2026",
+        "en": "May 2026"
+      },
+      "title": {
+        "fr": "Un autre randomizer",
+        "en": "Another randomizer"
+      },
+      "text": {
+        "fr": "XenoStar54 publie le 4 mai 2026 la version 1.0.0 de Mega-Man-3-Randomizer, un randomizer pour le jeu.",
+        "en": "XenoStar54 releases version 1.0.0 of Mega-Man-3-Randomizer on May 4, 2026, a randomizer for the game."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -34,6 +48,10 @@
     {
       "label": "Archipelago — Mega Man 3",
       "url": "https://archipelago.gg/games/Mega%20Man%203/info/en"
+    },
+    {
+      "label": "GitHub — XenoStar54/Mega-Man-3-Randomizer (releases)",
+      "url": "https://github.com/XenoStar54/Mega-Man-3-Randomizer/releases"
     }
   ]
 }

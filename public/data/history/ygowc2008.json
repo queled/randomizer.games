@@ -25,12 +25,30 @@
         "fr": "kathanaddaeus (mSpoeth) publie en 2021 un randomizer pour les Yu-Gi-Oh! de la Nintendo DS (version 1.1 le 12 juillet 2021) : il randomise le contenu des boosters et des decks de structure, avec des seeds et des réglages qu'on peut sauvegarder. Conçu pour World Championship 2011, il fonctionne aussi avec les épisodes depuis 2008.",
         "en": "In 2021 kathanaddaeus (mSpoeth) releases a randomizer for the Nintendo DS Yu-Gi-Oh! games (version 1.1 on July 12, 2021): it randomizes the contents of card packs and structure decks, with seeds and settings that can be saved. Built for World Championship 2011, it also works with the games since 2008."
       }
+    },
+    {
+      "date": {
+        "fr": "Mars 2026",
+        "en": "March 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "eatntcg publie le 11 mars 2026 la version 0.1.0 de l'APWorld de Yu-Gi-Oh! WC2008, un monde Archipelago pour le jeu.",
+        "en": "eatntcg releases version 0.1.0 of the Yu-Gi-Oh! WC2008 APWorld on March 11, 2026, an Archipelago world for the game."
+      }
     }
   ],
   "sources": [
     {
       "label": "kathanaddaeus/YgoNdsRandomizer (GitHub)",
       "url": "https://github.com/kathanaddaeus/YgoNdsRandomizer"
+    },
+    {
+      "label": "GitHub — eatntcg/Archipelago (versions WC2008)",
+      "url": "https://github.com/eatntcg/Archipelago/releases?q=WC2008&expanded=true"
     }
   ]
 }

@@ -25,12 +25,30 @@
         "fr": "ZZKer commence le randomizer en février 2020 et le met à jour jusqu'en 2023 (version 1.2.08).",
         "en": "ZZKer starts the randomizer in February 2020 and updates it until 2023 (version 1.2.08)."
       }
+    },
+    {
+      "date": {
+        "fr": "Mai 2026",
+        "en": "May 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "blitzashspear publie le 6 mai 2026 la version 0.0.1 de ap-yhtwtg, un monde Archipelago pour le jeu.",
+        "en": "blitzashspear releases version 0.0.1 of ap-yhtwtg on May 6, 2026, an Archipelago world for the game."
+      }
     }
   ],
   "sources": [
     {
       "label": "ZZKer/YHtWtG-Randomizer (GitHub)",
       "url": "https://github.com/ZZKer/YHtWtG-Randomizer"
+    },
+    {
+      "label": "GitHub — blitzashspear/ap-yhtwtg (releases)",
+      "url": "https://github.com/blitzashspear/ap-yhtwtg/releases"
     }
   ]
 }

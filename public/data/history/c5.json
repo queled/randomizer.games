@@ -25,12 +25,30 @@
         "fr": "Le mod « Civ Randomizer » est publié sur le Steam Workshop le 1er septembre 2012. Des scripts de cartes, comme celui de HellBlazers, et des mods de capacités uniques aléatoires existent aussi.",
         "en": "The \"Civ Randomizer\" mod is published on the Steam Workshop on September 1, 2012. Map scripts, such as HellBlazers', and randomized unique ability mods also exist."
       }
+    },
+    {
+      "date": {
+        "fr": "Juin 2025",
+        "en": "June 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "1313e publie le 22 juin 2025 la version 0.1.2 de Civ-V-AP-World, un monde Archipelago pour Civilization V.",
+        "en": "1313e releases version 0.1.2 of Civ-V-AP-World on June 22, 2025, an Archipelago world for Civilization V."
+      }
     }
   ],
   "sources": [
     {
       "label": "Steam Workshop — Civ Randomizer",
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=93509365"
+    },
+    {
+      "label": "GitHub — 1313e/Civ-V-AP-World (releases)",
+      "url": "https://github.com/1313e/Civ-V-AP-World/releases"
     }
   ]
 }

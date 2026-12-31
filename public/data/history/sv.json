@@ -27,6 +27,17 @@
       }
     },
     {
+      "date": "2020",
+      "title": {
+        "fr": "Queen of Sauce Randomizer",
+        "en": "Queen of Sauce Randomizer"
+      },
+      "text": {
+        "fr": "Le Queen of Sauce Randomizer, publié sur Nexus Mods, sort en version 1.0.0 le 18 novembre 2020, puis en 2.0.0 le 16 avril 2024.",
+        "en": "The Queen of Sauce Randomizer, published on Nexus Mods, is released in version 1.0.0 on November 18, 2020, then 2.0.0 on April 16, 2024."
+      }
+    },
+    {
       "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
@@ -53,6 +64,10 @@
     {
       "label": "Archipelago — Stardew Valley",
       "url": "https://archipelago.gg/games/Stardew%20Valley/info/en"
+    },
+    {
+      "label": "Nexus Mods — Queen of Sauce Randomizer",
+      "url": "https://www.nexusmods.com/stardewvalley/mods/7151"
     }
   ]
 }

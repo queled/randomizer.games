@@ -25,6 +25,20 @@
         "fr": "La version 4.0 de Randovania, en janvier 2022, ajoute Cave Story avec une prise en charge complète en solo. Tous les objets et le point de départ peuvent être randomisés, et le jeu freeware est fourni avec Randovania.",
         "en": "Randovania version 4.0, in January 2022, adds Cave Story with full single-player support. All items and the starting location can be randomized, and the freeware game comes bundled with Randovania."
       }
+    },
+    {
+      "date": {
+        "fr": "Novembre 2025",
+        "en": "November 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "kl3cks7r publie le 22 novembre 2025 la version 0.6.1 de CaveStoryArchipelago, un monde Archipelago pour Cave Story.",
+        "en": "kl3cks7r releases version 0.6.1 of CaveStoryArchipelago on November 22, 2025, an Archipelago world for Cave Story."
+      }
     }
   ],
   "sources": [
@@ -35,6 +49,10 @@
     {
       "label": "Randovania — CHANGELOG",
       "url": "https://github.com/randovania/randovania/blob/main/CHANGELOG.md"
+    },
+    {
+      "label": "GitHub — kl3cks7r/CaveStoryArchipelago (releases)",
+      "url": "https://github.com/kl3cks7r/CaveStoryArchipelago/releases"
     }
   ]
 }

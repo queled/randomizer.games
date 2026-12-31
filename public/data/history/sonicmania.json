@@ -28,6 +28,20 @@
     },
     {
       "date": {
+        "fr": "Septembre 2026",
+        "en": "September 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "GraymonDgt publie le 12 septembre 2026 la version 0.1.0 de SonicManiaAP, un monde Archipelago pour Sonic Mania.",
+        "en": "GraymonDgt releases version 0.1.0 of SonicManiaAP on September 12, 2026, an Archipelago world for Sonic Mania."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -49,6 +63,10 @@
     {
       "label": "GameBanana — CodenameGamma",
       "url": "https://gamebanana.com/mods/609081"
+    },
+    {
+      "label": "GitHub — GraymonDgt/SonicManiaAP (releases)",
+      "url": "https://github.com/GraymonDgt/SonicManiaAP/releases"
     }
   ]
 }

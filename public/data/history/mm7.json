@@ -25,12 +25,30 @@
         "fr": "Le site Neoぼろくず工房 publie le Route MatriX Randomizer, commun à la série Mega Man, mis à jour en version 205 le 11 août 2026, en vue de la fermeture du site.",
         "en": "The Neoぼろくず工房 site publishes the Route MatriX Randomizer, shared across the Mega Man series, updated to version 205 on August 11, 2026, ahead of the site's closure."
       }
+    },
+    {
+      "date": {
+        "fr": "Juillet 2026",
+        "en": "July 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "SanchoBob8 publie le 15 juillet 2026 la version 0.0.1 de Archipelago-MM7, un monde Archipelago pour Mega Man 7.",
+        "en": "SanchoBob8 releases version 0.0.1 of Archipelago-MM7 on July 15, 2026, an Archipelago world for Mega Man 7."
+      }
     }
   ],
   "sources": [
     {
       "label": "Neoぼろくず工房 — Route MatriX Randomizer",
       "url": "https://borokobo.web.fc2.com/#Rock7"
+    },
+    {
+      "label": "GitHub — SanchoBob8/Archipelago-MM7 (releases)",
+      "url": "https://github.com/SanchoBob8/Archipelago-MM7/releases"
     }
   ]
 }

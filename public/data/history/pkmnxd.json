@@ -25,12 +25,30 @@
         "fr": "rotobash commence le randomizer en janvier 2021, à partir du GoD Tool de Stars, et publie une bêta 1.0.1 en février 2021, puis la version 1.4.0 en décembre 2024.",
         "en": "rotobash starts the randomizer in January 2021, based on Stars's GoD Tool, and releases a 1.0.1 beta in February 2021, then version 1.4.0 in December 2024."
       }
+    },
+    {
+      "date": {
+        "fr": "Septembre 2026",
+        "en": "September 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "GiovanavoiG publie dès le 29 septembre 2026 la version 0.1.1 de PokemonXD_Archipelago, un monde Archipelago pour Pokémon XD.",
+        "en": "GiovanavoiG releases version 0.1.1 of PokemonXD_Archipelago on September 29, 2026, an Archipelago world for Pokémon XD."
+      }
     }
   ],
   "sources": [
     {
       "label": "rotobash/pokemon-ngc-rando (GitHub)",
       "url": "https://github.com/rotobash/pokemon-ngc-rando"
+    },
+    {
+      "label": "GitHub — GiovanavoiG/PokemonXD_Archipelago (releases)",
+      "url": "https://github.com/GiovanavoiG/PokemonXD_Archipelago/releases"
     }
   ]
 }

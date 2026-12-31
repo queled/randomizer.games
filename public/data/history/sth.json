@@ -25,12 +25,30 @@
         "fr": "MainMemory commence ShadowRando en octobre 2023 pour la version GameCube américaine, et la version 0.2.0 sort le 4 novembre. dreamsyntax en devient le principal contributeur, avec des versions jusqu'en juillet 2026. Le randomizer mélange l'ordre des niveaux et les routes de l'histoire, sans blocage, et permet d'exclure des niveaux.",
         "en": "MainMemory starts ShadowRando in October 2023 for the US GameCube version, and version 0.2.0 comes out on November 4. dreamsyntax becomes its main contributor, with releases until July 2026. The randomizer shuffles the level order and story routes, with no deadlocks, and lets you exclude levels."
       }
+    },
+    {
+      "date": {
+        "fr": "Octobre 2024",
+        "en": "October 2024"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "choatix publie le 3 octobre 2024 la version shadow-0.0.1 de son monde Archipelago pour Shadow the Hedgehog.",
+        "en": "choatix releases shadow-0.0.1 on October 3, 2024, its Archipelago world for Shadow the Hedgehog."
+      }
     }
   ],
   "sources": [
     {
       "label": "ShadowTheHedgehogHacking/ShadowRando (GitHub)",
       "url": "https://github.com/ShadowTheHedgehogHacking/ShadowRando"
+    },
+    {
+      "label": "GitHub — choatix/Archipelago (releases)",
+      "url": "https://github.com/choatix/Archipelago/releases"
     }
   ]
 }

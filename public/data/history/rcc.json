@@ -27,17 +27,14 @@
       }
     },
     {
-      "date": {
-        "fr": "Aujourd'hui",
-        "en": "Today"
-      },
+      "date": "2023-2025",
       "title": {
         "fr": "Version Archipelago",
         "en": "Archipelago version"
       },
       "text": {
-        "fr": "Ce randomizer est remplacé par une nouvelle version, compatible console et émulateur, qui s'appuie sur Archipelago.",
-        "en": "This randomizer is superseded by a new version, compatible with console and emulator, built on Archipelago."
+        "fr": "Ce randomizer est remplacé par une nouvelle version, compatible console et émulateur, qui s'appuie sur Archipelago. bordplate publie la première alpha de rac1-multiplayer le 20 juillet 2023, et Panda291 la version 0.1.0 de son monde Archipelago RAC1 le 31 mai 2025.",
+        "en": "This randomizer is superseded by a new version, compatible with console and emulator, built on Archipelago. bordplate releases the first alpha of rac1-multiplayer on July 20, 2023, and Panda291 releases version 0.1.0 of its RAC1 Archipelago world on May 31, 2025."
       }
     }
   ],
@@ -49,6 +46,14 @@
     {
       "label": "boltcrate.space",
       "url": "https://boltcrate.space"
+    },
+    {
+      "label": "GitHub — bordplate/rac1-multiplayer (releases)",
+      "url": "https://github.com/bordplate/rac1-multiplayer/releases"
+    },
+    {
+      "label": "GitHub — Panda291/Archipelago (RAC1)",
+      "url": "https://github.com/Panda291/Archipelago/blob/main/worlds/RAC1/docs/en_Ratchet%20%26%20Clank.md"
     }
   ]
 }

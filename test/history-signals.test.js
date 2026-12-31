@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { historySignals, staleTexts, crowdedYears, compareCandidates } = require('../helpers/history-signals');
 const { styleProblems } = require('../scripts/check-histories');
-const { remainingUpdates } = require('../scripts/history-candidates');
+const { remainingUpdates, updateDossier } = require('../scripts/history-candidates');
 
 const text = (fr, en = fr) => ({ fr, en });
 const event = (date, title = 'Débuts', body = 'Première version.') => ({ date, title: text(title), text: text(body) });
@@ -84,4 +84,19 @@ test('a history reviewed since the dossiers were written is no longer to do', ()
   const dossiers = { generatedAt: '2030-01-10T06:30:00.000Z', updates: [{ id: 'moon' }, { id: 'Sun' }, { id: 'star' }] };
   const reviews = { moon: { reviewed: '2030-01-10T06:30:00.000Z' }, sun: { reviewed: '2029-12-01T00:00:00Z' } };
   assert.deepEqual(remainingUpdates(dossiers, reviews).map(u => u.id), ['Sun', 'star']);
+});
+
+test('a dossier lists the releases beyond the first ones, so a first release can be found', async () => {
+  const release = i => ({ tag: `moon-v${i}.0`, title: `Moon ${i}.0`, publishedAt: new Date(Date.UTC(2029, 0, 1) + i * 86400000) });
+  const project = count => ({ host: 'gitlab', key: 'gitlab.com/a/b', name: 'a/b', releases: Array.from({ length: count }, (_, i) => release(count - i)) });
+  const dossier = async count => (await updateDossier({
+    game: { id: 'moon', name: 'Moon' }, reviewed: '2029-01-01', signals: [], projects: [project(count)]
+  })).projects[0];
+  const long = await dossier(25);
+  assert.equal(long.releases.length, 20);
+  assert.equal(long.olderReleases.length, 5);
+  assert.equal(long.olderReleases.at(-1), '2029-01-02 | moon-v1.0 | Moon 1.0');
+  assert.equal(long.incomplete, undefined);
+  assert.equal((await dossier(3)).olderReleases, undefined);
+  assert.equal((await dossier(100)).incomplete, true);
 });

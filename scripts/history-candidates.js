@@ -45,6 +45,8 @@ const RELEASE_NOTES_MAX = 600;
 const UPDATE_README_MAX = 5000;
 const UPDATE_NOTES_MAX = 2000;
 const UPDATE_RELEASES = 20;
+// Releases read per project (services/project-releases.js): with that many, the oldest may be missing
+const RELEASES_READ = 100;
 // The Archipelago core: its releases say nothing of one world
 const IGNORED_REPOS = new Set(['archipelagomw/archipelago']);
 const REPO_RE = /^https?:\/\/(?:www\.)?github\.com\/([^/?#]+)\/([^/?#]+)/i;
@@ -248,6 +250,10 @@ const trimRelease = (release, notesMax) => ({
   notes: release.notes && notesMax ? release.notes.slice(0, notesMax) : undefined
 });
 
+// "2030-01-15 | moon-v1.0 | Moon 1.0"
+const shortRelease = ({ tag, title, publishedAt }) =>
+  [new Date(publishedAt).toISOString().slice(0, 10), tag, title !== tag && title].filter(Boolean).join(' | ');
+
 /** A history to update as the scheduled task reads it: why, and what each project says of itself */
 async function updateDossier({ game, reviewed, signals, projects }) {
   const described = describe(game);
@@ -268,7 +274,9 @@ async function updateDossier({ game, reviewed, signals, projects }) {
       error: project.error,
       releaseCount: project.releases?.length || 0,
       releases: (project.releases || []).slice(0, UPDATE_RELEASES).map(r => trimRelease(r, new Date(r.publishedAt) > since ? UPDATE_NOTES_MAX : 0)),
-      firstRelease: project.releases?.length > UPDATE_RELEASES ? trimRelease(project.releases.at(-1)) : undefined,
+      // A repository shared by several games: the first release of one of them may be far down
+      olderReleases: project.releases?.length > UPDATE_RELEASES ? project.releases.slice(UPDATE_RELEASES).map(shortRelease) : undefined,
+      incomplete: project.releases?.length >= RELEASES_READ || undefined,
       readme
     });
   }
@@ -430,4 +438,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { pending, describe, githubRepos, gitlabRepos, toUpdate, remainingUpdates };
+module.exports = { pending, describe, githubRepos, gitlabRepos, toUpdate, remainingUpdates, updateDossier };

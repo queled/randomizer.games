@@ -22,8 +22,9 @@ const BIG_NOTES = 1500;
 const STALE_RE = /(?:la|le) plus récente? (?:version )?(?:au|en) |derni[eè]res? versions? (?:au|en date)|\b(?:latest|most recent)\b[^.;]{0,40}\bas of\b|\bas of (?:January|February|March|April|May|June|July|August|September|October|November|December) \d/i;
 const LATEST_TITLE_RE = /^(?:dernières? versions?|versions? actuelles?|latest (?:release|version)s?)$/i;
 
-// Files to download and discussion threads: nothing there to date a milestone from
-const UNREADABLE_HOSTS = /^(?:discord\.(?:gg|com)|discordapp\.com|cdn\.discordapp\.com|drive\.google\.com|docs\.google\.com|dropbox\.com|mediafire\.com|mega\.nz|racetime\.gg|archipelago\.miraheze\.org)(?:\/|$)/;
+// Files to download, discussion threads and sites closed to automated reading:
+// nothing there to date a milestone from
+const UNREADABLE_HOSTS = /^(?:discord\.(?:gg|com)|discordapp\.com|cdn\.discordapp\.com|drive\.google\.com|docs\.google\.com|dropbox\.com|mediafire\.com|mega\.nz|racetime\.gg|archipelago\.miraheze\.org|romhacking\.net|[a-z0-9-]+\.itch\.io)(?:\/|$)/;
 
 /** A link in the form links are compared in: its project, else its address */
 function linkKey(url) {

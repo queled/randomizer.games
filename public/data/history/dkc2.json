@@ -17,6 +17,20 @@
     },
     {
       "date": {
+        "fr": "Novembre 2024",
+        "en": "November 2024"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "TheLX5 publie le 9 novembre 2024 la version 0.1.0 de son monde Archipelago pour Donkey Kong Country 2.",
+        "en": "TheLX5 releases version 0.1.0 of its Archipelago world for Donkey Kong Country 2 on November 9, 2024."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -34,6 +48,10 @@
     {
       "label": "Multiworld — Donkey Kong Country 2",
       "url": "https://multiworld.gg/games/Donkey%20Kong%20Country%202/info/en"
+    },
+    {
+      "label": "GitHub — TheLX5/Archipelago",
+      "url": "https://github.com/TheLX5/Archipelago/releases"
     }
   ]
 }

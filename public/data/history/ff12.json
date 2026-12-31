@@ -45,6 +45,20 @@
     },
     {
       "date": {
+        "fr": "Février 2024",
+        "en": "February 2024"
+      },
+      "title": {
+        "fr": "Le Trial Mode dans Archipelago",
+        "en": "Trial Mode in Archipelago"
+      },
+      "text": {
+        "fr": "silasary publie le 4 février 2024 la version 0.0.7 de FFXII Trial Mode, un monde Archipelago à part.",
+        "en": "silasary releases version 0.0.7 of FFXII Trial Mode, a separate Archipelago world, on February 4, 2024."
+      }
+    },
+    {
+      "date": {
         "fr": "Avril 2024",
         "en": "April 2024"
       },
@@ -78,6 +92,10 @@
     {
       "label": "GitHub — Bartz24/Archipelago (releases)",
       "url": "https://github.com/Bartz24/Archipelago/releases"
+    },
+    {
+      "label": "GitHub — silasary/Archipelago",
+      "url": "https://github.com/silasary/Archipelago/releases"
     }
   ]
 }

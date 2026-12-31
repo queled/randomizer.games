@@ -1,7 +1,7 @@
 {
   "intro": {
-    "fr": "Mega Man X2 se randomise notamment avec le Route MatriX Randomizer du site japonais Neoぼろくず工房.",
-    "en": "Mega Man X2 is randomized notably with the Route MatriX Randomizer from the Japanese site Neoぼろくず工房."
+    "fr": "Mega Man X2 se randomise notamment avec le Route MatriX Randomizer du site japonais Neoぼろくず工房. Le jeu se joue aussi en multiworld Archipelago.",
+    "en": "Mega Man X2 is randomized notably with the Route MatriX Randomizer from the Japanese site Neoぼろくず工房. The game can also be played in an Archipelago multiworld."
   },
   "events": [
     {
@@ -13,6 +13,20 @@
       "text": {
         "fr": "Capcom sort Mega Man X2 (Rockman X2) sur Super Nintendo en 1994.",
         "en": "Capcom releases Mega Man X2 (Rockman X2) on the Super Nintendo in 1994."
+      }
+    },
+    {
+      "date": {
+        "fr": "Août 2024",
+        "en": "August 2024"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "TheLX5 publie le 7 août 2024 la version 1.0.0 de son monde Archipelago pour Mega Man X2.",
+        "en": "TheLX5 releases version 1.0.0 of its Archipelago world for Mega Man X2 on August 7, 2024."
       }
     },
     {
@@ -31,6 +45,10 @@
     {
       "label": "Neoぼろくず工房 — Route MatriX Randomizer",
       "url": "https://borokobo.web.fc2.com/#RockC"
+    },
+    {
+      "label": "GitHub — TheLX5/Archipelago",
+      "url": "https://github.com/TheLX5/Archipelago/releases"
     }
   ]
 }

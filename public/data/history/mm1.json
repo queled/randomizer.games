@@ -1,7 +1,7 @@
 {
   "intro": {
-    "fr": "Le Mega Man Randomizer d'avvie et JoJoCrusade randomise la palette et les armes données par les boss du premier Mega Man.",
-    "en": "avvie and JoJoCrusade's Mega Man Randomizer randomizes the palette and the weapons bosses give in the first Mega Man."
+    "fr": "Le Mega Man Randomizer d'avvie et JoJoCrusade randomise la palette et les armes données par les boss du premier Mega Man. Le jeu se joue aussi en multiworld Archipelago.",
+    "en": "avvie and JoJoCrusade's Mega Man Randomizer randomizes the palette and the weapons bosses give in the first Mega Man. The game can also be played in an Archipelago multiworld."
   },
   "events": [
     {
@@ -25,12 +25,30 @@
         "fr": "avvie et JoJoCrusade publient une alpha le 19 janvier 2023, puis la version 1.0 le 10 avril 2023. Ce randomizer « rudimentaire » randomise la palette de Mega Man et ce que donne chaque boss en fin de niveau.",
         "en": "avvie and JoJoCrusade release an alpha on January 19, 2023, then version 1.0 on April 10, 2023. This \"very rudimentary\" randomizer randomizes Mega Man's palette and what each boss drops at the end of the level."
       }
+    },
+    {
+      "date": {
+        "fr": "Décembre 2025",
+        "en": "December 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Silvris publie le 31 décembre 2025 la version 0.1.0 de son monde Archipelago pour le premier Mega Man.",
+        "en": "Silvris releases version 0.1.0 of its Archipelago world for the first Mega Man on December 31, 2025."
+      }
     }
   ],
   "sources": [
     {
       "label": "avvie/MegamanRandomizer (GitHub)",
       "url": "https://github.com/avvie/MegamanRandomizer"
+    },
+    {
+      "label": "GitHub — Silvris/Archipelago",
+      "url": "https://github.com/Silvris/Archipelago/releases"
     }
   ]
 }

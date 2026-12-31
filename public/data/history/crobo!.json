@@ -1,7 +1,7 @@
 {
   "intro": {
-    "fr": "Le Chibi-Robo Randomizer de JBDdev mélange l'emplacement de l'équipement, des objets de quête, des déchets et plus encore.",
-    "en": "JBDdev's Chibi-Robo Randomizer shuffles the locations of equipment, quest items, trash and more."
+    "fr": "Le Chibi-Robo Randomizer de JBDdev mélange l'emplacement de l'équipement, des objets de quête, des déchets et plus encore. Le jeu se joue aussi en multiworld Archipelago.",
+    "en": "JBDdev's Chibi-Robo Randomizer shuffles the locations of equipment, quest items, trash and more. The game can also be played in an Archipelago multiworld."
   },
   "events": [
     {
@@ -25,12 +25,30 @@
         "fr": "JBDdev commence le randomizer en mai 2022 et publie la version 1.0a le 16 juin 2022, puis la 1.1a deux jours plus tard. Seule la logique sans glitch est proposée.",
         "en": "JBDdev starts the randomizer in May 2022 and releases version 1.0a on June 16, 2022, then 1.1a two days later. Only glitchless logic is offered."
       }
+    },
+    {
+      "date": {
+        "fr": "Mars 2026",
+        "en": "March 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "EverydaySimpleDev publie le 26 mars 2026 la version 1.0.2 de son monde Archipelago pour Chibi-Robo!.",
+        "en": "EverydaySimpleDev releases version 1.0.2 of its Archipelago world for Chibi-Robo! on March 26, 2026."
+      }
     }
   ],
   "sources": [
     {
       "label": "JBDdev/Chibi-Robo-Randomizer (GitHub)",
       "url": "https://github.com/JBDdev/Chibi-Robo-Randomizer"
+    },
+    {
+      "label": "GitHub — EverydaySimpleDev/Archipelago",
+      "url": "https://github.com/EverydaySimpleDev/Archipelago/releases"
     }
   ]
 }

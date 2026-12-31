@@ -27,7 +27,7 @@ Un correctif ou une version mineure ne déclenche donc rien : la ligne « Derni�
 
 ## Mettre à jour une histoire
 
-`node scripts/history-candidates.js --updates --limit 15` donne les histoires à revoir : `signals` (pourquoi), `projects` (versions, notes, README), `links`. Pour chacune :
+`node scripts/history-candidates.js --updates --limit 15` donne les histoires à revoir : `signals` (pourquoi), `projects` (versions, notes, README), `links`. Au-delà de 20 versions, `olderReleases` liste les autres (date, tag, titre) : y chercher la première version au nom du jeu. Avec `incomplete`, les plus anciennes manquent : ne pas parler de « première version ». Pour chacune :
 
 1. Lire l'histoire actuelle, puis ce que disent les sources du dossier. Un signal est une piste, pas un fait : lire les notes de version avant de conclure.
 2. Décider si c'est un jalon. **Ne rien changer est un résultat normal** : une « 2.0 » qui ne fait que suivre une mise à jour d'Archipelago, ou un simple changement de numérotation, n'en est pas un.

@@ -17,6 +17,20 @@
     },
     {
       "date": {
+        "fr": "Novembre 2025",
+        "en": "November 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "TheLX5 publie le 12 novembre 2025 la version 1.0.0 de son monde Archipelago pour Spicy Mycena Waffles.",
+        "en": "TheLX5 releases version 1.0.0 of its Archipelago world for Spicy Mycena Waffles on November 12, 2025."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -34,6 +48,10 @@
     {
       "label": "Multiworld — SMW: Spicy Mycena Waffles",
       "url": "https://multiworld.gg/games/SMW%3A%20Spicy%20Mycena%20Waffles/info/en"
+    },
+    {
+      "label": "GitHub — TheLX5/Archipelago",
+      "url": "https://github.com/TheLX5/Archipelago/releases"
     }
   ]
 }

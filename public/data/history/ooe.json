@@ -1,7 +1,7 @@
 {
   "intro": {
-    "fr": "Order of Ecclesia se randomise avec le DSVania Randomizer de LagoLunatic, qui couvre les trois Castlevania de la DS et mélange même les villageois.",
-    "en": "Order of Ecclesia is randomized with LagoLunatic's DSVania Randomizer, which covers all three DS Castlevanias and even shuffles the villagers."
+    "fr": "Order of Ecclesia se randomise avec le DSVania Randomizer de LagoLunatic, qui couvre les trois Castlevania de la DS et mélange même les villageois. Le jeu se joue aussi en multiworld Archipelago.",
+    "en": "Order of Ecclesia is randomized with LagoLunatic's DSVania Randomizer, which covers all three DS Castlevanias and even shuffles the villagers. The game can also be played in an Archipelago multiworld."
   },
   "events": [
     {
@@ -36,12 +36,30 @@
         "fr": "La version 1.4.8 sort en octobre 2024.",
         "en": "Version 1.4.8 comes out in October 2024."
       }
+    },
+    {
+      "date": {
+        "fr": "Juillet 2026",
+        "en": "July 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "PinkSwitch publie le 15 juillet 2026 la version 1.0 de son monde Archipelago pour Order of Ecclesia.",
+        "en": "PinkSwitch releases version 1.0 of its Archipelago world for Order of Ecclesia on July 15, 2026."
+      }
     }
   ],
   "sources": [
     {
       "label": "LagoLunatic/dsvrandom (GitHub)",
       "url": "https://github.com/LagoLunatic/dsvrandom"
+    },
+    {
+      "label": "GitHub — PinkSwitch/Archipelago",
+      "url": "https://github.com/PinkSwitch/Archipelago/releases"
     }
   ]
 }

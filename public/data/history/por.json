@@ -1,7 +1,7 @@
 {
   "intro": {
-    "fr": "Portrait of Ruin se randomise avec le DSVania Randomizer de LagoLunatic, qui couvre les trois Castlevania de la DS et mélange même l'emplacement des tableaux.",
-    "en": "Portrait of Ruin is randomized with LagoLunatic's DSVania Randomizer, which covers all three DS Castlevanias and even shuffles where the portraits are."
+    "fr": "Portrait of Ruin se randomise avec le DSVania Randomizer de LagoLunatic, qui couvre les trois Castlevania de la DS et mélange même l'emplacement des tableaux. Le jeu se joue aussi en multiworld Archipelago.",
+    "en": "Portrait of Ruin is randomized with LagoLunatic's DSVania Randomizer, which covers all three DS Castlevanias and even shuffles where the portraits are. The game can also be played in an Archipelago multiworld."
   },
   "events": [
     {
@@ -36,6 +36,20 @@
         "fr": "Les premières courses recensées sur ce site ont lieu en juillet 2023 sur racetime.gg : 12 dans l'année.",
         "en": "The first races listed on this site take place in July 2023 on racetime.gg: 12 that year."
       }
+    },
+    {
+      "date": {
+        "fr": "Mai 2026",
+        "en": "May 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "PinkSwitch publie le 3 mai 2026 la version 1.0 de son monde Archipelago pour Portrait of Ruin.",
+        "en": "PinkSwitch releases version 1.0 of its Archipelago world for Portrait of Ruin on May 3, 2026."
+      }
     }
   ],
   "sources": [
@@ -46,6 +60,10 @@
     {
       "label": "racetime.gg — PoRR",
       "url": "https://racetime.gg/porr"
+    },
+    {
+      "label": "GitHub — PinkSwitch/Archipelago",
+      "url": "https://github.com/PinkSwitch/Archipelago/releases"
     }
   ]
 }

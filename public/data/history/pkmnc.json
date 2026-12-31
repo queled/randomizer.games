@@ -60,6 +60,20 @@
       }
     },
     {
+      "date": {
+        "fr": "Février 2023",
+        "en": "February 2023"
+      },
+      "title": {
+        "fr": "Le Map Randomizer de choatix",
+        "en": "choatix's Map Randomizer"
+      },
+      "text": {
+        "fr": "choatix publie le 3 février 2023 la première alpha (v0.1.749) de son pokemon-crystal-map-randomizer, un randomizer de carte.",
+        "en": "choatix releases the first alpha (v0.1.749) of its pokemon-crystal-map-randomizer on February 3, 2023, a map randomizer."
+      }
+    },
+    {
       "date": "2023-2024",
       "title": {
         "fr": "L'explosion des courses",
@@ -118,6 +132,10 @@
     {
       "label": "racetime.gg — Pokémon Crystal",
       "url": "https://racetime.gg/pkmncrystal"
+    },
+    {
+      "label": "GitHub — choatix/pokemon-crystal-map-randomizer (releases)",
+      "url": "https://github.com/choatix/pokemon-crystal-map-randomizer/releases"
     }
   ]
 }

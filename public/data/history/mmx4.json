@@ -25,12 +25,30 @@
         "fr": "MottZilla publie la version 1.0 le 28 février 2026, puis une 1.01 bêta le 14 mars 2026. Le randomizer s'utilise avec la version PlayStation nord-américaine.",
         "en": "MottZilla releases version 1.0 on February 28, 2026, then a 1.01 beta on March 14, 2026. The randomizer works with the North American PlayStation version."
       }
+    },
+    {
+      "date": {
+        "fr": "Mars 2026",
+        "en": "March 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Daxtear publie dès le 29 mars 2026 la version 0.0.6 de ArchipelagoMMX4, un monde Archipelago pour le jeu.",
+        "en": "Daxtear releases version 0.0.6 of ArchipelagoMMX4 on March 29, 2026, an Archipelago world for the game."
+      }
     }
   ],
   "sources": [
     {
       "label": "MottZilla/MZ-X4-Randomizer (GitHub)",
       "url": "https://github.com/MottZilla/MZ-X4-Randomizer"
+    },
+    {
+      "label": "GitHub — Daxtear/ArchipelagoMMX4 (releases)",
+      "url": "https://github.com/Daxtear/ArchipelagoMMX4/releases"
     }
   ]
 }

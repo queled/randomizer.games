@@ -16,6 +16,17 @@
       }
     },
     {
+      "date": "2022",
+      "title": {
+        "fr": "NPC Skill Randomizer",
+        "en": "NPC Skill Randomizer"
+      },
+      "text": {
+        "fr": "Le NPC Skill Randomizer, publié sur Nexus Mods, sort en version 1 le 8 juillet 2022.",
+        "en": "The NPC Skill Randomizer, published on Nexus Mods, is released in version 1 on July 8, 2022."
+      }
+    },
+    {
       "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
@@ -34,6 +45,10 @@
     {
       "label": "Multiworld — The Sims 4",
       "url": "https://multiworld.gg/games/The%20Sims%204/info/en"
+    },
+    {
+      "label": "Nexus Mods — NPC Skill Randomizer",
+      "url": "https://www.nexusmods.com/thesims4/mods/1349"
     }
   ]
 }

@@ -16,6 +16,20 @@
       }
     },
     {
+      "date": {
+        "fr": "Avril 2025",
+        "en": "April 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "jjjj12212 publie le 3 avril 2025 la version 0.1 de Archipelago-Shadowgate64, un monde Archipelago pour le jeu.",
+        "en": "jjjj12212 releases version 0.1 of Archipelago-Shadowgate64 on April 3, 2025, an Archipelago world for the game."
+      }
+    },
+    {
       "date": "2026",
       "title": {
         "fr": "Le randomizer",
@@ -31,6 +45,10 @@
     {
       "label": "grendell/sg64rando (GitHub)",
       "url": "https://github.com/grendell/sg64rando"
+    },
+    {
+      "label": "GitHub — jjjj12212/Archipelago-Shadowgate64 (releases)",
+      "url": "https://github.com/jjjj12212/Archipelago-Shadowgate64/releases"
     }
   ]
 }

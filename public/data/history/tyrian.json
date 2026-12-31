@@ -17,6 +17,20 @@
     },
     {
       "date": {
+        "fr": "Avril 2024",
+        "en": "April 2024"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "KScl publie dès le 8 avril 2024 la version 0.4.5-alpha3 de TyrianArchipelago, un monde Archipelago pour le jeu.",
+        "en": "KScl releases version 0.4.5-alpha3 of TyrianArchipelago on April 8, 2024, an Archipelago world for the game."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -34,6 +48,10 @@
     {
       "label": "Multiworld — Tyrian",
       "url": "https://multiworld.gg/games/Tyrian/info/en"
+    },
+    {
+      "label": "GitHub — KScl/TyrianArchipelago (releases)",
+      "url": "https://github.com/KScl/TyrianArchipelago/releases"
     }
   ]
 }

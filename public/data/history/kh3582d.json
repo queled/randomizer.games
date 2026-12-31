@@ -28,12 +28,30 @@
         "fr": "Le fil consacré à l'APWorld de Kingdom Hearts 358/2 Days est ouvert le 20 mars 2023 sur le serveur Discord d'Archipelago, d'où il est distribué.",
         "en": "The thread for the Kingdom Hearts 358/2 Days APWorld opens on March 20, 2023 on the Archipelago Discord server, where it is distributed."
       }
+    },
+    {
+      "date": {
+        "fr": "Octobre 2026",
+        "en": "October 2026"
+      },
+      "title": {
+        "fr": "KHMelonMixAP",
+        "en": "KHMelonMixAP"
+      },
+      "text": {
+        "fr": "LanaHIki publie le 10 octobre 2026 la première préversion alpha (0.1) de KHMelonMixAP, une intégration Archipelago pour le jeu.",
+        "en": "LanaHIki releases the first pre-alpha (0.1) of KHMelonMixAP on October 10, 2026, an Archipelago integration for the game."
+      }
     }
   ],
   "sources": [
     {
       "label": "IGDB — Kingdom Hearts 358/2 Days",
       "url": "https://www.igdb.com/games/kingdom-hearts-358-2-days"
+    },
+    {
+      "label": "GitHub — LanaHIki/KHMelonMixAP (releases)",
+      "url": "https://github.com/LanaHIki/KHMelonMixAP/releases"
     }
   ]
 }

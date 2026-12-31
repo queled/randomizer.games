@@ -19,6 +19,7 @@
  *   node scripts/history-candidates.js --count         # how many are waiting: new, updates
  *   node scripts/history-candidates.js --reviewed a b  # these histories are up to date as of the dossiers
  *   node scripts/history-candidates.js --dossiers --out public/data/history-dossiers.json  # on the server
+ *     --max-updates 400                               # more histories to update than the usual 40, to catch up
  */
 
 const fs = require('fs');
@@ -287,7 +288,7 @@ async function updateDossier({ game, reviewed, signals, projects }) {
 }
 
 /** Reads the database (on the server): the updates of the dossiers file */
-async function gatherUpdates(historyIds) {
+async function gatherUpdates(historyIds, max) {
   const mongoose = require('mongoose');
   const connectDB = require('../config/database');
   const { Game, Tournament, ProjectReleases } = require('../models');
@@ -304,7 +305,7 @@ async function gatherUpdates(historyIds) {
     const tournaments = new Map(first.map(t => [ids.get(String(t._id)), { name: t.name, startDate: t.startDate, url: `${SITE}/tournaments/${t.id}` }]));
     const list = toUpdate(games, { historyIds, reviews: readReviews(), projects, tournaments });
     const updates = [];
-    for (const candidate of list.slice(0, DOSSIER_UPDATES)) updates.push(await updateDossier(candidate));
+    for (const candidate of list.slice(0, max)) updates.push(await updateDossier(candidate));
     return { waiting: list.length, updates };
   } finally {
     await mongoose.disconnect();
@@ -330,10 +331,10 @@ async function markReviewed(ids) {
   console.log(`✅ ${ids.length} histoires marquées comme relues`);
 }
 
-async function writeDossiers(out) {
+async function writeDossiers(out, maxUpdates) {
   const startedAt = new Date().toISOString();
   const { historyIds, skippedIds } = readLocal();
-  const { waiting, updates } = await gatherUpdates(historyIds);
+  const { waiting, updates } = await gatherUpdates(historyIds, maxUpdates);
   const list = pending(await fetchGames(), historyIds, skippedIds).slice(0, DOSSIER_GAMES).map(describe);
   const api = { remaining: Infinity };
   const games = {};
@@ -381,7 +382,7 @@ async function main() {
   };
 
   if (args.includes('--dossiers')) {
-    await writeDossiers(arg('--out') || path.join(ROOT, 'public', 'data', 'history-dossiers.json'));
+    await writeDossiers(arg('--out') || path.join(ROOT, 'public', 'data', 'history-dossiers.json'), Number(arg('--max-updates') || DOSSIER_UPDATES));
     return;
   }
 

@@ -36,6 +36,20 @@
         "fr": "La version 0.05 sort en décembre 2021. Les premières courses recensées sur ce site ont lieu en juillet 2023 sur racetime.gg.",
         "en": "Version 0.05 comes out in December 2021. The first races listed on this site take place in July 2023 on racetime.gg."
       }
+    },
+    {
+      "date": {
+        "fr": "Mars 2026",
+        "en": "March 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "PixelShake92 publie le 18 mars 2026 la première préversion (Alpha_1) de Super-Meat-Boy-AP, un monde Archipelago pour Super Meat Boy.",
+        "en": "PixelShake92 releases the first pre-release (Alpha_1) of Super-Meat-Boy-AP on March 18, 2026, an Archipelago world for Super Meat Boy."
+      }
     }
   ],
   "sources": [
@@ -46,6 +60,10 @@
     {
       "label": "racetime.gg — Super Meat Boy",
       "url": "https://racetime.gg/smb"
+    },
+    {
+      "label": "GitHub — PixelShake92/Super-Meat-Boy-AP (releases)",
+      "url": "https://github.com/PixelShake92/Super-Meat-Boy-AP/releases"
     }
   ]
 }

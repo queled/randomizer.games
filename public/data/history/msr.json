@@ -25,6 +25,20 @@
         "fr": "Le 1er mai 2024, la version 8.0 de Randovania ajoute Metroid: Samus Returns. Les premières courses recensées sur ce site ont lieu en juillet 2024 sur racetime.gg.",
         "en": "On May 1, 2024, Randovania version 8.0 adds Metroid: Samus Returns. The first races listed on this site take place in July 2024 on racetime.gg."
       }
+    },
+    {
+      "date": {
+        "fr": "Avril 2026",
+        "en": "April 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "lilDavid publie le 25 avril 2026 la première version (0.1.0) de AP-SamusReturns, un monde Archipelago pour Metroid: Samus Returns.",
+        "en": "lilDavid releases the first version (0.1.0) of AP-SamusReturns on April 25, 2026, an Archipelago world for Metroid: Samus Returns."
+      }
     }
   ],
   "sources": [
@@ -39,6 +53,10 @@
     {
       "label": "racetime.gg — MSRR",
       "url": "https://racetime.gg/msrr"
+    },
+    {
+      "label": "GitHub — lilDavid/AP-SamusReturns (releases)",
+      "url": "https://github.com/lilDavid/AP-SamusReturns/releases"
     }
   ]
 }

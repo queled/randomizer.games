@@ -25,12 +25,30 @@
         "fr": "BetaM commence Crate Mod Loader en décembre 2019 et publie la version 1.0 le 3 février 2020, puis la 1.3 le 25 décembre 2020, avec ManDude parmi les contributeurs. L'outil détecte, extrait, modifie et reconstruit les jeux, et permet d'installer des « Mod Crates ».",
         "en": "BetaM starts Crate Mod Loader in December 2019 and releases version 1.0 on February 3, 2020, then 1.3 on December 25, 2020, with ManDude among the contributors. The tool detects, extracts, modifies and rebuilds games, and lets you install \"Mod Crates\"."
       }
+    },
+    {
+      "date": {
+        "fr": "Août 2026",
+        "en": "August 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "LimeDreaming publie le 16 août 2026 la première préversion (0.1.0) de C3AP, un monde Archipelago pour Crash Bandicoot 3.",
+        "en": "LimeDreaming releases the first pre-release (0.1.0) of C3AP on August 16, 2026, an Archipelago world for Crash Bandicoot 3."
+      }
     }
   ],
   "sources": [
     {
       "label": "TheBetaM/CrateModLoader (GitHub)",
       "url": "https://github.com/TheBetaM/CrateModLoader"
+    },
+    {
+      "label": "GitHub — LimeDreaming/C3AP (releases)",
+      "url": "https://github.com/LimeDreaming/C3AP/releases"
     }
   ]
 }

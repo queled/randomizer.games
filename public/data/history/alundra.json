@@ -25,12 +25,30 @@
         "fr": "Dinopony, déjà auteur de Randstalker, commence le randomizer en septembre 2022 et publie la version 1.0 le 25 septembre, puis la 1.2 en octobre. Il faut trouver les 7 emblèmes pour ouvrir le Lake Shrine et vaincre Melzas ; les clés ne sont pas mélangées, pour garder le déroulement des donjons.",
         "en": "Dinopony, already the author of Randstalker, starts the randomizer in September 2022 and releases version 1.0 on September 25, then 1.2 in October. You must find the 7 crests to open Lake Shrine and beat Melzas; keys are not shuffled, to keep the dungeons' flow."
       }
+    },
+    {
+      "date": {
+        "fr": "Octobre 2026",
+        "en": "October 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Lunesar publie le 30 octobre 2026 la version 0.2.0, première bêta publique de alundra-apworld, un monde Archipelago pour Alundra.",
+        "en": "Lunesar releases version 0.2.0 on October 30, 2026, the first public beta of alundra-apworld, an Archipelago world for Alundra."
+      }
     }
   ],
   "sources": [
     {
       "label": "Dinopony/alundra-randomizer (GitHub)",
       "url": "https://github.com/Dinopony/alundra-randomizer"
+    },
+    {
+      "label": "GitHub — Lunesar/alundra-apworld (releases)",
+      "url": "https://github.com/Lunesar/alundra-apworld/releases"
     }
   ]
 }

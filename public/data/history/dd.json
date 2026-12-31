@@ -25,12 +25,30 @@
         "fr": "dpinela commence le randomizer en février 2024 et publie la version 1.0 le 7 avril 2024, puis la 1.4.1 en mai 2025.",
         "en": "dpinela starts the randomizer in February 2024 and releases version 1.0 on April 7, 2024, then 1.4.1 in May 2025."
       }
+    },
+    {
+      "date": {
+        "fr": "Août 2025",
+        "en": "August 2025"
+      },
+      "title": {
+        "fr": "Un mod Archipelago",
+        "en": "An Archipelago mod"
+      },
+      "text": {
+        "fr": "Chris-Is-Awesome publie le 15 août 2025 la version 0.1.1 de DDArchipelagoRandomizer, un mod Archipelago pour Death's Door.",
+        "en": "Chris-Is-Awesome releases version 0.1.1 of DDArchipelagoRandomizer on August 15, 2025, an Archipelago mod for Death's Door."
+      }
     }
   ],
   "sources": [
     {
       "label": "dpinela/DeathsDoor.Randomizer (GitHub)",
       "url": "https://github.com/dpinela/DeathsDoor.Randomizer"
+    },
+    {
+      "label": "GitHub — Chris-Is-Awesome/DDArchipelagoRandomizer (releases)",
+      "url": "https://github.com/Chris-Is-Awesome/DDArchipelagoRandomizer/releases"
     }
   ]
 }

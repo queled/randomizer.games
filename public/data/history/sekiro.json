@@ -25,6 +25,20 @@
         "fr": "thefifthmatt publie à partir de 2019 les SoulsRandomizers, qui randomisent Dark Souls III, Sekiro et plus tard Elden Ring. Pour Sekiro, le mod « Enemy and Item Randomizer » est distribué sur Nexus Mods. Le code est en source disponible : librement utilisable, mais sans redistribution. Les premières courses recensées sur ce site ont lieu en août 2020.",
         "en": "Starting in 2019, thefifthmatt releases the SoulsRandomizers, which randomize Dark Souls III, Sekiro and later Elden Ring. For Sekiro, the \"Enemy and Item Randomizer\" mod is distributed on Nexus Mods. The code is source-available: free to use, but not to redistribute. The first races listed on this site take place in August 2020."
       }
+    },
+    {
+      "date": {
+        "fr": "Août 2026",
+        "en": "August 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "yenix4 publie le 18 août 2026 la version 1.0.0 de ArchipelagoSekiro, un monde Archipelago pour Sekiro.",
+        "en": "yenix4 releases version 1.0.0 of ArchipelagoSekiro on August 18, 2026, an Archipelago world for Sekiro."
+      }
     }
   ],
   "sources": [
@@ -39,6 +53,10 @@
     {
       "label": "racetime.gg — Sekiro Randomizer",
       "url": "https://racetime.gg/sekirando"
+    },
+    {
+      "label": "GitHub — yenix4/ArchipelagoSekiro (releases)",
+      "url": "https://github.com/yenix4/ArchipelagoSekiro/releases"
     }
   ]
 }

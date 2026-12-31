@@ -25,6 +25,20 @@
         "fr": "Osteoclave publie le 25 octobre 2019 un randomizer pour le mode Professional d'ActRaiser. Il se génère sans rien installer grâce à une interface web, ou localement en Python.",
         "en": "On October 25, 2019, Osteoclave releases a randomizer for ActRaiser's Professional Mode. It can be generated without installing anything through a web interface, or locally in Python."
       }
+    },
+    {
+      "date": {
+        "fr": "Août 2026",
+        "en": "August 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Happyhappyism publie le 26 août 2026 la version 1.3.5 de Actraiser-Archipelago, un monde Archipelago pour ActRaiser.",
+        "en": "Happyhappyism releases version 1.3.5 of Actraiser-Archipelago on August 26, 2026, an Archipelago world for ActRaiser."
+      }
     }
   ],
   "sources": [
@@ -35,6 +49,10 @@
     {
       "label": "ActRaiser Randomizer",
       "url": "https://osteoclave.github.io/actraiser-randomizer"
+    },
+    {
+      "label": "GitHub — Happyhappyism/Actraiser-Archipelago (releases)",
+      "url": "https://github.com/Happyhappyism/Actraiser-Archipelago/releases"
     }
   ]
 }

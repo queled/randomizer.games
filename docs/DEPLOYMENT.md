@@ -200,7 +200,7 @@ Garder la base Atlas quelques semaines comme filet de sécurité avant de la sup
 
 ```bash
 cd ~/randomizer-app
-pm2 start server.js --name randomizer --max-memory-restart 1G
+pm2 start server.js --name randomizer --max-memory-restart 1G --time   # --time : date chaque ligne du journal
 pm2 save
 pm2 startup        # puis exécuter la commande qu'il affiche
 ```

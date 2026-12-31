@@ -7,23 +7,12 @@
     {
       "date": "2026",
       "title": {
-        "fr": "Premier client",
-        "en": "First client"
+        "fr": "Premier client et première bêta",
+        "en": "First client and first beta"
       },
       "text": {
-        "fr": "Le 17 octobre 2026, dragonchem publie une première version : un simple client, sans connexion à Archipelago ni APWorld.",
-        "en": "On October 17, 2026, dragonchem publishes a first version: a plain client, with no Archipelago connection and no APWorld yet."
-      }
-    },
-    {
-      "date": "2026",
-      "title": {
-        "fr": "Première bêta testable",
-        "en": "First testable beta"
-      },
-      "text": {
-        "fr": "Le 30 octobre 2026, une première bêta testable est publiée, avec une seule option disponible.",
-        "en": "On October 30, 2026, a first testable beta is published, with only one option available."
+        "fr": "Le 17 octobre 2026, dragonchem publie une première version : un simple client, sans connexion à Archipelago ni APWorld. Le 30 octobre 2026, une première bêta testable est publiée, avec une seule option disponible.",
+        "en": "On October 17, 2026, dragonchem publishes a first version: a plain client, with no Archipelago connection and no APWorld yet. On October 30, 2026, a first testable beta is published, with only one option available."
       }
     },
     {

@@ -18,23 +18,12 @@
     {
       "date": "2026",
       "title": {
-        "fr": "Étage 1",
-        "en": "Floor 1"
+        "fr": "Étages 1 et 2",
+        "en": "Floors 1 and 2"
       },
       "text": {
-        "fr": "Le 30 octobre 2026, la version 0.2.0 intègre l'étage 1 : runes, pages de journal et la plupart des objets clés deviennent des items et des locations.",
-        "en": "On October 30, 2026, version 0.2.0 implements floor 1: runes, journal pages and most key items become items and locations."
-      }
-    },
-    {
-      "date": "2026",
-      "title": {
-        "fr": "Étage 2",
-        "en": "Floor 2"
-      },
-      "text": {
-        "fr": "Le 15 novembre 2026, la version 0.3.0 ajoute l'étage 2 et permet de débloquer les terminaux via le multiworld.",
-        "en": "On November 15, 2026, version 0.3.0 adds floor 2 and lets terminals be unlocked through the multiworld."
+        "fr": "Le 30 octobre 2026, la version 0.2.0 intègre l'étage 1 : runes, pages de journal et la plupart des objets clés deviennent des items et des locations. Le 15 novembre 2026, la version 0.3.0 ajoute l'étage 2 et permet de débloquer les terminaux via le multiworld.",
+        "en": "On October 30, 2026, version 0.2.0 implements floor 1: runes, journal pages and most key items become items and locations. On November 15, 2026, version 0.3.0 adds floor 2 and lets terminals be unlocked through the multiworld."
       }
     }
   ],

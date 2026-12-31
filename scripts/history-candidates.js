@@ -396,6 +396,7 @@ async function main() {
   if (args.includes('--updates')) {
     const all = await fetchDossiers();
     if (!all.generatedAt) throw new Error(`${DOSSIERS_URL} illisible`);
+    if (!all.updates) throw new Error(`${DOSSIERS_URL} ne liste pas encore les histoires à mettre à jour (serveur pas à jour)`);
     const left = remainingUpdates(all, readReviews());
     const waiting = all.updatesWaiting - (all.updates.length - left.length);
     console.log(JSON.stringify({ generatedAt: all.generatedAt, waiting, games: left.slice(0, limit) }, null, 2));

@@ -375,7 +375,7 @@ Les scripts qui écrivent en base proposent un mode `--dry-run` (ou n'écrivent 
 |--------|--------------|------|
 | `sync-racetime-global.js` | `sync:racetime` | Nouvelles courses racetime.gg (tâche `racetime`) |
 | `sync-racetime-game.js` | — | Toutes les courses d'un jeu (à la main, admin) |
-| `sync-rando-list.js` | `sync-rando-list`, `:detect`, `:link` | Cache rando-list, ressources, nouveaux jeux |
+| `sync-rando-list.js` | `sync-rando-list` (+ `:dry-run`) | Cache rando-list, ressources, nouveaux jeux |
 | `check-rando-list-changes.js` | — | Indique à la tâche `rando-list` si rando-list a changé |
 | `sync-archipelago-games.js` | `sync:archipelago` (+ `:dry`) | Jeux d'archipelago.gg et multiworld.gg : liens, nouveaux jeux (tâche `archipelago` ; `--no-create`, `--site`, `--verbose`) |
 | `sync-community-apworlds.js` | `sync:apworlds` (+ `:dry`) | APWorlds du tableur communautaire : liens, stabilité, nouveaux jeux (tâche `archipelago`, après la précédente ; `--no-create`, `--verbose`) |
@@ -385,6 +385,8 @@ Les scripts qui écrivent en base proposent un mode `--dry-run` (ou n'écrivent 
 | `sync-players-from-races.js` | `sync:players` (+ `:dry`) | Recalcule la collection des joueurs |
 | `sync-racetime-profiles.js` | | Nom racetime actuel et comptes supprimés (404, ou profil anonymisé « --Deleted Account-- »), depuis le profil de chaque joueur (`--dry-run`, `--limit N`, `--stale-days N`, `--user ID`) |
 | `sync-race-vods.js` | `sync:race-vods` (+ `:dry`) | VOD Twitch des joueurs de chaque race (tâche `race-vods`) |
+| `sync-race-restreams.js` | `sync:race-restreams` (+ `:dry`) | Restreams trouvés par le titre Twitch ou YouTube (tâche `race-vods`, après la précédente) |
+| `sync-speedgaming.js` | `sync:speedgaming` (+ `:dry`) | Matchs restreamés par SpeedGaming (tâche `schedule-sites`) |
 | `sync-schedule-sites.js` | `sync:schedule-sites` (+ `:dry`) | Horaires, restreams et VOD Mido's House et Hyrule Town Hall (tâche `schedule-sites`) |
 | `sync-midos-league.js` | `sync:midos-league` (+ `:dry`) | Saisons de l'OoTR League en tournois (tâche `schedule-sites`, avec `--current`) |
 | `sync-midos-events.js` | `sync:midos-events` (+ `:dry`) | Tournois de Mido's House sans bracket start.gg ni Challonge (tâche `schedule-sites`, avec `--active`) |
@@ -395,6 +397,7 @@ Les scripts qui écrivent en base proposent un mode `--dry-run` (ou n'écrivent 
 | `sync-alttpr-league.js` | `sync:alttpr-league` (+ `:dry`) | Saisons de l'ALTTPR League (Invitational et Open) en tournois (tâche `tournaments-discover`, avec `--current`) |
 | `sync-gdq-runs.js` | `sync:gdq-runs` (+ `:dry`) | Runs randomizer des marathons GDQ (tâche `tournaments-discover`) |
 | `sync-esa-runs.js` | `sync:esa-runs` (+ `:dry`) | Runs randomizer des marathons ESA, plannings Horaro et VOD YouTube (tâche `tournaments-discover`) |
+| `sync-marathon-restreams.js` | — | Restreams des marathons dans une autre langue, archivés sur YouTube (tâche `tournaments-discover`) |
 | `discover-youtube-restreamers.js` | `discover:youtube-restreamers` (+ `:dry`) | Chaînes YouTube qui archivent des restreams (tâche `tournaments-discover`) |
 
 `npm run sync` enchaîne racetime, joueurs et rando-list.
@@ -411,6 +414,7 @@ Les scripts qui écrivent en base proposent un mode `--dry-run` (ou n'écrivent 
 | `sync-speedrunslive.js` | `sync:speedrunslive` | Historique SpeedRunsLive |
 | `enrich-games.js` | `enrich-games` | Complète les jeux via speedrun.com et racetime.gg |
 | `enrich-twitch.js` | — | Associe les jeux à leurs catégories Twitch |
+| `sync-hash-icons.js` | `sync:hash-icons` | Icônes du hash des seeds (`public/assets/hash/`), depuis les emotes racetime.gg et `data/hash-sets/` |
 | `enrich-release-years.js` | — | Renseigne l'année de sortie des jeux depuis IGDB (via leur catégorie Twitch) |
 | `fetch-covers.js` | — | Jaquettes (`public/assets/covers/<id>.webp`, WebP sans perte, 528 × 720 au plus) : box art IGDB, verticale, de la fiche de la catégorie Twitch ou trouvée par nom, retenue seulement si elle porte un nom du jeu et sa même année (année exigée hors catégorie Twitch). Par défaut les jaquettes manquantes ; `--replace-non-vertical` remplace aussi les carrées et horizontales, jamais les montages faits à la main (`HAND_MADE`) ; `--speedrun` en secours (lent) |
 | `import-games-csv.js` | `import-games <fichier.csv>` | Import de jeux depuis un CSV (modèle : [`data/games-template.csv`](../data/games-template.csv)) |
@@ -422,6 +426,7 @@ Les scripts qui écrivent en base proposent un mode `--dry-run` (ou n'écrivent 
 | `unlink-race.js` | — | Détache une course de son match (aussi depuis l'admin) |
 | `merge-games.js` | — | Fusionne plusieurs jeux en un (aussi depuis l'admin), avec renommage de l'id |
 | `migrations/*.js` | — | Migrations ponctuelles, idempotentes |
+| `import-audience-logs.js` | — | Reprend l'audience des journaux Nginx, pour les jours d'avant la mesure (voir [DEPLOYMENT.md](DEPLOYMENT.md)) |
 | `backup-db.js` | `db:backup` | Archive `mongodump` de la base dans `backups/` (`BACKUP_DIR`), les `BACKUP_KEEP` plus récentes gardées (7 par défaut) |
 | `check-security.js` | `check-security` | Vérifications avant déploiement (lancé par `predeploy`) |
 | `cron/run-job.sh` | — | Lance une tâche planifiée avec verrou, durée maximale et journal |

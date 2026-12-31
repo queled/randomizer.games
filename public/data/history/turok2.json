@@ -31,20 +31,6 @@
     },
     {
       "date": {
-        "fr": "Septembre 2026",
-        "en": "September 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "Publication de la version v0.6.0, la plus récente des 12 versions au nom du jeu sur ce dépôt au 21 octobre 2026.",
-        "en": "Version v0.6.0 is released, the latest of the 12 versions named after the game on this repository as of October 21, 2026."
-      }
-    },
-    {
-      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },

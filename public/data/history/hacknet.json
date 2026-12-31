@@ -35,12 +35,12 @@
         "en": "July 2026"
       },
       "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
+        "fr": "Version 1.0",
+        "en": "Version 1.0"
       },
       "text": {
-        "fr": "Publication de la version hacknet-1.0.0, la plus récente des 8 versions au nom du jeu sur ce dépôt au 21 octobre 2026.",
-        "en": "Version hacknet-1.0.0 is released, the latest of the 8 versions named after the game on this repository as of October 21, 2026."
+        "fr": "La version 1.0.0 sort le 31 juillet 2026.",
+        "en": "Version 1.0.0 is released on July 31, 2026."
       }
     },
     {

@@ -120,6 +120,8 @@ const fr = {
         tabHistory: "📜 Histoire",
         history: "Histoire du randomizer",
         historySources: "Sources",
+        historyLatestRelease: "Dernière version",
+        historyLatestReleases: "Dernières versions",
         leaderboards: "Classements",
         categories: "Catégories",
         categoriesDescription: "Découvrez les différentes catégories et options de randomisation disponibles pour ce jeu.",

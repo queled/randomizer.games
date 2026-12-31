@@ -56,3 +56,13 @@ test('the history is written into the page in its language, English when it has 
   assert.equal(renderHistory(null, 'en'), '');
   assert.doesNotMatch(renderHistory({ intro: 'Plain text', events: [] }, 'en'), /history-sources/);
 });
+
+test('the history ends with the latest release of each project, in the language of the page', () => {
+  const { renderHistory } = require('../services/seo-pages');
+  const history = { intro: 'Plain text', events: [{ date: '2029', title: 'Beginnings', text: 'First release.' }] };
+  const moon = { project: 'someone/moon', version: 'v2.0.1', publishedAt: '2030-12-15T22:00:00Z', url: 'https://example.org/v2.0.1' };
+  const french = renderHistory(history, 'fr', [moon]);
+  assert.match(french, /history-latest[\s\S]*Décembre 2030[\s\S]*Dernière version<[\s\S]*href="https:\/\/example\.org\/v2\.0\.1"[\s\S]*someone\/moon, 15 décembre 2030/);
+  assert.match(renderHistory(history, 'de', [moon, { ...moon, project: 'other/moon' }]), /Neueste Versionen/);
+  assert.doesNotMatch(renderHistory(history, 'fr', []), /history-latest/);
+});

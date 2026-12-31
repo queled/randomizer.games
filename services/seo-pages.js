@@ -170,7 +170,7 @@ async function gameMeta(query, siteUrl, lang) {
     description,
     canonicalPath,
     image,
-    historyHtml: renderHistory(history, lang),
+    historyHtml: renderHistory(history, lang, game.latestReleases),
     tournamentsHtml: renderLinks(
       tournaments.filter((tournament) => tournament.name).map((tournament) => ({ path: `/tournaments/${tournament._id}`, label: tournament.name })),
       lang,
@@ -210,11 +210,32 @@ function historyText(value, lang) {
   return value[lang] || value.en || value.fr || '';
 }
 
+// Projects shown on the last line of a history
+const LATEST_RELEASES = 3;
+
+/**
+ * The last line of a history: the latest release of each of the game's projects
+ * (Game.latestReleases), which scripts/sync-project-releases.js keeps up to date.
+ */
+function renderLatestReleases(releases, lang) {
+  const shown = (releases || []).filter((release) => /^https?:\/\//i.test(String(release.url || ''))).slice(0, LATEST_RELEASES);
+  if (!shown.length) return '';
+  const format = (date, options) => new Intl.DateTimeFormat(lang, { ...options, timeZone: 'UTC' }).format(new Date(date));
+  const month = format(shown[0].publishedAt, { month: 'long', year: 'numeric' });
+  const lines = shown.map((release) => `
+        <p class="history-text"><a href="${htmlEscape(release.url)}" target="_blank" rel="noopener noreferrer">${htmlEscape(release.version)}</a> · ${htmlEscape(release.project)}, ${htmlEscape(format(release.publishedAt, { dateStyle: 'long' }))}</p>`).join('');
+  return `
+      <li class="history-event history-latest">
+        <span class="history-date">${htmlEscape(month.charAt(0).toUpperCase() + month.slice(1))}</span>
+        <h3 class="history-title">${htmlEscape(texts(lang).latestRelease[shown.length > 1 ? 'other' : 'one'])}</h3>${lines}
+      </li>`;
+}
+
 /**
  * The history of a game as game-detail.js draws it: in the HTML itself, crawlers
  * read the text that sets a game page apart without running the page scripts.
  */
-function renderHistory(history, lang) {
+function renderHistory(history, lang, releases) {
   if (!history) return '';
   const events = (history.events || []).map((event) => `
       <li class="history-event">
@@ -228,7 +249,7 @@ function renderHistory(history, lang) {
     .join('');
   return `
       <p class="history-intro">${htmlEscape(historyText(history.intro, lang))}</p>
-      <ol class="history-timeline">${events}
+      <ol class="history-timeline">${events}${renderLatestReleases(releases, lang)}
       </ol>${sources ? `
       <h3 class="history-sources-title">${htmlEscape(texts(lang).historySources)}</h3><ul class="history-sources">${sources}</ul>` : ''}
     `;

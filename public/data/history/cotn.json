@@ -28,20 +28,6 @@
         "fr": "lastingParadox publie le 19 août 2025 la version 0.1.0 de l'APWorld, qui demande l'extension SYNCHRONY.",
         "en": "lastingParadox releases version 0.1.0 of the APWorld on August 19, 2025, which requires the SYNCHRONY expansion."
       }
-    },
-    {
-      "date": {
-        "fr": "Septembre 2026",
-        "en": "September 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 0.8.3 sort le 18 septembre 2026 ; c'est la plus récente au 23 octobre 2026 (28 versions publiées).",
-        "en": "Version 0.8.3 is released on September 18, 2026; it is the latest as of October 23, 2026 (28 versions released)."
-      }
     }
   ],
   "sources": [

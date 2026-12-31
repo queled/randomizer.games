@@ -42,20 +42,6 @@
         "fr": "Joxtacy poursuit le projet dans un fork et publie la version 0.0.5 le 20 mai 2026.",
         "en": "Joxtacy continues the project in a fork and releases version 0.0.5 on May 20, 2026."
       }
-    },
-    {
-      "date": {
-        "fr": "Juin 2026",
-        "en": "June 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 0.0.9-rc.1 sort le 12 juin 2026 ; c'est la plus récente au 23 octobre 2026 (8 versions publiées).",
-        "en": "Version 0.0.9-rc.1 is released on June 12, 2026; it is the latest as of October 23, 2026 (8 versions released)."
-      }
     }
   ],
   "sources": [

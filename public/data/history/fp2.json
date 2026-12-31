@@ -45,16 +45,16 @@
     },
     {
       "date": {
-        "fr": "Octobre 2026",
-        "en": "October 2026"
+        "fr": "Août 2026",
+        "en": "August 2026"
       },
       "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
+        "fr": "Version 1.0",
+        "en": "Version 1.0"
       },
       "text": {
-        "fr": "Publication de la version 1.0.0.p2, la plus récente au 21 octobre 2026 (7 versions publiées).",
-        "en": "Version 1.0.0.p2 is released, the latest as of October 21, 2026 (7 versions released)."
+        "fr": "La version 1.0.0 sort le 8 août 2026.",
+        "en": "Version 1.0.0 is released on August 8, 2026."
       }
     },
     {

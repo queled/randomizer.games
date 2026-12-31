@@ -56,20 +56,6 @@
         "fr": "Publication de la préversion 0.0.1.",
         "en": "Pre-release 0.0.1 is published."
       }
-    },
-    {
-      "date": {
-        "fr": "Octobre 2026",
-        "en": "October 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La préversion 0.1.0.0 sort le 18 octobre 2026 ; c'est la plus récente au 23 octobre 2026 (5 versions publiées, toutes des préversions).",
-        "en": "Pre-release 0.1.0.0 comes out on October 18, 2026; it is the latest as of October 23, 2026 (5 versions released, all pre-releases)."
-      }
     }
   ],
   "sources": [

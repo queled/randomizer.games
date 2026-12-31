@@ -51,7 +51,7 @@ function categoriesOf(categoryQuery) {
 
 async function computeGamesWithStats() {
   const { Tournament, Race } = require('../models');
-  const games = await Game.find().sort({ name: 1 });
+  const games = await Game.find().select('-latestReleases').sort({ name: 1 });
   const resolutionContext = buildCategoryResolutionContext(games);
 
   // One grouped count over all races instead of one count query per game
@@ -170,7 +170,7 @@ whenConnected(() => setTimeout(() => {
 // Get all games
 router.get('/', async (req, res, next) => {
   try {
-    const [games, covers] = await Promise.all([Game.find().sort({ name: 1 }), coverIds()]);
+    const [games, covers] = await Promise.all([Game.find().select('-latestReleases').sort({ name: 1 }), coverIds()]);
     res.json({
       games: games.map(game => {
         const id = game.id.toLowerCase();

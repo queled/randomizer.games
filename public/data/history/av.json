@@ -81,20 +81,6 @@
         "fr": "mail-liam publie le 16 avril 2025 la première bêta d'un APWorld d'Axiom Verge.",
         "en": "mail-liam releases the first beta of an Axiom Verge APWorld on April 16, 2025."
       }
-    },
-    {
-      "date": {
-        "fr": "Février 2026",
-        "en": "February 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La bêta 3.3 sort le 20 février 2026 ; c'est la plus récente au 23 octobre 2026 (6 versions publiées).",
-        "en": "Beta 3.3 comes out on February 20, 2026; it is the latest as of October 23, 2026 (6 versions released)."
-      }
     }
   ],
   "sources": [

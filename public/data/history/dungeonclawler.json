@@ -45,20 +45,6 @@
     },
     {
       "date": {
-        "fr": "Mai 2025",
-        "en": "May 2025"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "Publication de la version DE_1.0.0, la plus récente au 21 octobre 2026 (5 versions publiées).",
-        "en": "Version DE_1.0.0 is released, the latest as of October 21, 2026 (5 versions released)."
-      }
-    },
-    {
-      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },

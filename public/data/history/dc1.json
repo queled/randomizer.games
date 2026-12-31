@@ -70,20 +70,6 @@
         "fr": "Publication de DC1AP 0.1.0 : un fichier .apworld et un client qui se connecte au jeu lancé sur PCSX2.",
         "en": "DC1AP 0.1.0 is released: an .apworld file and a client that connects to the game running on PCSX2."
       }
-    },
-    {
-      "date": {
-        "fr": "Octobre 2026",
-        "en": "October 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 0.6.1 sort le 11 octobre 2026 ; c'est la plus récente au 23 octobre 2026 (28 versions publiées).",
-        "en": "Version 0.6.1 is released on October 11, 2026; it is the latest as of October 23, 2026 (28 versions released)."
-      }
     }
   ],
   "sources": [

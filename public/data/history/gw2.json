@@ -28,20 +28,6 @@
         "fr": "Feldar99 publie le 5 juillet 2024 l'alpha 0.1.0 de l'APWorld. Le client est un module de BlishHUD, l'outil d'interface superposée de la communauté.",
         "en": "Feldar99 releases alpha 0.1.0 of the APWorld on July 5, 2024. The client is a module for BlishHUD, the community overlay tool."
       }
-    },
-    {
-      "date": {
-        "fr": "Juin 2026",
-        "en": "June 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 0.4.11-alpha sort le 28 juin 2026 ; c'est la plus récente au 23 octobre 2026 (19 versions publiées).",
-        "en": "Version 0.4.11-alpha is released on June 28, 2026; it is the latest as of October 23, 2026 (19 versions released)."
-      }
     }
   ],
   "sources": [

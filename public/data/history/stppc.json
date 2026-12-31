@@ -28,20 +28,6 @@
         "fr": "ishanpm publie le 3 août 2026 la préalpha 0.1.16 de l'APWorld.",
         "en": "ishanpm releases pre-alpha 0.1.16 of the APWorld on August 3, 2026."
       }
-    },
-    {
-      "date": {
-        "fr": "Septembre 2026",
-        "en": "September 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 0.1.20-prealpha sort le 4 septembre 2026 ; c'est la plus récente au 23 octobre 2026 (3 versions publiées).",
-        "en": "Version 0.1.20-prealpha is released on September 4, 2026; it is the latest as of October 23, 2026 (3 versions released)."
-      }
     }
   ],
   "sources": [

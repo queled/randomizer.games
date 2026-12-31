@@ -28,20 +28,6 @@
         "fr": "neverhelios publie le 24 mai 2026 un « premier APWorld fonctionnel », version 0.1.0.",
         "en": "neverhelios releases a \"first functional apworld\", version 0.1.0 on May 24, 2026."
       }
-    },
-    {
-      "date": {
-        "fr": "Septembre 2026",
-        "en": "September 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 0.3.0 sort le 24 septembre 2026 ; c'est la plus récente au 23 octobre 2026 (2 versions publiées).",
-        "en": "Version 0.3.0 is released on September 24, 2026; it is the latest as of October 23, 2026 (2 versions released)."
-      }
     }
   ],
   "sources": [

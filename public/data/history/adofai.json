@@ -28,20 +28,6 @@
         "fr": "ClaudeChibout publie le 16 août 2025 la bêta 1.0.0 de l'APWorld, avec un client sous forme de mod BepInEx.",
         "en": "ClaudeChibout releases the 1.0.0 beta of the APWorld on August 16, 2025, with a client in the form of a BepInEx mod."
       }
-    },
-    {
-      "date": {
-        "fr": "Octobre 2026",
-        "en": "October 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 1.3.0 sort le 4 octobre 2026 ; c'est la plus récente au 23 octobre 2026 (8 versions publiées).",
-        "en": "Version 1.3.0 is released on October 4, 2026; it is the latest as of October 23, 2026 (8 versions released)."
-      }
     }
   ],
   "sources": [

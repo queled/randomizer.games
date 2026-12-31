@@ -35,12 +35,12 @@
         "en": "August 2026"
       },
       "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
+        "fr": "Version 2.0",
+        "en": "Version 2.0"
       },
       "text": {
-        "fr": "La version 2.0.0 sort le 11 août 2026 ; c'est la plus récente au 23 octobre 2026 (6 versions publiées).",
-        "en": "Version 2.0.0 is released on August 11, 2026; it is the latest as of October 23, 2026 (6 versions released)."
+        "fr": "La version 2.0.0 sort le 11 août 2026.",
+        "en": "Version 2.0.0 is released on August 11, 2026."
       }
     }
   ],

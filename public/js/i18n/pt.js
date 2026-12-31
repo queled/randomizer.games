@@ -156,6 +156,8 @@ const pt = {
         tabHistory: "📜 História",
         history: "História do randomizer",
         historySources: "Fontes",
+        historyLatestRelease: "Última versão",
+        historyLatestReleases: "Últimas versões",
         leaderboards: "Classificações",
         categories: "Categorias",
         categoriesDescription: "Descubra as diferentes categorias e opções de randomização disponíveis para este jogo.",

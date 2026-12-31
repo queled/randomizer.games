@@ -120,6 +120,8 @@ const en = {
         tabHistory: "📜 History",
         history: "Randomizer history",
         historySources: "Sources",
+        historyLatestRelease: "Latest release",
+        historyLatestReleases: "Latest releases",
         leaderboards: "Leaderboards",
         categories: "Categories",
         categoriesDescription: "Discover the different categories and randomization options available for this game.",

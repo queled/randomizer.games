@@ -42,20 +42,6 @@
         "fr": "Intaiachi publie le 10 juin 2026 la version 0.1.0 de l'APWorld de la Definitive Edition. Il s'appuie sur le Script Extender de Norbyte et sur un mod de jeu distribué sur GitHub et le Steam Workshop.",
         "en": "Intaiachi releases version 0.1.0 of the Definitive Edition APWorld on June 10, 2026. It relies on Norbyte's Script Extender and a game mod distributed on GitHub and the Steam Workshop."
       }
-    },
-    {
-      "date": {
-        "fr": "Octobre 2026",
-        "en": "October 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 0.9.1 sort le 17 octobre 2026 ; c'est la plus récente au 23 octobre 2026 (13 versions publiées).",
-        "en": "Version 0.9.1 is released on October 17, 2026; it is the latest as of October 23, 2026 (13 versions released)."
-      }
     }
   ],
   "sources": [

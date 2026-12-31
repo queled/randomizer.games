@@ -28,20 +28,6 @@
         "fr": "Haywire32 publie le 22 septembre 2026 la version 0.5.0 du randomizer, pour l'édition Steam : les secteurs se débloquent par objets, et jusqu'à 1 059 emplacements (missions, actions de guérilla, achats, gisements, panneaux…) sont possibles.",
         "en": "Haywire32 releases version 0.5.0 of the randomizer, for the Steam edition: sectors unlock through items, with up to 1,059 locations (missions, guerrilla actions, purchases, ore deposits, billboards…) on September 22, 2026."
       }
-    },
-    {
-      "date": {
-        "fr": "Octobre 2026",
-        "en": "October 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 0.6.4 sort le 22 octobre 2026 ; c'est la plus récente au 23 octobre 2026 (7 versions publiées).",
-        "en": "Version 0.6.4 is released on October 22, 2026; it is the latest as of October 23, 2026 (7 versions released)."
-      }
     }
   ],
   "sources": [

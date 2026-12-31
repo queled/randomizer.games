@@ -28,20 +28,6 @@
         "fr": "Mat8071 publie le 16 mai 2026 la version 0.1.0 de l'APWorld.",
         "en": "Mat8071 releases version 0.1.0 of the APWorld on May 16, 2026."
       }
-    },
-    {
-      "date": {
-        "fr": "Août 2026",
-        "en": "August 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 0.2.0-beta.1 sort le 17 août 2026 ; c'est la plus récente au 23 octobre 2026 (6 versions publiées).",
-        "en": "Version 0.2.0-beta.1 is released on August 17, 2026; it is the latest as of October 23, 2026 (6 versions released)."
-      }
     }
   ],
   "sources": [

@@ -45,20 +45,6 @@
     },
     {
       "date": {
-        "fr": "Octobre 2026",
-        "en": "October 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version Alpha 0.3 sort le 18 octobre 2026 ; c'est la plus récente au 23 octobre 2026 (5 versions publiées).",
-        "en": "Alpha version 0.3 is released on October 18, 2026; it is the latest as of October 23, 2026 (5 versions released)."
-      }
-    },
-    {
-      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },

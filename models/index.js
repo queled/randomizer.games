@@ -175,6 +175,10 @@ const gameSchema = new mongoose.Schema({
     }
   },
   
+  // Latest release of each project its own links point to, newest first, written by
+  // scripts/sync-project-releases.js: the last line of the History tab
+  latestReleases: [{ _id: false, project: String, version: String, publishedAt: Date, url: String }],
+
   // === METADATA ===
   source: {
     origin: { type: String, enum: ['seed', 'csv-import', 'rando-list', 'manual', 'archipelago', 'apworld', 'randorandy'], default: 'manual' },
@@ -686,6 +690,24 @@ const marathonRunSchema = new mongoose.Schema({
 marathonRunSchema.index({ source: 1, externalId: 1 }, { unique: true });
 marathonRunSchema.index({ gameSlug: 1, startedAt: -1 });
 
+// Releases of the projects the game pages link to (services/project-releases.js), kept
+// up to date by scripts/sync-project-releases.js: what tells that a history is out of date
+const projectReleasesSchema = new mongoose.Schema({
+  key: { type: String, required: true, unique: true }, // "github.com/owner/repo" in lower case
+  host: { type: String, required: true },
+  name: String,
+  games: [String],              // ids of the games that link to it
+  description: String,
+  createdAt: Date,
+  // Newest first; notes on the latest ones only
+  releases: [{ _id: false, tag: String, title: String, publishedAt: Date, prerelease: Boolean, url: String, notes: String }],
+  // State of the releases.atom feed when the releases were read (GitHub)
+  signature: String,
+  checkedAt: Date,
+  readAt: Date,
+  error: String
+}, { versionKey: false });
+
 // Admin sessions, kept in the database so a restart does not log the admin out.
 // Only a hash of the session token is stored; MongoDB drops expired sessions.
 const adminSessionSchema = new mongoose.Schema({
@@ -746,6 +768,7 @@ module.exports = {
   Player: mongoose.model('Player', playerSchema),
   DiscoverySkip: mongoose.model('DiscoverySkip', discoverySkipSchema),
   MarathonRun: mongoose.model('MarathonRun', marathonRunSchema),
+  ProjectReleases: mongoose.model('ProjectReleases', projectReleasesSchema, 'projectreleases'),
   AdminSession: mongoose.model('AdminSession', adminSessionSchema),
   PageView: mongoose.model('PageView', pageViewSchema),
   CrawlerDay: mongoose.model('CrawlerDay', crawlerDaySchema),

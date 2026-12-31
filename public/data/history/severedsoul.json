@@ -20,20 +20,6 @@
     },
     {
       "date": {
-        "fr": "Août 2025",
-        "en": "August 2025"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "Publication de la version v1.2, la plus récente des 4 versions au nom du jeu sur ce dépôt au 21 octobre 2026.",
-        "en": "Version v1.2 is released, the latest of the 4 versions named after the game on this repository as of October 21, 2026."
-      }
-    },
-    {
-      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },

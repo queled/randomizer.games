@@ -31,20 +31,6 @@
     },
     {
       "date": {
-        "fr": "Novembre 2025",
-        "en": "November 2025"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 0.02 sort le 18 novembre 2025 ; c'est la plus récente au 23 octobre 2026 (2 versions publiées).",
-        "en": "Version 0.02 is released on November 18, 2025; it is the latest as of October 23, 2026 (2 versions released)."
-      }
-    },
-    {
-      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },

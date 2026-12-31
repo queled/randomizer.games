@@ -2088,7 +2088,8 @@ body.spoiler-mode .spoiler-text::before {
     line-height: 1.8;
 }
 
-.history-sources a {
+.history-sources a,
+.history-latest a {
     color: #60a5fa;
 }
 

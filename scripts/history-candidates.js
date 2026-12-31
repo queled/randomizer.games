@@ -1,25 +1,32 @@
 #!/usr/bin/env node
 /**
- * Games of the site that have no history yet (public/data/history/<id>.json)
- * and are not in data/history-skipped.json, oldest first, with what is known
- * of them: names, links, origin. Read from the public API, so it needs no
- * database: the weekly scheduled task that writes the histories runs it.
+ * Work of the weekly scheduled task that writes the histories (docs/HISTORIES.md):
+ * - games of the site that have no history yet (public/data/history/<id>.json) and
+ *   are not in data/history-skipped.json, oldest first, with what is known of them:
+ *   names, links, origin;
+ * - histories to update (--updates): something happened since their last review,
+ *   kept in data/history-reviews.json (helpers/history-signals.js).
  *
- * Its cloud session cannot reach api.github.com, so the server gathers what
- * GitHub and GitLab say of the next games' repositories (creation date,
- * releases, README) once a day (--dossiers, cron task history-dossiers) into a
- * static file of the site; the list attaches it to each game ("repos").
+ * The task's cloud session has no database and cannot reach api.github.com, so the
+ * server gathers all it needs once a day (--dossiers, cron task history-dossiers)
+ * into a static file of the site: what GitHub and GitLab say of the next games'
+ * repositories, and the histories to update with the reasons why.
  *
  * Usage:
- *   node scripts/history-candidates.js             # JSON, 15 games at most
+ *   node scripts/history-candidates.js                 # games without history, JSON, 15 at most
+ *   node scripts/history-candidates.js --updates       # histories to update, strongest reason first
  *   node scripts/history-candidates.js --limit 5
- *   node scripts/history-candidates.js --count     # how many are waiting
- *   node scripts/history-candidates.js --dossiers --out public/data/history-dossiers.json
+ *   node scripts/history-candidates.js --count         # how many are waiting: new, updates
+ *   node scripts/history-candidates.js --reviewed a b  # these histories are up to date as of the dossiers
+ *   node scripts/history-candidates.js --dossiers --out public/data/history-dossiers.json  # on the server
  */
 
 const fs = require('fs');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
+
+const { historySignals, uncitedLinks, compareCandidates } = require('../helpers/history-signals');
+const { gameProjects } = require('../services/project-releases');
 
 const SITE = process.env.SITE_URL_FOR_HISTORY || 'https://randomizer.games';
 const API = `${SITE}/api/games`;
@@ -27,10 +34,16 @@ const DOSSIERS_URL = `${SITE}/data/history-dossiers.json`;
 const ROOT = path.join(__dirname, '..');
 const HISTORY_DIR = path.join(ROOT, 'public', 'data', 'history');
 const SKIPPED = path.join(ROOT, 'data', 'history-skipped.json');
+const REVIEWS = path.join(ROOT, 'data', 'history-reviews.json');
 // Games given a dossier: a little more than one weekly batch
 const DOSSIER_GAMES = 12;
+const DOSSIER_UPDATES = 40;
 const README_MAX = 12000;
 const RELEASE_NOTES_MAX = 600;
+// Histories to update: the notes of the new releases matter more than the README
+const UPDATE_README_MAX = 5000;
+const UPDATE_NOTES_MAX = 2000;
+const UPDATE_RELEASES = 20;
 // The Archipelago core: its releases say nothing of one world
 const IGNORED_REPOS = new Set(['archipelagomw/archipelago']);
 const REPO_RE = /^https?:\/\/(?:www\.)?github\.com\/([^/?#]+)\/([^/?#]+)/i;
@@ -194,8 +207,133 @@ async function gitlabDossier(repo) {
   }
 }
 
+// ==================== Histories to update ====================
+
+const readHistoryFile = id => JSON.parse(fs.readFileSync(path.join(HISTORY_DIR, `${id.toLowerCase()}.json`), 'utf8'));
+
+function readReviews() {
+  try { return JSON.parse(fs.readFileSync(REVIEWS, 'utf8')).games || {}; } catch { return {}; }
+}
+
+/** One line per game, in order: two edits of the file seldom touch the same place */
+function writeReviews(games) {
+  const lines = Object.keys(games).sort().map(id => `    ${JSON.stringify(id)}: ${JSON.stringify(games[id])}`);
+  fs.writeFileSync(REVIEWS, `{\n  "games": {\n${lines.join(',\n')}\n  }\n}\n`);
+}
+
+/**
+ * Every history with a reason to be updated, first the ones that need it most:
+ * [{ game, reviewed, signals, projects }]. `projects` maps a project's key to its releases.
+ */
+function toUpdate(games, { historyIds, reviews, projects, tournaments = new Map(), now = new Date() }) {
+  const out = [];
+  for (const game of games) {
+    const id = game.id.toLowerCase();
+    if (game.enabled === false || !historyIds.has(id)) continue;
+    // Written from the admin, never reviewed since: up to date when it was saved
+    const review = reviews[id] || { reviewed: fs.statSync(path.join(HISTORY_DIR, `${id}.json`)).mtime.toISOString() };
+    const own = gameProjects(game).map(({ key }) => projects.get(key)).filter(Boolean);
+    const signals = historySignals({ game, history: readHistoryFile(id), review, projects: own, firstTournament: tournaments.get(game.id), now });
+    if (signals.length) out.push({ game, reviewed: review.reviewed, signals, projects: own });
+  }
+  return out.sort(compareCandidates);
+}
+
+const trimRelease = (release, notesMax) => ({
+  tag: release.tag,
+  title: release.title && release.title !== release.tag ? release.title : undefined,
+  publishedAt: release.publishedAt,
+  prerelease: release.prerelease || undefined,
+  notes: release.notes && notesMax ? release.notes.slice(0, notesMax) : undefined
+});
+
+/** A history to update as the scheduled task reads it: why, and what each project says of itself */
+async function updateDossier({ game, reviewed, signals, projects }) {
+  const described = describe(game);
+  const dossiers = [];
+  for (const project of projects) {
+    const since = new Date(reviewed);
+    let readme;
+    if (project.host === 'github') {
+      const raw = await fetch(`https://raw.githubusercontent.com/${project.name}/HEAD/README.md`).catch(() => null);
+      if (raw?.ok) readme = (await raw.text()).slice(0, UPDATE_README_MAX);
+    }
+    dossiers.push({
+      host: project.host,
+      project: project.name,
+      url: `https://${project.key}`,
+      createdAt: project.createdAt,
+      description: project.description,
+      error: project.error,
+      releaseCount: project.releases?.length || 0,
+      releases: (project.releases || []).slice(0, UPDATE_RELEASES).map(r => trimRelease(r, new Date(r.publishedAt) > since ? UPDATE_NOTES_MAX : 0)),
+      firstRelease: project.releases?.length > UPDATE_RELEASES ? trimRelease(project.releases.at(-1)) : undefined,
+      readme
+    });
+  }
+  return {
+    id: game.id,
+    name: described.name,
+    officialName: described.officialName,
+    page: described.page,
+    reviewed,
+    signals: signals.map(({ project, releases, ...signal }) => ({
+      ...signal,
+      ...(project ? { project: project.name, releases: releases.map(r => `${r.tag} (${new Date(r.publishedAt).toISOString().slice(0, 10)})`) } : {})
+    })),
+    links: described.links,
+    projects: dossiers
+  };
+}
+
+/** Reads the database (on the server): the updates of the dossiers file */
+async function gatherUpdates(historyIds) {
+  const mongoose = require('mongoose');
+  const connectDB = require('../config/database');
+  const { Game, Tournament, ProjectReleases } = require('../models');
+  await connectDB();
+  try {
+    const games = await Game.find({ enabled: { $ne: false } }).lean();
+    const projects = new Map((await ProjectReleases.find().lean()).map(project => [project.key, project]));
+    const ids = new Map(games.map(game => [String(game._id), game.id]));
+    const first = await Tournament.aggregate([
+      { $match: { startDate: { $ne: null } } },
+      { $sort: { startDate: 1 } },
+      { $group: { _id: '$game', id: { $first: '$_id' }, name: { $first: '$name' }, startDate: { $first: '$startDate' } } }
+    ]);
+    const tournaments = new Map(first.map(t => [ids.get(String(t._id)), { name: t.name, startDate: t.startDate, url: `${SITE}/tournaments/${t.id}` }]));
+    const list = toUpdate(games, { historyIds, reviews: readReviews(), projects, tournaments });
+    const updates = [];
+    for (const candidate of list.slice(0, DOSSIER_UPDATES)) updates.push(await updateDossier(candidate));
+    return { waiting: list.length, updates };
+  } finally {
+    await mongoose.disconnect();
+  }
+}
+
+/** Marks histories as reviewed: what happened up to the dossiers, and the links left out on purpose */
+async function markReviewed(ids) {
+  const { historyIds } = readLocal();
+  const reviews = readReviews();
+  const { generatedAt, updates = [] } = await fetchDossiers();
+  for (const id of ids.map(value => value.toLowerCase())) {
+    if (!historyIds.has(id)) throw new Error(`${id} : pas de fichier d’histoire`);
+    const response = await fetch(`${API}/${encodeURIComponent(id)}`);
+    if (!response.ok) throw new Error(`${API}/${id} : HTTP ${response.status}`);
+    const links = uncitedLinks(await response.json(), readHistoryFile(id)).map(link => link.key);
+    const reviewed = generatedAt && updates.some(update => update.id.toLowerCase() === id) ? generatedAt : new Date().toISOString();
+    reviews[id] = { reviewed, ...(links.length ? { links } : {}) };
+  }
+  // Merged, renamed or deleted games leave the file
+  for (const id of Object.keys(reviews)) if (!historyIds.has(id)) delete reviews[id];
+  writeReviews(reviews);
+  console.log(`✅ ${ids.length} histoires marquées comme relues`);
+}
+
 async function writeDossiers(out) {
+  const startedAt = new Date().toISOString();
   const { historyIds, skippedIds } = readLocal();
+  const { waiting, updates } = await gatherUpdates(historyIds);
   const list = pending(await fetchGames(), historyIds, skippedIds).slice(0, DOSSIER_GAMES).map(describe);
   const api = { remaining: Infinity };
   const games = {};
@@ -205,24 +343,34 @@ async function writeDossiers(out) {
       games[game.id].push(host === 'gitlab' ? await gitlabDossier(repo) : await githubDossier(repo, api));
     }
   }
-  const dossiers = { generatedAt: new Date().toISOString(), games };
+  const dossiers = { generatedAt: startedAt, games, updatesWaiting: waiting, updates };
   const target = path.resolve(out);
   fs.writeFileSync(`${target}.tmp`, JSON.stringify(dossiers));
   fs.renameSync(`${target}.tmp`, target);
   const errors = Object.values(games).flat().filter(d => d.error);
   console.log(`Dossiers GitHub/GitLab : ${Object.keys(games).length} fiches, ${Object.values(games).flat().length} dépôts, ${errors.length} en erreur`);
   for (const e of errors) console.log(`  ⚠️ ${e.repo} : ${e.error}`);
+  const reasons = {};
+  for (const update of updates) reasons[update.signals[0].type] = (reasons[update.signals[0].type] || 0) + 1;
+  console.log(`Histoires à mettre à jour : ${waiting}, dont ${updates.length} dans les dossiers (${Object.entries(reasons).map(([type, n]) => `${type} ${n}`).join(', ') || 'aucune'})`);
 }
 
-// The server's dossiers, by game id ({} if none can be read)
+// The server's dossiers: { generatedAt, games, updatesWaiting, updates } ({} if they cannot be read)
 async function fetchDossiers() {
   try {
     const response = await fetch(DOSSIERS_URL);
-    if (!response.ok) return {};
-    return (await response.json()).games || {};
+    return response.ok ? await response.json() : {};
   } catch {
     return {};
   }
+}
+
+/** Updates of the dossiers still to do: the ones reviewed since the dossiers were written are out */
+function remainingUpdates({ generatedAt, updates = [] }, reviews) {
+  return updates.filter(update => {
+    const review = reviews[update.id.toLowerCase()];
+    return !review || new Date(review.reviewed) < new Date(generatedAt);
+  });
 }
 
 async function main() {
@@ -237,14 +385,32 @@ async function main() {
     return;
   }
 
-  const { historyIds, skippedIds } = readLocal();
-  const list = pending(await fetchGames(), historyIds, skippedIds);
-  if (args.includes('--count')) {
-    console.log(list.length);
+  if (args.includes('--reviewed')) {
+    const ids = args.slice(args.indexOf('--reviewed') + 1).filter(value => !value.startsWith('--'));
+    if (!ids.length) throw new Error('--reviewed <id>…');
+    await markReviewed(ids);
     return;
   }
+
   const limit = Number(arg('--limit') || 15);
-  const dossiers = await fetchDossiers();
+  if (args.includes('--updates')) {
+    const all = await fetchDossiers();
+    if (!all.generatedAt) throw new Error(`${DOSSIERS_URL} illisible`);
+    const left = remainingUpdates(all, readReviews());
+    const waiting = all.updatesWaiting - (all.updates.length - left.length);
+    console.log(JSON.stringify({ generatedAt: all.generatedAt, waiting, games: left.slice(0, limit) }, null, 2));
+    return;
+  }
+
+  const { historyIds, skippedIds } = readLocal();
+  const list = pending(await fetchGames(), historyIds, skippedIds);
+  const all = await fetchDossiers();
+  if (args.includes('--count')) {
+    const done = (all.updates || []).length - remainingUpdates(all, readReviews()).length;
+    console.log(`${list.length} fiches sans histoire, ${(all.updatesWaiting || 0) - done} histoires à mettre à jour`);
+    return;
+  }
+  const dossiers = all.games || {};
   const games = list.slice(0, limit).map(game => {
     const described = describe(game);
     const repos = gameRepos(described.links);
@@ -262,4 +428,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { pending, describe, githubRepos, gitlabRepos };
+module.exports = { pending, describe, githubRepos, gitlabRepos, toUpdate, remainingUpdates };

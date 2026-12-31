@@ -68,7 +68,9 @@ En production, la base MongoDB tourne sur le même serveur que le site et n'éco
 | `tournaments-organizers` | le lundi à 11h30 UTC | `discover-tournaments.js --source organizers` : autres tournois des organisateurs des tournois start.gg en base (voir « Détection des tournois ») ; ceux à vérifier sont listés dans le journal |
 | `challonge-check` | tous les jours à 10h15 UTC | `check-challonge-quota.js` : une seule requête Challonge, en avertissement « quota épuisé » (pas en échec) sur la page de santé tant que le quota (500 requêtes sur 30 jours glissants) est épuisé ; à son retour, les imports Challonge en attente se lancent à la main |
 | `backup` | tous les jours à 3h30 | `backup-db.js` : archive `mongodump` de la base, 7 gardées |
-| `publish-assets` | tous les jours à 6h45, après `archipelago` | récupère d'abord les commits de `main` qui ne touchent que des jaquettes et histoires (sans code), puis commite et pousse sur `main` les jaquettes (`public/assets/covers/`) et histoires (`public/data/history/`) écrites sur le serveur par l'admin ou `fetch-covers.js`, par un commit construit sur `origin/main` (le serveur peut être en retard) |
+| `project-releases` | tous les jours à 5h UTC | `sync-project-releases.js` : versions des projets vers lesquels mènent les fiches (GitHub, GitLab, GameBanana, Nexus Mods), voir « Histoires des jeux » |
+| `history-dossiers` | tous les jours à 6h30 UTC, après `project-releases` | `history-candidates.js --dossiers` : prochaines fiches sans histoire et histoires à mettre à jour, avec leurs sources, pour la tâche planifiée des histoires |
+| `publish-assets` | tous les jours à 6h45, après `archipelago` | récupère d'abord les commits de `main` qui ne touchent que des jaquettes, des histoires et leur suivi (sans code), puis commite et pousse sur `main` les jaquettes (`public/assets/covers/`) et histoires (`public/data/history/`) écrites sur le serveur par l'admin ou `fetch-covers.js`, par un commit construit sur `origin/main` (le serveur peut être en retard) |
 | `indexnow` | tous les jours à 7h | `submit-indexnow.js` : signale à IndexNow (Bing, Yandex, Seznam, Naver…) les pages du sitemap nouvelles ou modifiées depuis le dernier envoi, toutes la première fois ; la clé `INDEXNOW_KEY` est servie à `/<clé>.txt`. Google n'y participe pas et lit le sitemap |
 
 Chaque tâche se lance aussi à la main : `scripts/cron/run-job.sh <tâche>`.
@@ -344,6 +346,14 @@ Deux règles protègent les données saisies à la main :
 **Fusion de jeux.** Un même jeu peut figurer plusieurs fois dans rando-list (une entrée par plateforme ou par édition) ; sur le site, il n'en fait qu'un. La fusion (panneau admin, ou `node scripts/merge-games.js <cible> <source>... [--rename <id>] [--short-name "<libellé>"]`, code dans `services/game-merge.js`) garde le jeu cible et supprime les sources : leurs ressources s'ajoutent sans doublon d'URL, ce qui manque à la cible (logo, plateformes, intégrations, catégories) est repris, leurs catégories racetime.gg deviennent des catégories supplémentaires de la cible (les courses ne sont pas modifiées) et leurs noms rando-list passent dans `gameNames`. La synchronisation suivante retrouve donc les sites de toutes les versions et ne les signale plus comme nouveaux jeux.
 
 À l'affichage, la page d'un jeu prend `randomizer.displayName` comme titre et `official.name` comme sous-titre. Le bouton « Site officiel » (ou « Archipelago ») vient de `resources.officialSite`, ou du seul site connu s'il n'y en a qu'un, mais jamais d'un lien Discord, fil d'entraide ou fichier joint (`helpers/official-site.js`). L'ancien champ `randomizer.website` a été supprimé le 2026-10-31 : le site officiel ne vit plus que dans `resources`.
+
+### Histoires des jeux
+
+`public/data/history/<id>.json` : intro, événements et sources, en français et en anglais ; règles d'écriture et de mise à jour dans [HISTORIES.md](HISTORIES.md).
+
+- **Dernière version** : `services/project-releases.js` lit les versions des projets des liens propres de chaque fiche (site officiel et sites, pas les trackers) dans la collection `projectreleases`, et garde la dernière de chaque projet dans `Game.latestReleases`, dernière ligne de la frise (3 projets au plus). GitHub sans jeton : le flux `releases.atom`, hors quota de l'API, dit seulement qu'un dépôt a bougé (sa date est celle de la dernière modification, pas de la publication) ; l'API donne ensuite les vraies dates des seuls dépôts changés. Un dépôt partagé par plusieurs jeux (fork d'Archipelago) ne donne que les versions qui nomment le jeu.
+- **Histoires à revoir** : `helpers/history-signals.js` compare ces versions, les liens, les tournois et le texte de l'histoire à sa dernière relecture (`data/history-reviews.json`). Seul ce qui peut être un jalon compte ; une version mineure attend 3 à 6 mois.
+- **Garde-fous** : `scripts/check-histories.js` refuse, sur les histoires touchées, plus de 2 événements par an, plus d'un événement ajouté à la fois et les textes qui se périment.
 
 ## Scripts
 

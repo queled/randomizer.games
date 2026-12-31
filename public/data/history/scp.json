@@ -45,20 +45,6 @@
     },
     {
       "date": {
-        "fr": "Novembre 2025",
-        "en": "November 2025"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "Publication de la version v0.1.4b, la plus récente au 21 octobre 2026 (6 versions publiées).",
-        "en": "Version v0.1.4b is released, the latest as of October 21, 2026 (6 versions released)."
-      }
-    },
-    {
-      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },

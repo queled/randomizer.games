@@ -31,20 +31,6 @@
     },
     {
       "date": {
-        "fr": "Août 2026",
-        "en": "August 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "Publication de la version pkmn_ranger_quest_1.0.5, la plus récente des 6 versions au nom du jeu sur ce dépôt au 21 octobre 2026.",
-        "en": "Version pkmn_ranger_quest_1.0.5 is released, the latest of the 6 versions named after the game on this repository as of October 21, 2026."
-      }
-    },
-    {
-      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },

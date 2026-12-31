@@ -31,20 +31,6 @@
     },
     {
       "date": {
-        "fr": "Septembre 2026",
-        "en": "September 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "Publication de la version tengoku-v1.0.3, la plus récente des 4 versions au nom du jeu sur ce dépôt au 21 octobre 2026.",
-        "en": "Version tengoku-v1.0.3 is released, the latest of the 4 versions named after the game on this repository as of October 21, 2026."
-      }
-    },
-    {
-      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },

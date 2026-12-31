@@ -56,20 +56,6 @@
         "fr": "CoreZer0 publie le 19 mars 2024 la version 0.3.0 de TGL for Archipelago. Armes secondaires, améliorations, Landers rouges et bleus et clés des zones sont mélangés ; les objets des autres jeux prennent l'apparence d'une puce rouge.",
         "en": "CoreZer0 releases version 0.3.0 of TGL for Archipelago on March 19, 2024. Subweapons, upgrades, red and blue Landers and area keys are shuffled; items from other games look like a red chip."
       }
-    },
-    {
-      "date": {
-        "fr": "Janvier 2026",
-        "en": "January 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 0.7.0 sort le 29 janvier 2026 ; c'est la plus récente au 23 octobre 2026 (6 versions publiées).",
-        "en": "Version 0.7.0 is released on January 29, 2026; it is the latest as of October 23, 2026 (6 versions released)."
-      }
     }
   ],
   "sources": [

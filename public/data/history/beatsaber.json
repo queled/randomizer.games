@@ -28,20 +28,6 @@
         "fr": "CurrentlyPending publie le 29 janvier 2026 l'alpha 0.0.1 de BeatSaberAP, mod client pour la version 1.40.8 du jeu, installée via BSManager.",
         "en": "CurrentlyPending releases BeatSaberAP alpha 0.0.1 on January 29, 2026, a client mod for version 1.40.8 of the game, installed through BSManager."
       }
-    },
-    {
-      "date": {
-        "fr": "Mai 2026",
-        "en": "May 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 0.1.1 sort le 26 mai 2026 ; c'est la plus récente au 23 octobre 2026 (7 versions publiées).",
-        "en": "Version 0.1.1 is released on May 26, 2026; it is the latest as of October 23, 2026 (7 versions released)."
-      }
     }
   ],
   "sources": [

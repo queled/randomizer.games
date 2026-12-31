@@ -28,20 +28,6 @@
         "fr": "matorblal-byte publie le 15 mars 2026 l'alpha 1 de l'APWorld, mod non officiel et inachevé.",
         "en": "matorblal-byte releases alpha 1 of the APWorld, an unofficial and unfinished mod on March 15, 2026."
       }
-    },
-    {
-      "date": {
-        "fr": "Avril 2026",
-        "en": "April 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 1.0.0-alpha.12 sort le 26 avril 2026 ; c'est la plus récente au 23 octobre 2026 (13 versions publiées).",
-        "en": "Version 1.0.0-alpha.12 is released on April 26, 2026; it is the latest as of October 23, 2026 (13 versions released)."
-      }
     }
   ],
   "sources": [

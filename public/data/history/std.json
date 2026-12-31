@@ -42,20 +42,6 @@
         "fr": "gamefreq0 publie le 22 août 2025 une première alpha jouable de l'APWorld, pour la version américaine sur BizHawk. Le mélange des portails arrive quatre jours plus tard, avec l'alpha 0.2.1.",
         "en": "gamefreq0 releases a first playable alpha of the APWorld on August 22, 2025, for the US version on BizHawk. Portal shuffle arrives four days later, with alpha 0.2.1."
       }
-    },
-    {
-      "date": {
-        "fr": "Septembre 2025",
-        "en": "September 2025"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "L'alpha 0.4.1 sort le 8 septembre 2025 ; c'est la plus récente au 23 octobre 2026 (13 versions publiées).",
-        "en": "Alpha 0.4.1 comes out on September 8, 2025; it is the latest as of October 23, 2026 (13 versions released)."
-      }
     }
   ],
   "sources": [

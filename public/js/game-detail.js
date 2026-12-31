@@ -520,6 +520,10 @@
   // ==================== HISTORY SECTION ====================
   // Written by hand in public/data/history/<id>.json; the tab stays hidden for games without one
   let historyData = null;
+  // Latest release of each of the game's projects, sent with the game: the last line of the
+  // timeline, kept up to date by the server (services/seo-pages.js draws the same one)
+  let latestReleases = [];
+  const LATEST_RELEASES = 3;
 
   async function loadHistory(gameId) {
     try {
@@ -536,6 +540,28 @@
   function historyText(value) {
     if (!value || typeof value === 'string') return value || '';
     return value[getCurrentLanguage()] || value.en || value.fr || '';
+  }
+
+  function renderLatestReleases() {
+    const shown = latestReleases.slice(0, LATEST_RELEASES);
+    if (!shown.length) return '';
+    const format = (date, options) => new Intl.DateTimeFormat(getCurrentLanguage(), { ...options, timeZone: 'UTC' }).format(new Date(date));
+    const month = format(shown[0].publishedAt, { month: 'long', year: 'numeric' });
+    const lines = shown.map(release => {
+      const attrs = buildExternalLinkAttrs(release.url);
+      const version = attrs ? `<a ${attrs}>${escapeHtml(release.version)}</a>` : escapeHtml(release.version);
+      return `<p class="history-text">${version} · ${escapeHtml(release.project)}, ${escapeHtml(format(release.publishedAt, { dateStyle: 'long' }))}</p>`;
+    }).join('');
+    const title = shown.length > 1
+      ? t('gameDetail.historyLatestReleases', 'Latest releases')
+      : t('gameDetail.historyLatestRelease', 'Latest release');
+    return `
+      <li class="history-event history-latest">
+        <span class="history-date">${escapeHtml(month.charAt(0).toUpperCase() + month.slice(1))}</span>
+        <h3 class="history-title">${escapeHtml(title)}</h3>
+        ${lines}
+      </li>
+    `;
   }
 
   function renderHistory() {
@@ -556,7 +582,7 @@
       .join('');
     el.innerHTML = `
       <p class="history-intro">${escapeHtml(historyText(historyData.intro))}</p>
-      <ol class="history-timeline">${events}</ol>
+      <ol class="history-timeline">${events}${renderLatestReleases()}</ol>
       ${sources ? `<h3 class="history-sources-title">${escapeHtml(t('gameDetail.historySources', 'Sources'))}</h3><ul class="history-sources">${sources}</ul>` : ''}
     `;
   }
@@ -1158,6 +1184,8 @@
     try{
       const game = await fetchJson('/api/games/'+encodeURIComponent(id));
       titleEl.textContent = game.name || id;
+      latestReleases = game.latestReleases || [];
+      renderHistory();
       
       // Without a cover the poster shows the id, like on the games list
       const missingPosterEl = document.getElementById('game-poster-missing');

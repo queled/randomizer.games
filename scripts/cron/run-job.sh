@@ -15,7 +15,8 @@
 #   challonge-check       une requête pour savoir si le quota Challonge est revenu (tous les jours)
 #   backup                mongodump avec rotation                   (toutes les nuits)
 #   publish-assets        récupère les jaquettes et histoires poussées sur main, commite et pousse celles écrites sur le serveur (tous les jours, après archipelago)
-#   history-dossiers      ce que GitHub dit des dépôts des prochaines fiches à documenter, pour la tâche planifiée des histoires (tous les jours)
+#   project-releases      versions des projets liés aux fiches (GitHub, GitLab, GameBanana, Nexus Mods) : dernière version en bas des histoires (tous les jours)
+#   history-dossiers      prochaines fiches à documenter et histoires à mettre à jour, avec leurs sources, pour la tâche planifiée des histoires (tous les jours, après project-releases)
 #   indexnow              signale à Bing, Yandex… les pages nouvelles ou modifiées du sitemap (tous les jours)
 #
 # Chaque tâche écrit dans $LOG_DIR/<tâche>.log (~/logs par défaut). Un verrou
@@ -134,8 +135,8 @@ run_backup() {
 # git pull ne bute pas sur ces fichiers et que le dépôt les garde.
 PUBLISHED_PATHS=(public/assets/covers public/data/history)
 
-# Commits de main pas encore déployés qui ne touchent que des jaquettes et des
-# histoires (histoires écrites par la tâche planifiée hebdomadaire) : récupérés
+# Commits de main pas encore déployés qui ne touchent que des jaquettes, des
+# histoires et leur suivi (data/history-*.json) (histoires écrites par la tâche planifiée hebdomadaire) : récupérés
 # tout de suite, sans attendre un déploiement. Dès qu'il y a du code, rien ne
 # bouge. Un fichier écrit sur le serveur au même endroit bloque aussi la
 # récupération (git refuse de l'écraser) : on attend alors le déploiement.
@@ -145,7 +146,7 @@ deploy_assets_only() {
   base="$(git rev-parse origin/main)"
   [ "$head" != "$base" ] || return 0
   git merge-base --is-ancestor "$head" "$base" || return 0
-  other="$(git diff --name-only "$head" "$base" | grep -v -e '^public/assets/covers/' -e '^public/data/history/')"
+  other="$(git diff --name-only "$head" "$base" | grep -v -e '^public/assets/covers/' -e '^public/data/history/' -e '^data/history-[a-z]*\.json$')"
   if [ -n "$other" ]; then
     log "main a des commits de code pas encore déployés : jaquettes et histoires récupérées au prochain déploiement"
     return 0
@@ -208,6 +209,10 @@ run_publish_assets() {
   log "publié : $(git rev-parse --short "$commit")"
 }
 
+run_project_releases() {
+  timeout 30m node scripts/sync-project-releases.js
+}
+
 # La tâche planifiée cloud qui écrit les histoires ne peut pas joindre
 # api.github.com : le serveur lui prépare un fichier statique du site
 run_history_dossiers() {
@@ -231,10 +236,11 @@ case "$JOB" in
   challonge-check)      fn=run_challonge_check ;;
   backup)               fn=run_backup ;;
   publish-assets)       fn=run_publish_assets ;;
+  project-releases)     fn=run_project_releases ;;
   history-dossiers)     fn=run_history_dossiers ;;
   indexnow)             fn=run_indexnow ;;
   *)
-    echo "Usage: $0 <racetime|tournaments-update|schedule-sites|race-vods|tournaments-discover|tournaments-organizers|rando-list|archipelago|players|challonge-check|backup|publish-assets|history-dossiers|indexnow>" >&2
+    echo "Usage: $0 <racetime|tournaments-update|schedule-sites|race-vods|tournaments-discover|tournaments-organizers|rando-list|archipelago|players|challonge-check|backup|publish-assets|project-releases|history-dossiers|indexnow>" >&2
     exit 2
     ;;
 esac

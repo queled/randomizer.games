@@ -28,20 +28,6 @@
         "fr": "ZAPaDASH04 publie le 16 août 2025 l'alpha 0.1.1 de l'APWorld.",
         "en": "ZAPaDASH04 releases alpha 0.1.1 of the APWorld on August 16, 2025."
       }
-    },
-    {
-      "date": {
-        "fr": "Septembre 2025",
-        "en": "September 2025"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 0.2.0-alpha sort le 26 septembre 2025 ; c'est la plus récente au 23 octobre 2026 (3 versions publiées).",
-        "en": "Version 0.2.0-alpha is released on September 26, 2025; it is the latest as of October 23, 2026 (3 versions released)."
-      }
     }
   ],
   "sources": [

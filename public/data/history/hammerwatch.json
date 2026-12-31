@@ -42,20 +42,6 @@
         "fr": "La première version publiée sur la page du dépôt, 1.1.13, date du 30 août 2024.",
         "en": "The first release published on the repository page, 1.1.13, dates from August 30, 2024."
       }
-    },
-    {
-      "date": {
-        "fr": "Septembre 2026",
-        "en": "September 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "La version 4.1.4 sort le 24 septembre 2026 ; c'est la plus récente au 23 octobre 2026 (10 versions publiées).",
-        "en": "Version 4.1.4 is released on September 24, 2026; it is the latest as of October 23, 2026 (10 versions released)."
-      }
     }
   ],
   "sources": [

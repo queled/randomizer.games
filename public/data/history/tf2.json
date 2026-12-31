@@ -45,20 +45,6 @@
     },
     {
       "date": {
-        "fr": "Octobre 2026",
-        "en": "October 2026"
-      },
-      "title": {
-        "fr": "Dernière version",
-        "en": "Latest release"
-      },
-      "text": {
-        "fr": "Publication de la version nightly, la plus récente au 21 octobre 2026 (42 versions publiées).",
-        "en": "Version nightly is released, the latest as of October 21, 2026 (42 versions released)."
-      }
-    },
-    {
-      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },

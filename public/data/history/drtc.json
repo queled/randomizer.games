@@ -21,26 +21,26 @@
         "en": "January 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et l'Alpha 0.1",
+        "en": "The repository and Alpha 0.1"
       },
       "text": {
-        "fr": "Création du dépôt GitHub PixelShake92/DR2C-AP, qui héberge l'APWorld de Death Road to Canada.",
-        "en": "The GitHub repository PixelShake92/DR2C-AP, home of the Death Road to Canada APWorld, is created."
+        "fr": "Création du dépôt GitHub PixelShake92/DR2C-AP, qui héberge l'APWorld de Death Road to Canada. La version Alpha_0.1 est publiée le 28 janvier 2026.",
+        "en": "The GitHub repository PixelShake92/DR2C-AP, home of the Death Road to Canada APWorld, is created. Version Alpha_0.1 is released on January 28, 2026."
       }
     },
     {
       "date": {
-        "fr": "Janvier 2026",
-        "en": "January 2026"
+        "fr": "Novembre 2026",
+        "en": "November 2026"
       },
       "title": {
-        "fr": "Première version",
-        "en": "First release"
+        "fr": "Version 1.0",
+        "en": "Version 1.0"
       },
       "text": {
-        "fr": "Publication de la version Alpha_0.1, seule version parue au 21 octobre 2026.",
-        "en": "Version Alpha_0.1 is released, the only one as of October 21, 2026."
+        "fr": "La version 1.0, « Trachea », sort le 2 novembre 2026. Elle prend en charge les 23 modes du jeu, ajoute une catégorie d'emplacements pour les gains de statistiques et simplifie l'installation.",
+        "en": "Version 1.0, \"Trachea\", is released on November 2, 2026. It supports all 23 game modes, adds a location category for stat gains and simplifies setup."
       }
     },
     {

@@ -1,7 +1,7 @@
 {
   "intro": {
-    "fr": "Un randomizer japonais existe pour Pikmin 2, distribué sous forme de tableur LibreOffice.",
-    "en": "A Japanese randomizer exists for Pikmin 2, distributed as a LibreOffice spreadsheet."
+    "fr": "Pikmin 2 a un randomizer japonais, distribué sous forme de tableur LibreOffice, et un mod Archipelago, réalisé par chpas.",
+    "en": "Pikmin 2 has a Japanese randomizer, distributed as a LibreOffice spreadsheet, and an Archipelago mod, made by chpas."
   },
   "events": [
     {
@@ -25,12 +25,31 @@
         "fr": "Le blog japonais 白色夜景 publie le 22 mars 2021 le Pikmin2 Randomizer (version 6.61), pour les versions GameCube et Wii de toutes les régions. Il se présente comme un tableur LibreOffice qui génère les fichiers modifiés, à lancer avec Dolphin.",
         "en": "The Japanese blog 白色夜景 publishes the Pikmin2 Randomizer on March 22, 2021 (version 6.61), for the GameCube and Wii versions of all regions. It comes as a LibreOffice spreadsheet that generates the modified files, to run with Dolphin."
       }
+    },
+    {
+      "date": "2025-2026",
+      "title": {
+        "fr": "Pikmin2Archipelago",
+        "en": "Pikmin2Archipelago"
+      },
+      "text": {
+        "fr": "Le mod Archipelago de chpas publie sa version 0.1.0 le 23 juin 2025. La 1.0.0 sort le 20 octobre 2026 et le fait sortir officiellement de l'alpha, avec des emplacements pour les tâches de la carte et les grottes, et une option qui retire les lettres du texte du jeu.",
+        "en": "chpas' Archipelago mod releases its version 0.1.0 on June 23, 2025. Version 1.0.0 comes out on October 20, 2026 and officially takes it out of alpha, with locations for overworld tasks and caves, and an option that removes letters from the game's text."
+      }
     }
   ],
   "sources": [
     {
       "label": "白色夜景 — Pikmin2 Randomizer",
       "url": "https://uckuiy4gtnjwosehfomppag.blogspot.com/2021/03/pikmin2-randomizer-v36.html"
+    },
+    {
+      "label": "GitHub — chpas0/Pikmin2Archipelago",
+      "url": "https://github.com/chpas0/Pikmin2Archipelago"
+    },
+    {
+      "label": "GitHub — chpas0/Pikmin2Archipelago (releases)",
+      "url": "https://github.com/chpas0/Pikmin2Archipelago/releases"
     }
   ]
 }

@@ -22,8 +22,8 @@
         "en": "d2modgen"
       },
       "text": {
-        "fr": "mapron publie la première version de d2modgen le 5 janvier 2022 : un outil qui génère des fichiers pour changer l'équilibrage du jeu (butin, densité de monstres) ou randomiser les objets. Il prend aussi en charge Diablo II: Lord of Destruction, et la version 0.8 sort en octobre 2026. Il succède au D2 Mod Maker de tlentz, plus maintenu.",
-        "en": "mapron releases the first version of d2modgen on January 5, 2022: a tool that generates files to change the game's balance (drops, monster density) or randomize items. It also supports Diablo II: Lord of Destruction, and version 0.8 comes out in October 2026. It succeeds tlentz's D2 Mod Maker, no longer maintained."
+        "fr": "mapron publie la première version de d2modgen le 5 janvier 2022 : un outil qui génère des fichiers pour changer l'équilibrage du jeu (butin, densité de monstres) ou randomiser les objets. Il prend aussi en charge Diablo II: Lord of Destruction, et la version 0.8 sort en octobre 2026, suivie de la 1.0 le 1er novembre, puis de la 1.1 le 13 novembre, qui réorganise presque toute l'interface hors randomizers. Il succède au D2 Mod Maker de tlentz, plus maintenu.",
+        "en": "mapron releases the first version of d2modgen on January 5, 2022: a tool that generates files to change the game's balance (drops, monster density) or randomize items. It also supports Diablo II: Lord of Destruction, and version 0.8 comes out in October 2026, followed by 1.0 on November 1 and 1.1 on November 13, which reorganizes almost all of the interface outside the randomizers. It succeeds tlentz's D2 Mod Maker, no longer maintained."
       }
     }
   ],

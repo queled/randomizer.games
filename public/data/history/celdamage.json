@@ -1,0 +1,32 @@
+{
+  "intro": {
+    "fr": "Cel Damage a son APWorld pour Archipelago, réalisé par UnAwesomeness.",
+    "en": "Cel Damage has its APWorld for Archipelago, made by UnAwesomeness."
+  },
+  "events": [
+    {
+      "date": {
+        "fr": "Décembre 2026",
+        "en": "December 2026"
+      },
+      "title": {
+        "fr": "Première version",
+        "en": "First release"
+      },
+      "text": {
+        "fr": "UnAwesomeness crée le dépôt CelDamageArchipelago et publie la première version le 29 décembre 2026, avec tous les paramètres du YAML pris en charge.",
+        "en": "UnAwesomeness creates the CelDamageArchipelago repository and publishes the first release on December 29, 2026, supporting all YAML settings."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — UnAwesomeness/CelDamageArchipelago",
+      "url": "https://github.com/UnAwesomeness/CelDamageArchipelago"
+    },
+    {
+      "label": "GitHub — UnAwesomeness/CelDamageArchipelago (releases)",
+      "url": "https://github.com/UnAwesomeness/CelDamageArchipelago/releases"
+    }
+  ]
+}

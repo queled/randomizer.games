@@ -36,6 +36,20 @@
         "fr": "La version 3.0 sort le 1er janvier 2022, puis la 4.0 le 1er août 2024. gymnast86, gamestabled, HylianFreddy, cjohnson57, Roberto-Nessy et Kewlan figurent parmi les principaux contributeurs.",
         "en": "Version 3.0 comes out on January 1, 2022, then 4.0 on August 1, 2024. gymnast86, gamestabled, HylianFreddy, cjohnson57, Roberto-Nessy and Kewlan are among the main contributors."
       }
+    },
+    {
+      "date": {
+        "fr": "Novembre 2026",
+        "en": "November 2026"
+      },
+      "title": {
+        "fr": "Version 5.0",
+        "en": "Version 5.0"
+      },
+      "text": {
+        "fr": "La version 5.0 sort le 3 novembre 2026. Elle ajoute entre autres un randomizer d'ennemis, la randomisation des prix des boutiques (Shopsanity Prices), Rupeesanity et le mélange des Big Poes.",
+        "en": "Version 5.0 is released on November 3, 2026. Among other things it adds an enemy randomizer, randomized shop prices (Shopsanity Prices), Rupeesanity and Big Poe shuffling."
+      }
     }
   ],
   "sources": [
@@ -46,6 +60,10 @@
     {
       "label": "racetime.gg — OoT3DR",
       "url": "https://racetime.gg/oot3dr"
+    },
+    {
+      "label": "GitHub — OoT3D_Randomizer (versions)",
+      "url": "https://github.com/gamestabled/OoT3D_Randomizer/releases"
     }
   ]
 }

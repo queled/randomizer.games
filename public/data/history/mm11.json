@@ -1,0 +1,28 @@
+{
+  "intro": {
+    "fr": "Mega Man 11 a son APWorld pour Archipelago, réalisé par Silvris.",
+    "en": "Mega Man 11 has its APWorld for Archipelago, made by Silvris."
+  },
+  "events": [
+    {
+      "date": {
+        "fr": "Décembre 2026",
+        "en": "December 2026"
+      },
+      "title": {
+        "fr": "Première version",
+        "en": "First release"
+      },
+      "text": {
+        "fr": "Silvris publie la version 0.1.0 de l'APWorld de Mega Man 11 le 4 décembre 2026. La 0.2.0 suit le 8 décembre et corrige un Big Bolt manquant dans le niveau de Fuse Man.",
+        "en": "Silvris releases version 0.1.0 of the Mega Man 11 APWorld on December 4, 2026. Version 0.2.0 follows on December 8 and fixes a missing Big Bolt in Fuse Man's stage."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — Silvris/Archipelago (versions)",
+      "url": "https://github.com/Silvris/Archipelago/releases?q=%22Mega+Man+11%22&expanded=true"
+    }
+  ]
+}

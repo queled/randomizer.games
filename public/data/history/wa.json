@@ -1,0 +1,32 @@
+{
+  "intro": {
+    "fr": "Wild Arms a son APWorld pour Archipelago, réalisé par TheDaedron.",
+    "en": "Wild Arms has its APWorld for Archipelago, made by TheDaedron."
+  },
+  "events": [
+    {
+      "date": {
+        "fr": "Novembre 2026",
+        "en": "November 2026"
+      },
+      "title": {
+        "fr": "Le dépôt",
+        "en": "The repository"
+      },
+      "text": {
+        "fr": "TheDaedron crée le dépôt WildArms-apworld le 15 novembre 2026. Le lendemain, la v0.1.6 remplace les versions précédentes, supprimées parce qu'elles ne respectaient pas les règles d'Archipelago.",
+        "en": "TheDaedron creates the WildArms-apworld repository on November 15, 2026. The next day, v0.1.6 replaces the earlier versions, which were deleted because they did not follow Archipelago's rules."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — TheDaedron/WildArms-apworld",
+      "url": "https://github.com/TheDaedron/WildArms-apworld"
+    },
+    {
+      "label": "GitHub — TheDaedron/WildArms-apworld (releases)",
+      "url": "https://github.com/TheDaedron/WildArms-apworld/releases"
+    }
+  ]
+}

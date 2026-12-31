@@ -17,30 +17,30 @@
     },
     {
       "date": {
-        "fr": "Mai 2026",
-        "en": "May 2026"
+        "fr": "Mai-juillet 2026",
+        "en": "May-July 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub DannySchultzDev/Fantastic-Fist-Archipelago-Client, qui héberge l'APWorld de Fantastic Fist.",
-        "en": "The GitHub repository DannySchultzDev/Fantastic-Fist-Archipelago-Client, home of the Fantastic Fist APWorld, is created."
+        "fr": "Création en mai 2026 du dépôt GitHub DannySchultzDev/Fantastic-Fist-Archipelago-Client, qui héberge l'APWorld de Fantastic Fist ; la première version, V0.0.2, sort en juillet.",
+        "en": "The GitHub repository DannySchultzDev/Fantastic-Fist-Archipelago-Client, home of the Fantastic Fist APWorld, is created in May 2026; the first version, V0.0.2, is released in July."
       }
     },
     {
       "date": {
-        "fr": "Juillet 2026",
-        "en": "July 2026"
+        "fr": "Novembre 2026",
+        "en": "November 2026"
       },
       "title": {
-        "fr": "Première version",
-        "en": "First release"
+        "fr": "Version 1.0.0",
+        "en": "Version 1.0.0"
       },
       "text": {
-        "fr": "Publication de la première version, V0.0.2.",
-        "en": "The first version, V0.0.2, is released."
+        "fr": "Après la randomisation des portes (0.0.7), la version 1.0.0 sort le 6 novembre 2026 : toutes les options du YAML fonctionnent, avec Roomsanity et Checkpointsanity qui font des salles et des points de contrôle des emplacements.",
+        "en": "After door randomization (0.0.7), version 1.0.0 is released on November 6, 2026: every YAML option now works, with Roomsanity and Checkpointsanity turning rooms and checkpoints into locations."
       }
     },
     {

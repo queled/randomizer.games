@@ -1,0 +1,46 @@
+{
+  "intro": {
+    "fr": "Final Fantasy Resonance a son APWorld pour Archipelago, réalisé par wrjones104.",
+    "en": "Final Fantasy Resonance has its APWorld for Archipelago, made by wrjones104."
+  },
+  "events": [
+    {
+      "date": {
+        "fr": "Novembre 2026",
+        "en": "November 2026"
+      },
+      "title": {
+        "fr": "Les premiers essais",
+        "en": "The first tests"
+      },
+      "text": {
+        "fr": "wrjones104 crée le dépôt ffresonance-archipelago le 5 novembre 2026. La première alpha publique, 0.27.1, sort le 14 novembre, suivie de plusieurs builds d'essai ouvertes aux testeurs.",
+        "en": "wrjones104 creates the ffresonance-archipelago repository on November 5, 2026. The first public alpha, 0.27.1, is released on November 14, followed by several playtest builds."
+      }
+    },
+    {
+      "date": {
+        "fr": "Décembre 2026",
+        "en": "December 2026"
+      },
+      "title": {
+        "fr": "Version 1.0.0",
+        "en": "Version 1.0.0"
+      },
+      "text": {
+        "fr": "La version 1.0.0, première version complète, sort le 11 décembre 2026. La 1.1.6, deuxième version complète, ajoute le 26 décembre le mélange des compétences, DeathLink, un mélange de musiques et un tracker PopTracker.",
+        "en": "Version 1.0.0, the first full release, is released on December 11, 2026. Version 1.1.6, the second full release, adds skill shuffling, DeathLink, a music shuffle and a PopTracker map tracker on December 26."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — wrjones104/ffresonance-archipelago",
+      "url": "https://github.com/wrjones104/ffresonance-archipelago"
+    },
+    {
+      "label": "GitHub — wrjones104/ffresonance-archipelago (releases)",
+      "url": "https://github.com/wrjones104/ffresonance-archipelago/releases"
+    }
+  ]
+}

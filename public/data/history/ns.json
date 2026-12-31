@@ -28,6 +28,20 @@
     },
     {
       "date": {
+        "fr": "Novembre-décembre 2026",
+        "en": "November-December 2026"
+      },
+      "title": {
+        "fr": "Entrances et version 1.0",
+        "en": "Entrances and version 1.0"
+      },
+      "text": {
+        "fr": "La version 0.7.0 apporte la randomisation des entrées le 15 novembre 2026. La 1.0.0 sort le 22 décembre avec des objets pièges ; le README décrit alors le mod comme stable et complet, en maintenance depuis décembre 2026.",
+        "en": "Version 0.7.0 brings entrance randomization on November 15, 2026. Version 1.0.0 is released on December 22 with trap items; the README then describes the mod as stable and feature complete, in maintenance mode since December 2026."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -49,6 +63,10 @@
     {
       "label": "Multiworld — Nine Sols",
       "url": "https://multiworld.gg/games/Nine%20Sols/info/en"
+    },
+    {
+      "label": "GitHub — IxrecsRandomizers/NineSolsArchipelagoRandomizer (versions)",
+      "url": "https://github.com/IxrecsRandomizers/NineSolsArchipelagoRandomizer/releases"
     }
   ]
 }

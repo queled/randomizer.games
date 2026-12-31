@@ -21,26 +21,40 @@
         "en": "December 2025"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub BuffYoda21/ap-glyphs, qui héberge l'APWorld de GLYPHS.",
-        "en": "The GitHub repository BuffYoda21/ap-glyphs, home of the GLYPHS APWorld, is created."
+        "fr": "Création du dépôt GitHub BuffYoda21/ap-glyphs, qui héberge l'APWorld de GLYPHS, et publication de la première version, v0.1.0 (préversion).",
+        "en": "The GitHub repository BuffYoda21/ap-glyphs, home of the GLYPHS APWorld, is created and the first version, v0.1.0 (pre-release), is released."
       }
     },
     {
       "date": {
-        "fr": "Décembre 2025",
-        "en": "December 2025"
+        "fr": "Janvier 2026",
+        "en": "January 2026"
       },
       "title": {
-        "fr": "Première version",
-        "en": "First release"
+        "fr": "Version 1.0.0",
+        "en": "Version 1.0.0"
       },
       "text": {
-        "fr": "Publication de la première version, v0.1.0 (préversion).",
-        "en": "The first version, v0.1.0 (pre-release), is released."
+        "fr": "La version 1.0.0 sort le 7 janvier 2026.",
+        "en": "Version 1.0.0 is released on January 7, 2026."
+      }
+    },
+    {
+      "date": {
+        "fr": "Décembre 2026",
+        "en": "December 2026"
+      },
+      "title": {
+        "fr": "Version 2.0.0",
+        "en": "Version 2.0.0"
+      },
+      "text": {
+        "fr": "La version 2.0.0 sort le 14 décembre 2026 : paquets de fragments de boutons, pastilles sur la carte pour les objets non récupérés, client texte intégré au jeu et gros ménage du code.",
+        "en": "Version 2.0.0 is released on December 14, 2026: shard bundles, map pins for uncollected items, an in-game text client and a major code cleanup."
       }
     },
     {

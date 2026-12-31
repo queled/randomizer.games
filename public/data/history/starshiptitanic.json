@@ -17,30 +17,30 @@
     },
     {
       "date": {
-        "fr": "Août 2026",
-        "en": "August 2026"
+        "fr": "Août-septembre 2026",
+        "en": "August-September 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub rescheer/Starship-Titanic-AP, qui héberge l'APWorld de Starship Titanic.",
-        "en": "The GitHub repository rescheer/Starship-Titanic-AP, home of the Starship Titanic APWorld, is created."
+        "fr": "Création en août 2026 du dépôt GitHub rescheer/Starship-Titanic-AP, qui héberge l'APWorld de Starship Titanic ; la première version, v0.2.0, sort en septembre.",
+        "en": "The GitHub repository rescheer/Starship-Titanic-AP, home of the Starship Titanic APWorld, is created in August 2026; the first version, v0.2.0, is released in September."
       }
     },
     {
       "date": {
-        "fr": "Septembre 2026",
-        "en": "September 2026"
+        "fr": "Novembre 2026",
+        "en": "November 2026"
       },
       "title": {
-        "fr": "Première version",
-        "en": "First release"
+        "fr": "Version 1.0.0",
+        "en": "Version 1.0.0"
       },
       "text": {
-        "fr": "Publication de la première version, v0.2.0.",
-        "en": "The first version, v0.2.0, is released."
+        "fr": "La version 1.0.0 sort le 3 novembre 2026 : interface du client refaite, suivi de la logique et indices dans le client, et un nouvel objectif, Parrot Hunt. Elle est incompatible avec les anciens seeds.",
+        "en": "Version 1.0.0 is released on November 3, 2026: a redesigned client interface, in-client logic tracking and hints, and a new goal, Parrot Hunt. It is incompatible with older seeds."
       }
     },
     {

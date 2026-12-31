@@ -1,7 +1,7 @@
 {
   "intro": {
-    "fr": "Le randomizer d'IhorChornyi314 pour Clair Obscur: Expedition 33 donne un contrôle total sur le placement de chaque ennemi du jeu.",
-    "en": "IhorChornyi314's randomizer for Clair Obscur: Expedition 33 gives complete control over every enemy placement in the game."
+    "fr": "Le randomizer d'IhorChornyi314 pour Clair Obscur: Expedition 33 donne un contrôle total sur le placement de chaque ennemi du jeu. Demorck a aussi publié un APWorld pour Archipelago, dont la version 0.1 date de septembre 2025.",
+    "en": "IhorChornyi314's randomizer for Clair Obscur: Expedition 33 gives complete control over every enemy placement in the game. Demorck has also released an APWorld for Archipelago, whose version 0.1 dates from September 2025."
   },
   "events": [
     {
@@ -22,8 +22,22 @@
         "en": "The randomizer"
       },
       "text": {
-        "fr": "IhorChornyi314 commence le randomizer en juillet 2025, quelques semaines après la sortie du jeu, et publie la version 1.0 le 4 août 2025, puis la 2.0 le 30 août. iamwyza en est l'autre grand contributeur, et la version 4.0 sort en juin 2026.",
-        "en": "IhorChornyi314 starts the randomizer in July 2025, a few weeks after the game's release, and releases version 1.0 on August 4, 2025, then 2.0 on August 30. iamwyza is its other main contributor, and version 4.0 comes out in June 2026."
+        "fr": "IhorChornyi314 commence le randomizer en juillet 2025, quelques semaines après la sortie du jeu, et publie la version 1.0 le 4 août 2025, puis la 2.0 le 30 août. iamwyza en est l'autre grand contributeur.",
+        "en": "IhorChornyi314 starts the randomizer in July 2025, a few weeks after the game's release, and releases version 1.0 on August 4, 2025, then 2.0 on August 30. iamwyza is its other main contributor."
+      }
+    },
+    {
+      "date": {
+        "fr": "Novembre 2026",
+        "en": "November 2026"
+      },
+      "title": {
+        "fr": "Randomisation des emplacements",
+        "en": "Location randomization"
+      },
+      "text": {
+        "fr": "Après une alpha en juin 2026 (4.0.0a), la version 5.0.0 sort le 25 novembre 2026 : randomisation des emplacements complète, nouvelle interface reprenant le travail d'iamwyza et prise en charge native de Linux. L'auteur y voit probablement la dernière grosse mise à jour.",
+        "en": "After an alpha in June 2026 (4.0.0a), version 5.0.0 is released on November 25, 2026: full location randomization, a new interface building on iamwyza's work and native Linux support. The author expects it to be the last major update."
       }
     }
   ],
@@ -31,6 +45,10 @@
     {
       "label": "IhorChornyi314/E33-Randomizer (GitHub)",
       "url": "https://github.com/IhorChornyi314/E33-Randomizer"
+    },
+    {
+      "label": "GitHub — Demorck/ClairObscur_APWorld (releases)",
+      "url": "https://github.com/Demorck/ClairObscur_APWorld/releases"
     }
   ]
 }

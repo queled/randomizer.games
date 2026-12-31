@@ -28,6 +28,20 @@
         "fr": "La version 0.3.1 de WOLAP, mod client qui relie le jeu à Archipelago, paraît le 3 octobre 2026 ; le projet se dit stable et jouable, avec d'autres options de randomisation prévues.",
         "en": "WOLAP 0.3.1, a client mod that connects the game to Archipelago, comes out on October 3, 2026; the project describes itself as stable and playable, with more randomization options planned."
       }
+    },
+    {
+      "date": {
+        "fr": "Décembre 2026",
+        "en": "December 2026"
+      },
+      "title": {
+        "fr": "Version 1.0.0",
+        "en": "Version 1.0.0"
+      },
+      "text": {
+        "fr": "La version 1.0.0 de WOLAP sort le 5 décembre 2026. Elle impose de régénérer les seeds : elle n'est compatible avec aucun APWorld antérieur.",
+        "en": "WOLAP version 1.0.0 is released on December 5, 2026. It requires regenerating seeds: it is not compatible with any earlier APWorld."
+      }
     }
   ],
   "sources": [

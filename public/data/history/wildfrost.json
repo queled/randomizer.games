@@ -1,0 +1,54 @@
+{
+  "intro": {
+    "fr": "Wildfrost a deux APWorlds pour Archipelago : celui de martin-servold et celui de MWeinhold1.",
+    "en": "Wildfrost has two APWorlds for Archipelago: one by martin-servold and one by MWeinhold1."
+  },
+  "events": [
+    {
+      "date": {
+        "fr": "Novembre 2026",
+        "en": "November 2026"
+      },
+      "title": {
+        "fr": "WFM-Archipelago",
+        "en": "WFM-Archipelago"
+      },
+      "text": {
+        "fr": "martin-servold crée le dépôt WFM-Archipelago le 31 octobre 2026. La version 0.5.0, présentée comme la première version officielle, sort le 29 novembre : cartes, charmes, compagnons, tribus et événements de la carte sont mélangés dans le multiworld, et le contenu d'autres mods de Wildfrost peut s'y ajouter.",
+        "en": "martin-servold creates the WFM-Archipelago repository on October 31, 2026. Version 0.5.0, presented as the first official release, comes out on November 29: cards, charms, pets, tribes and map events are shuffled into the multiworld, and content from other Wildfrost mods can be added."
+      }
+    },
+    {
+      "date": {
+        "fr": "Décembre 2026",
+        "en": "December 2026"
+      },
+      "title": {
+        "fr": "Wildfrost_Archipelago",
+        "en": "Wildfrost_Archipelago"
+      },
+      "text": {
+        "fr": "Le dépôt Wildfrost_Archipelago de MWeinhold1 existe depuis septembre 2024. Sa version 0.0.2, une préversion, paraît le 30 décembre 2026 ; elle est décrite comme encore très fragile mais faisable de bout en bout avec les réglages par défaut.",
+        "en": "MWeinhold1's Wildfrost_Archipelago repository has existed since September 2024. Its version 0.0.2, a pre-release, comes out on December 30, 2026; it is described as still very janky but beatable from start to finish on default settings."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "GitHub — martin-servold/WFM-Archipelago",
+      "url": "https://github.com/martin-servold/WFM-Archipelago"
+    },
+    {
+      "label": "GitHub — martin-servold/WFM-Archipelago (releases)",
+      "url": "https://github.com/martin-servold/WFM-Archipelago/releases"
+    },
+    {
+      "label": "GitHub — MWeinhold1/Wildfrost_Archipelago",
+      "url": "https://github.com/MWeinhold1/Wildfrost_Archipelago"
+    },
+    {
+      "label": "GitHub — MWeinhold1/Wildfrost_Archipelago (releases)",
+      "url": "https://github.com/MWeinhold1/Wildfrost_Archipelago/releases"
+    }
+  ]
+}

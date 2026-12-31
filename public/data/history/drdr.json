@@ -28,6 +28,17 @@
         "fr": "La version alpha 0.0.2 de DRAP sort le 14 décembre 2025. Le mod, qui passe par REFramework, compte environ 300 emplacements.",
         "en": "DRAP alpha 0.0.2 comes out on December 14, 2025. The mod, which relies on REFramework, has about 300 locations."
       }
+    },
+    {
+      "date": "2026",
+      "title": {
+        "fr": "Versions 1.0 et 2.0",
+        "en": "Versions 1.0 and 2.0"
+      },
+      "text": {
+        "fr": "La version 1.0.0 sort le 5 mai 2026. La 2.0.0 suit le 23 décembre 2026 : deux nouveaux objectifs, de nouveaux types d'emplacements (KillSanity, ItemSanity), de nouveaux verrous du centre commercial, des pièges et trois liens multiworld.",
+        "en": "Version 1.0.0 is released on May 5, 2026. Version 2.0.0 follows on December 23, 2026: two new goals, new kinds of locations (KillSanity, ItemSanity), new ways to lock the mall, traps and three multiworld links."
+      }
     }
   ],
   "sources": [

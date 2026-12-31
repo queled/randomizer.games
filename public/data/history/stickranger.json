@@ -45,6 +45,20 @@
     },
     {
       "date": {
+        "fr": "Novembre 2026",
+        "en": "November 2026"
+      },
+      "title": {
+        "fr": "Version 2.0.0",
+        "en": "Version 2.0.0"
+      },
+      "text": {
+        "fr": "La version 2.0.0 sort le 4 novembre 2026. Stick Ranger se joue désormais sur sa page officielle, dan-ball.jp, avec un client Tampermonkey, et de nouveaux objectifs permettent de finir plus tôt.",
+        "en": "Version 2.0.0 is released on November 4, 2026. Stick Ranger is now played on its official page, dan-ball.jp, with a Tampermonkey client, and new goals allow an earlier finish."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },

@@ -21,26 +21,26 @@
         "en": "September 2026"
       },
       "title": {
-        "fr": "Le dépôt",
-        "en": "The repository"
+        "fr": "Le dépôt et la première version",
+        "en": "The repository and first release"
       },
       "text": {
-        "fr": "Création du dépôt GitHub Str8UpWHITE64/CrabChampionsAP, qui héberge l'APWorld de Crab Champions.",
-        "en": "The GitHub repository Str8UpWHITE64/CrabChampionsAP, home of the Crab Champions APWorld, is created."
+        "fr": "Création du dépôt GitHub Str8UpWHITE64/CrabChampionsAP, qui héberge l'APWorld de Crab Champions, et publication de la première version, 0.1.0.",
+        "en": "The GitHub repository Str8UpWHITE64/CrabChampionsAP, home of the Crab Champions APWorld, is created and the first version, 0.1.0, is released."
       }
     },
     {
       "date": {
-        "fr": "Septembre 2026",
-        "en": "September 2026"
+        "fr": "Novembre 2026",
+        "en": "November 2026"
       },
       "title": {
-        "fr": "Première version",
-        "en": "First release"
+        "fr": "Version 2.0.0",
+        "en": "Version 2.0.0"
       },
       "text": {
-        "fr": "Publication de la première version, 0.1.0.",
-        "en": "The first version, 0.1.0, is released."
+        "fr": "La version 2.0.0 sort le 1er novembre 2026. Elle ajoute un verrouillage des biomes, des pièges, des bonus de Perk, une fenêtre Archipelago en jeu et des options regroupées avec préréglages.",
+        "en": "Version 2.0.0 is released on November 1, 2026. It adds a biome lock, traps, Perk Boosts, an in-game Archipelago window and grouped options with presets."
       }
     },
     {

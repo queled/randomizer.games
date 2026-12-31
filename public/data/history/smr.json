@@ -47,6 +47,20 @@
         "fr": "La version 8.2.10 sort en septembre 2023, et ce site recense 9 courses dans l'année sur racetime.gg.",
         "en": "Version 8.2.10 comes out in September 2023, and this site counts 9 races that year on racetime.gg."
       }
+    },
+    {
+      "date": {
+        "fr": "Décembre 2023",
+        "en": "December 2023"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Rosalie-A publie le 19 décembre 2023 la version SMRPG-0.1, première version de son monde Archipelago pour Super Mario RPG.",
+        "en": "Rosalie-A releases SMRPG-0.1 on December 19, 2023, the first version of its Archipelago world for Super Mario RPG."
+      }
     }
   ],
   "sources": [
@@ -65,6 +79,10 @@
     {
       "label": "racetime.gg — SMRPGR",
       "url": "https://racetime.gg/smrpgr"
+    },
+    {
+      "label": "GitHub — Rosalie-A/Archipelago (versions SMRPG)",
+      "url": "https://github.com/Rosalie-A/Archipelago/releases?q=SMRPG&expanded=true"
     }
   ]
 }

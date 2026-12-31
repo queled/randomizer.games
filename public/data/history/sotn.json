@@ -49,6 +49,20 @@
       }
     },
     {
+      "date": {
+        "fr": "Février 2024",
+        "en": "February 2024"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Le monde Archipelago de fdelduque pour Symphony of the Night publie sa première version, « Alphaish », le 16 février 2024.",
+        "en": "fdelduque's Archipelago world for Symphony of the Night publishes its first version, \"Alphaish\", on February 16, 2024."
+      }
+    },
+    {
       "date": "2024-2025",
       "title": {
         "fr": "De nouvelles déclinaisons",
@@ -92,6 +106,10 @@
     {
       "label": "racetime.gg — SotNR",
       "url": "https://racetime.gg/sotnr"
+    },
+    {
+      "label": "GitHub — fdelduque/Archipelago (releases)",
+      "url": "https://github.com/fdelduque/Archipelago/releases"
     }
   ]
 }

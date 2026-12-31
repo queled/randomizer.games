@@ -36,6 +36,20 @@
         "fr": "Les premières courses recensées sur ce site ont lieu le 21 janvier 2025 sur racetime.gg : 32 dans l'année. La version 1.2 sort en juillet 2026.",
         "en": "The first races listed on this site take place on January 21, 2025 on racetime.gg: 32 that year. Version 1.2 comes out in July 2026."
       }
+    },
+    {
+      "date": {
+        "fr": "Août 2026",
+        "en": "August 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Teotia444 publie le 7 août 2026 la première préversion (1.0.0 bêta) de twwhd-apworld, un monde Archipelago pour The Wind Waker HD.",
+        "en": "Teotia444 releases the first pre-release (1.0.0 beta) of twwhd-apworld on August 7, 2026, an Archipelago world for The Wind Waker HD."
+      }
     }
   ],
   "sources": [
@@ -46,6 +60,10 @@
     {
       "label": "racetime.gg — TWWHDR",
       "url": "https://racetime.gg/twwhdr"
+    },
+    {
+      "label": "GitHub — Teotia444/twwhd-apworld (releases)",
+      "url": "https://github.com/Teotia444/twwhd-apworld/releases"
     }
   ]
 }

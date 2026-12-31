@@ -39,6 +39,20 @@
     },
     {
       "date": {
+        "fr": "Avril 2024",
+        "en": "April 2024"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Tranquilite0 publie le 15 avril 2024 la première préversion (0.1.0 bêta 1) de Archipelago-SoulBlazer, un monde Archipelago pour Soul Blazer.",
+        "en": "Tranquilite0 releases the first pre-release (0.1.0 beta 1) of Archipelago-SoulBlazer on April 15, 2024, an Archipelago world for Soul Blazer."
+      }
+    },
+    {
+      "date": {
         "fr": "Aujourd'hui",
         "en": "Today"
       },
@@ -64,6 +78,10 @@
     {
       "label": "racetime.gg — Soul Blazer Randomizer",
       "url": "https://racetime.gg/soul-blazer-rando"
+    },
+    {
+      "label": "GitHub — Tranquilite0/Archipelago-SoulBlazer (releases)",
+      "url": "https://github.com/Tranquilite0/Archipelago-SoulBlazer/releases"
     }
   ]
 }

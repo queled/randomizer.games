@@ -47,6 +47,20 @@
         "fr": "Le code arrive sur GitHub en août 2024, à la version 1.37, avec des contributions de Cyb3RGER et black-sliver. Les premières courses recensées sur ce site ont lieu en mars 2024 sur racetime.gg, et la version 1.49 sort en février 2026.",
         "en": "The code arrives on GitHub in August 2024, at version 1.37, with contributions from Cyb3RGER and black-sliver. The first races listed on this site take place in March 2024 on racetime.gg, and version 1.49 comes out in February 2026."
       }
+    },
+    {
+      "date": {
+        "fr": "Janvier 2026",
+        "en": "January 2026"
+      },
+      "title": {
+        "fr": "som-apworld",
+        "en": "som-apworld"
+      },
+      "text": {
+        "fr": "black-sliver publie sur GitHub, le 27 janvier 2026, la préversion 1.48.0a2 de som-apworld, un monde Archipelago pour Secret of Mana.",
+        "en": "black-sliver publishes pre-release 1.48.0a2 of som-apworld on GitHub on January 27, 2026, an Archipelago world for Secret of Mana."
+      }
     }
   ],
   "sources": [
@@ -65,6 +79,10 @@
     {
       "label": "racetime.gg — SoMR",
       "url": "https://racetime.gg/somr"
+    },
+    {
+      "label": "GitHub — black-sliver/som-apworld (releases)",
+      "url": "https://github.com/black-sliver/som-apworld/releases"
     }
   ]
 }

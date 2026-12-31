@@ -36,6 +36,20 @@
         "fr": "Les premières courses recensées sur ce site ont lieu en juillet 2023 sur racetime.gg ; 2024 en compte 33, un record. Eternity-Lotus devient l'un des principaux contributeurs, et la version 0.12 est en préversion en janvier 2025.",
         "en": "The first races listed on this site take place in July 2023 on racetime.gg; 2024 counts 33, a record. Eternity-Lotus becomes one of the main contributors, and version 0.12 is in pre-release in January 2025."
       }
+    },
+    {
+      "date": {
+        "fr": "Mars 2026",
+        "en": "March 2026"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "RvPA-Roopa publie le 14 mars 2026 la première version (0.0.1) de Wario-Land-3-Archipelago, un monde Archipelago pour Wario Land 3.",
+        "en": "RvPA-Roopa releases the first version (0.0.1) of Wario-Land-3-Archipelago on March 14, 2026, an Archipelago world for Wario Land 3."
+      }
     }
   ],
   "sources": [
@@ -46,6 +60,10 @@
     {
       "label": "racetime.gg — WL3R",
       "url": "https://racetime.gg/wl3r"
+    },
+    {
+      "label": "GitHub — RvPA-Roopa/Wario-Land-3-Archipelago (releases)",
+      "url": "https://github.com/RvPA-Roopa/Wario-Land-3-Archipelago/releases"
     }
   ]
 }

@@ -39,16 +39,16 @@
     },
     {
       "date": {
-        "fr": "Aujourd'hui",
-        "en": "Today"
+        "fr": "Août 2024",
+        "en": "August 2024"
       },
       "title": {
         "fr": "Multiworld",
         "en": "Multiworld"
       },
       "text": {
-        "fr": "Le jeu est aussi jouable en multiworld.",
-        "en": "The game can also be played in multiworld."
+        "fr": "randomsalience publie le 20 août 2024 la première version (0.1.0) de albw-archipelago, un monde Archipelago qui rend le jeu jouable en multiworld.",
+        "en": "randomsalience releases the first version (0.1.0) of albw-archipelago on August 20, 2024, an Archipelago world that makes the game playable in multiworld."
       }
     }
   ],
@@ -64,6 +64,10 @@
     {
       "label": "racetime.gg — ALBW Randomizer",
       "url": "https://racetime.gg/albwr"
+    },
+    {
+      "label": "GitHub — randomsalience/albw-archipelago (releases)",
+      "url": "https://github.com/randomsalience/albw-archipelago/releases"
     }
   ]
 }

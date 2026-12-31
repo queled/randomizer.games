@@ -101,12 +101,9 @@
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
-    "nodemon": "^3.0.2"
+    "nodemon": "^3.1.15"
   },
   "overrides": {
-    "qs": "^6.16.0",
-    "nodemon": {
-      "minimatch": "^11.0.1"
-    }
+    "qs": "^6.16.0"
   }
 }

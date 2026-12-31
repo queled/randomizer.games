@@ -73,7 +73,8 @@ async function syncActiveRaces() {
   try {
     // UN SEUL APPEL pour toutes les races actives
     const response = await axios.get('https://racetime.gg/races/data', {
-      params: { show_entrants: true }
+      params: { show_entrants: true },
+      timeout: 30000
     });
     
     const allRaces = response.data?.races || [];

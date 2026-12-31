@@ -39,7 +39,7 @@ class ChallongeAPI {
     }
     this.requestCount++;
     try {
-      const response = await axios.get(`${this.baseURL}${path}`, { params: { api_key: this.apiKey, ...params } });
+      const response = await axios.get(`${this.baseURL}${path}`, { params: { api_key: this.apiKey, ...params }, timeout: 30000 });
       return response.data;
     } catch (error) {
       if (error.response?.status === 429) {

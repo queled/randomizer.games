@@ -51,7 +51,8 @@ const normalize = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''
 
 async function getAccessToken() {
   const response = await axios.post('https://id.twitch.tv/oauth2/token', null, {
-    params: { client_id: TWITCH_CLIENT_ID, client_secret: TWITCH_CLIENT_SECRET, grant_type: 'client_credentials' }
+    params: { client_id: TWITCH_CLIENT_ID, client_secret: TWITCH_CLIENT_SECRET, grant_type: 'client_credentials' },
+    timeout: 30000
   });
   return response.data.access_token;
 }
@@ -66,7 +67,8 @@ async function fetchIgdbIdsByCategory(token, categoryIds) {
     const params = new URLSearchParams();
     chunk.forEach(id => params.append('id', id));
     const response = await axios.get(`https://api.twitch.tv/helix/games?${params}`, {
-      headers: { 'Client-ID': TWITCH_CLIENT_ID, Authorization: `Bearer ${token}` }
+      headers: { 'Client-ID': TWITCH_CLIENT_ID, Authorization: `Bearer ${token}` },
+      timeout: 30000
     });
     for (const category of response.data.data || []) {
       if (category.igdb_id) result[category.id] = category.igdb_id;
@@ -78,7 +80,8 @@ async function fetchIgdbIdsByCategory(token, categoryIds) {
 async function igdbQuery(token, body) {
   await sleep(IGDB_DELAY_MS);
   const response = await axios.post('https://api.igdb.com/v4/games', body, {
-    headers: { 'Client-ID': TWITCH_CLIENT_ID, Authorization: `Bearer ${token}`, 'Content-Type': 'text/plain' }
+    headers: { 'Client-ID': TWITCH_CLIENT_ID, Authorization: `Bearer ${token}`, 'Content-Type': 'text/plain' },
+    timeout: 30000
   });
   return response.data || [];
 }

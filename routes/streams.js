@@ -31,6 +31,10 @@ function setCache(key, data, ttl = CACHE_TTL) {
 const TWITCH_CLIENT_ID = process.env.TWITCH_CLIENT_ID;
 const TWITCH_CLIENT_SECRET = process.env.TWITCH_CLIENT_SECRET;
 
+// Twitch and racetime.gg answer within a second or so: a page does not wait
+// for a request left hanging
+const REQUEST_TIMEOUT_MS = 10 * 1000;
+
 let twitchAccessToken = null;
 let twitchTokenExpires = 0;
 let twitchTokenInFlight = null;
@@ -61,7 +65,8 @@ async function requestTwitchToken() {
         client_id: TWITCH_CLIENT_ID,
         client_secret: TWITCH_CLIENT_SECRET,
         grant_type: 'client_credentials'
-      })
+      }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     });
 
     if (!response.ok) {
@@ -508,7 +513,7 @@ async function twitchFetch(url, token, options = {}) {
   let renewed = false;
   for (let attempt = 0; attempt <= TWITCH_MAX_RETRIES; attempt++) {
     await takeTwitchRequestSlot();
-    response = await fetch(url, { ...options, headers: twitchHeaders(token) });
+    response = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS), ...options, headers: twitchHeaders(token) });
     recordTwitchQuota(response);
     // Twitch can revoke a token before it expires: without a new one, every
     // request would be refused until the server restarts
@@ -897,7 +902,8 @@ async function fetchRacetimeInProgressRaces(slug) {
   let races = [];
   try {
     const response = await fetch(`${RACETIME_HOST_URL}/${encodeURIComponent(slug)}/data`, {
-      headers: { Accept: 'application/json' }
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     });
     if (response.ok) {
       const data = await response.json();
@@ -923,7 +929,8 @@ async function fetchRacetimeLiveEntrants(dataUrl) {
   let result = { liveEntrants: [], players: [] };
   try {
     const response = await fetch(`${RACETIME_HOST_URL}${dataUrl}`, {
-      headers: { Accept: 'application/json' }
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     });
     if (response.ok) {
       const data = await response.json();

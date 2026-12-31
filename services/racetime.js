@@ -12,6 +12,9 @@ function durationToMs(duration) {
   return Math.round(((h * 3600) + (mm * 60) + ss) * 1000);
 }
 
+// Without a limit, a connection left hanging holds the sync until the job is stopped
+const TIMEOUT_MS = 30000;
+
 class RacetimeAPI {
   constructor() {
     this.baseURL = 'https://racetime.gg';
@@ -25,7 +28,8 @@ class RacetimeAPI {
   async getRace(category, raceId) {
     try {
       const response = await axios.get(
-        `${this.baseURL}/${encodeURIComponent(category)}/${encodeURIComponent(raceId)}/data`
+        `${this.baseURL}/${encodeURIComponent(category)}/${encodeURIComponent(raceId)}/data`,
+        { timeout: TIMEOUT_MS }
       );
       return this.formatRace(response.data);
     } catch (error) {
@@ -68,7 +72,8 @@ class RacetimeAPI {
           params: {
             show_entrants: showEntrants,
             page: page
-          }
+          },
+          timeout: TIMEOUT_MS
         }
       );
       // Defensive: racetime may return different shapes or an HTML page on rate-limit / not-found.

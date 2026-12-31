@@ -107,7 +107,8 @@ function coverFile(game) {
 class Igdb {
   async init() {
     const { data } = await axios.post('https://id.twitch.tv/oauth2/token', null, {
-      params: { client_id: process.env.TWITCH_CLIENT_ID, client_secret: process.env.TWITCH_CLIENT_SECRET, grant_type: 'client_credentials' }
+      params: { client_id: process.env.TWITCH_CLIENT_ID, client_secret: process.env.TWITCH_CLIENT_SECRET, grant_type: 'client_credentials' },
+      timeout: 30000
     });
     this.headers = { 'Client-ID': process.env.TWITCH_CLIENT_ID, Authorization: `Bearer ${data.access_token}` };
   }

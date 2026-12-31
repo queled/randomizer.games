@@ -49,7 +49,8 @@ async function getTwitchAccessToken() {
       client_id: TWITCH_CLIENT_ID,
       client_secret: TWITCH_CLIENT_SECRET,
       grant_type: 'client_credentials'
-    }
+    },
+    timeout: 30000
   });
   
   accessToken = response.data.access_token;
@@ -78,7 +79,8 @@ async function searchTwitchCategoryDetailed(gameName) {
       },
       params: {
         name: gameName
-      }
+      },
+      timeout: 30000
     });
 
     const exactData = exactResponse.data?.data || [];
@@ -99,7 +101,8 @@ async function searchTwitchCategoryDetailed(gameName) {
       params: {
         query: gameName,
         first: 5
-      }
+      },
+      timeout: 30000
     });
 
     const candidates = searchResponse.data?.data || [];

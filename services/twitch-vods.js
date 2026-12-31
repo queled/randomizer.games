@@ -22,7 +22,7 @@ async function getAppToken() {
     client_id: TWITCH_CLIENT_ID,
     client_secret: TWITCH_CLIENT_SECRET,
     grant_type: 'client_credentials'
-  }));
+  }), { timeout: 20000 });
   appToken = { value: data.access_token, expiresAt: Date.now() + (data.expires_in - 60) * 1000 };
   return appToken.value;
 }

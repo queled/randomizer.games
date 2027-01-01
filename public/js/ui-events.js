@@ -34,6 +34,17 @@
   }
   window.escHtml = escHtml;
 
+  /**
+   * Address of a player's avatar, null without racetime account nor Twitch channel.
+   * The server finds the channel of an account by itself: with one address per player on
+   * every page, the browser downloads each avatar once.
+   */
+  window.avatarUrl = function avatarUrl(player) {
+    var account = player.userId || player.racetimeId || player.racetimeUrl;
+    if (account) return '/api/avatar?racetime=' + encodeURIComponent(account);
+    return player.twitch ? '/api/avatar?twitch=' + encodeURIComponent(player.twitch) : null;
+  };
+
   function applyStyleList(el, list) {
     if (!el || !list) return;
     list.split(';').forEach(function (pair) {

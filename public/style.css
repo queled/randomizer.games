@@ -197,6 +197,11 @@ h1 {
     grid-column: 1 / -1;
 }
 
+/* Room for the cards not drawn yet (js/card-list.js) */
+.cards-to-come {
+    grid-column: 1 / -1;
+}
+
 /* Games Grid */
 #games-grid {
     display: grid;
@@ -278,11 +283,7 @@ h1 {
     background-color: #374151;
 }
 
-/* The players page renders thousands of cards: let the browser skip layout
-   and painting for the ones far off screen. */
 #players-list .player-card {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 300px;
     /* Square by default, taller when the games list needs it (narrow columns on ultrawide screens) */
     width: 100%;
     height: auto;
@@ -3153,7 +3154,6 @@ body.spoiler-mode .spoiler-bracket-winner {
     #players-list .player-card {
         padding: 0.75rem 0.5rem !important;
         aspect-ratio: auto !important;
-        contain-intrinsic-size: auto 240px;
     }
 
     #players-list .player-card h3 {
@@ -4069,7 +4069,7 @@ a.compare-tour-match:hover {
 
 /* ======== Print styles ======== */
 @media print {
-    header, nav, .mobile-menu-toggle, .spoiler-toggle-container, .site-footer {
+    header, nav, .mobile-menu-toggle, .spoiler-toggle-container, .site-footer, .cards-to-come {
         display: none !important;
     }
 

@@ -211,7 +211,7 @@
 
   async function loadGames() {
     try {
-      const gamesData = await fetchJson('/api/games');
+      const gamesData = await fetchJson('/api/games?view=names');
       const games = gamesData.games || [];
 
       gamesById = {};

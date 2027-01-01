@@ -70,11 +70,7 @@
       const data = await resp.json();
       const players = data.players || [];
       const player = userId ? players.find(p => p.userId === userId) : players[0];
-      if (!player) return null;
-      const racetimeAccount = player.racetimeId || player.racetimeUrl || '';
-      const twitch = player.twitch || '';
-      if (!racetimeAccount && !twitch) return null;
-      return '/api/avatar?racetime=' + encodeURIComponent(racetimeAccount) + '&twitch=' + encodeURIComponent(twitch);
+      return player ? avatarUrl(player) : null;
     } catch (e) {
       return null;
     }
@@ -94,7 +90,7 @@
   async function loadPlayersList() {
     if (allPlayers) return allPlayers;
     if (playersLoadPromise) return playersLoadPromise;
-    playersLoadPromise = fetch('/api/players')
+    playersLoadPromise = fetch('/api/players?view=cards')
       .then(r => r.json())
       .then(data => {
         const players = data.players || [];

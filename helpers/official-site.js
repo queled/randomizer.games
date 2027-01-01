@@ -1,7 +1,7 @@
 // The site shown as a game's "Official site": the one chosen
 // (resources.officialSite), else its only known site. A Discord thread is a
 // support channel, not a site: it is never the official one.
-// public/js/games.js and game-detail.js apply the same rule in the browser.
+// public/js/game-detail.js applies the same rule in the browser.
 
 const DISCORD_URL = /^https?:\/\/([a-z0-9-]+\.)?(discord\.(com|gg)|discordapp\.com)\//i;
 

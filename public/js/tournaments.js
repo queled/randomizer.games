@@ -76,7 +76,7 @@
 
   async function loadGames() {
     try {
-      const res = await fetch('/api/games/with-stats');
+      const res = await fetch('/api/games/with-stats?view=cards');
       if (!res.ok) return;
       const data = await res.json();
       const games = data.games || [];

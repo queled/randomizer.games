@@ -165,10 +165,7 @@
     // racetime avatar, else Twitch avatar (as on the players page); the initial on failure
     const initialMatch = String(player.name || '').match(/[\p{L}\p{N}]/u);
     const placeholder = placeholderImage(initialMatch ? initialMatch[0].toUpperCase() : '?', 56);
-    const racetimeAccount = player.racetimeId || player.racetimeUrl || '';
-    const avatar = (racetimeAccount || player.twitch)
-      ? '/api/avatar?racetime=' + encodeURIComponent(racetimeAccount) + '&twitch=' + encodeURIComponent(player.twitch || '')
-      : placeholder;
+    const avatar = avatarUrl(player) || placeholder;
     const href = player.userId
       ? `/players/${encodeURIComponent(player.userId)}`
       : `/players/name/${encodeURIComponent(player.name)}`;

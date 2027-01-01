@@ -23,6 +23,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     : 'Loading...';
   grid.innerHTML = `<div class="loading">${loadingText}</div>`;
   
+  const STATS_WAIT_MS = 400;
+
   // Store games data and stream stats globally for sorting
   let gamesData = [];
   let streamStats = {}; // { gameId: { streamers: number, viewers: number } }
@@ -30,16 +32,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   // A missing cover hides the image and shows the id instead (data-fallback)
   function getGameImage(game) {
     return `/assets/covers/${encodeURIComponent((game.id || '').toLowerCase())}.webp`;
-  }
-
-  // Same rule as helpers/official-site.js: the chosen site, else the only known
-  // one; a Discord thread is never the official site
-  function officialSiteUrl(resources = {}) {
-    const isDiscord = (url) => /^https?:\/\/([a-z0-9-]+\.)?(discord\.(com|gg)|discordapp\.com)\//i.test(String(url || ''));
-    const chosen = resources.officialSite?.url;
-    if (chosen) return isDiscord(chosen) ? '' : chosen;
-    const sites = resources.sites || [];
-    return sites.length === 1 && !isDiscord(sites[0].url) ? sites[0].url : '';
   }
 
   function sanitizeExternalUrl(url) {
@@ -55,6 +47,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
   
+  // By the year shown on the game's page, then by the exact date within that year when it
+  // is known. Games without a year always come last.
+  function compareReleases(a, b, direction) {
+    const yearOf = (game) => game.official?.releaseYear;
+    const dateOf = (game) => Date.parse(game.official.releaseDate) || Date.UTC(yearOf(game), 0);
+    if (!yearOf(a) || !yearOf(b)) return (yearOf(a) ? 0 : 1) - (yearOf(b) ? 0 : 1);
+    return direction * ((yearOf(a) - yearOf(b)) || (dateOf(a) - dateOf(b)));
+  }
+
   function sortGames(games, sortBy) {
     const sorted = [...games];
     switch (sortBy) {
@@ -86,18 +87,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         sorted.sort((a, b) => (a.totalTournaments || 0) - (b.totalTournaments || 0));
         break;
       case 'release-desc':
-        sorted.sort((a, b) => {
-          const dateA = a.releaseDate ? new Date(a.releaseDate) : new Date(0);
-          const dateB = b.releaseDate ? new Date(b.releaseDate) : new Date(0);
-          return dateB - dateA;
-        });
+        sorted.sort((a, b) => compareReleases(a, b, -1));
         break;
       case 'release-asc':
-        sorted.sort((a, b) => {
-          const dateA = a.releaseDate ? new Date(a.releaseDate) : new Date('9999-12-31');
-          const dateB = b.releaseDate ? new Date(b.releaseDate) : new Date('9999-12-31');
-          return dateA - dateB;
-        });
+        sorted.sort((a, b) => compareReleases(a, b, 1));
         break;
       default:
         sorted.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
@@ -164,72 +157,66 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderCurrent();
   }
 
-  function renderGames(games) {
-    if (!games.length) {
-      const noGamesText = (typeof i18n !== 'undefined' && typeof i18n.t === 'function')
-        ? i18n.t('common.noGamesFound', {}, 'No games found')
-        : 'No games found';
-      grid.innerHTML = `<div class="loading">${noGamesText}</div>`;
-      return;
-    }
-    
-    grid.innerHTML = games.map(game => {
-      const id = (game.id || '').toLowerCase();
-      const image = getGameImage(game);
-      // Afficher randomizer.shortName sur la page liste
-      const displayTitle = game.randomizer?.shortName || game.randomizer?.displayName || `${game.name} Randomizer`;
-      // Afficher le nom complet du jeu en sous-titre
-      const gameName = game.official?.name || game.name;
-      const stats = streamStats[game.id] || { streamers: 0, viewers: 0 };
-      const website = sanitizeExternalUrl(officialSiteUrl(game.resources));
-      
-      return `
-        <div class="game-card" data-game-id="${escHtml(id)}" style="display:flex;flex-direction:column;align-items:center;cursor:pointer;overflow:hidden;">
-          ${image ? `<img src="${escHtml(image)}" alt="${escHtml(game.name)}" width="256" height="360" loading="lazy" decoding="async" style="width:256px;max-width:100%;height:auto;aspect-ratio:256/360;object-fit:cover;border-radius:12px;box-shadow:0 2px 12px #0003;display:block;" 
-               data-fallback="hide-show-next">` : ''}
-          <div style="display:${image ? 'none' : 'flex'};width:256px;max-width:100%;height:auto;aspect-ratio:256/360;background:#1f2937;border-radius:12px;box-shadow:0 2px 12px #0003;align-items:center;justify-content:center;font-size:2.5rem;font-weight:bold;color:#6b7280;text-transform:uppercase;padding:0 0.5rem;box-sizing:border-box;"><span class="poster-missing-name">${escHtml(id)}</span></div>
-          <h2 style="color:#fbbf24;font-size:1.3rem;font-weight:bold;margin:1rem 0 0.5rem 0;text-align:center;"><a class="game-card-title" href="/games/${encodeURIComponent(game.id)}" style="color:inherit;font-size:inherit;text-decoration:none;">${escHtml(displayTitle)}</a></h2>
-          <p style="color:#d1d5db;font-size:1rem;text-align:center;margin:0 0 0.5rem 0;">${escHtml(gameName)}</p>
-          <div style="display:flex;gap:1rem;color:#9ca3af;font-size:0.85rem;margin-bottom:0.5rem;">
-            <span title="${escHtml(tr('games.legendRaces', 'races'))}">🏁 ${formatCount(game.totalRaces)}</span>
-            <span title="${escHtml(tr('games.legendTournaments', 'tournaments'))}">🏆 ${formatCount(game.totalTournaments)}</span>
-            ${stats.streamers > 0 ? `<span title="${escHtml(tr('games.legendLive', 'live streams'))}">📺 ${formatCount(stats.streamers)}</span>` : ''}
-          </div>
-          ${website ? `<a class="official-link" href="${website}" target="_blank" rel="noopener noreferrer" style="color:#60a5fa;text-decoration:underline;transition:color 0.2s,text-decoration-color 0.2s;">${typeof i18n !== 'undefined' ? i18n.t('common.officialSite') : 'Official site'} →</a>` : ''}
+  function gameCard(game) {
+    const id = (game.id || '').toLowerCase();
+    // Afficher randomizer.shortName sur la page liste
+    const displayTitle = game.randomizer?.shortName || game.randomizer?.displayName || `${game.name} Randomizer`;
+    // Afficher le nom complet du jeu en sous-titre
+    const gameName = game.official?.name || game.name;
+    const stats = streamStats[game.id] || { streamers: 0, viewers: 0 };
+    const website = sanitizeExternalUrl(game.website);
+
+    return `
+      <div class="game-card" data-game-id="${escHtml(id)}" style="display:flex;flex-direction:column;align-items:center;cursor:pointer;overflow:hidden;">
+        <img src="${escHtml(getGameImage(game))}" alt="${escHtml(game.name)}" width="256" height="360" loading="lazy" decoding="async" style="width:256px;max-width:100%;height:auto;aspect-ratio:256/360;object-fit:cover;border-radius:12px;box-shadow:0 2px 12px #0003;display:block;"
+             data-fallback="hide-show-next">
+        <div style="display:none;width:256px;max-width:100%;height:auto;aspect-ratio:256/360;background:#1f2937;border-radius:12px;box-shadow:0 2px 12px #0003;align-items:center;justify-content:center;font-size:2.5rem;font-weight:bold;color:#6b7280;text-transform:uppercase;padding:0 0.5rem;box-sizing:border-box;"><span class="poster-missing-name">${escHtml(id)}</span></div>
+        <h2 style="color:#fbbf24;font-size:1.3rem;font-weight:bold;margin:1rem 0 0.5rem 0;text-align:center;"><a class="game-card-title" href="/games/${encodeURIComponent(game.id)}" style="color:inherit;font-size:inherit;text-decoration:none;">${escHtml(displayTitle)}</a></h2>
+        <p style="color:#d1d5db;font-size:1rem;text-align:center;margin:0 0 0.5rem 0;">${escHtml(gameName)}</p>
+        <div style="display:flex;gap:1rem;color:#9ca3af;font-size:0.85rem;margin-bottom:0.5rem;">
+          <span title="${escHtml(tr('games.legendRaces', 'races'))}">🏁 ${formatCount(game.totalRaces)}</span>
+          <span title="${escHtml(tr('games.legendTournaments', 'tournaments'))}">🏆 ${formatCount(game.totalTournaments)}</span>
+          ${stats.streamers > 0 ? `<span title="${escHtml(tr('games.legendLive', 'live streams'))}">📺 ${formatCount(stats.streamers)}</span>` : ''}
         </div>
-      `;
-    }).join('');
-    
-    // The title is the real link (crawlers and keyboards follow it); the rest of the card clicks through to it
-    document.querySelectorAll('#games-grid .game-card').forEach(card => {
-      const titleLink = card.querySelector('.game-card-title');
-      if (!titleLink) return;
-      card.addEventListener('click', (ev) => {
-        if (ev.target.closest('a')) return;
-        titleLink.click();
-      });
-      const official = card.querySelector('.official-link');
-      if (official) {
-        official.addEventListener('click', (ev) => { ev.stopPropagation(); });
-        official.addEventListener('mouseenter', () => {
-          official.style.color = '#fbbf24';
-          official.style.textDecorationColor = '#fbbf24';
-        });
-        official.addEventListener('mouseleave', () => {
-          official.style.color = '#60a5fa';
-          official.style.textDecorationColor = '#60a5fa';
-        });
-      }
-    });
+        ${website ? `<a class="official-link" href="${escHtml(website)}" target="_blank" rel="noopener noreferrer" data-hover-style="color:#fbbf24;textDecorationColor:#fbbf24" data-rest-style="color:#60a5fa;textDecorationColor:#60a5fa" style="color:#60a5fa;text-decoration:underline;transition:color 0.2s,text-decoration-color 0.2s;">${typeof i18n !== 'undefined' ? i18n.t('common.officialSite') : 'Official site'} →</a>` : ''}
+      </div>
+    `;
   }
-  
+
+  const showCards = createCardList(grid, gameCard);
+
+  function renderGames(games) {
+    // Every card above the visitor is drawn, so that the page keeps its exact place
+    showCards(games, pendingScroll ?? window.scrollY);
+    if (games.length) return;
+    const noGamesText = (typeof i18n !== 'undefined' && typeof i18n.t === 'function')
+      ? i18n.t('common.noGamesFound', {}, 'No games found')
+      : 'No games found';
+    grid.innerHTML = `<div class="loading">${noGamesText}</div>`;
+  }
+
+  // Live streams and viewers of each game
+  async function loadStreamStats() {
+    try {
+      const res = await fetch('/api/streams/stats/by-game');
+      if (res.ok) streamStats = (await res.json()).stats || {};
+    } catch (e) {
+      console.warn('Live streams of the games unavailable:', e);
+    }
+  }
+
   try {
-    // Fetch games with stats immediately (higher priority)
-    const gamesRes = await fetch('/api/games/with-stats');
+    const statsRequest = loadStreamStats();
+    const gamesRes = await fetch('/api/games/with-stats?view=cards');
     const gamesJson = await gamesRes.json();
     gamesData = gamesJson.games || [];
-    
-    // Render games immediately without waiting for streams
+
+    // The default order needs the live streams: a moment for them to come, rather than
+    // cards changing places under the visitor's eyes
+    const statsInTime = await Promise.race([
+      statsRequest.then(() => true),
+      new Promise(resolve => setTimeout(resolve, STATS_WAIT_MS, false))
+    ]);
     renderCurrent();
 
     sortSelect.addEventListener('change', onControlsChange);
@@ -239,44 +226,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (filterInput) filterInput.setAttribute('aria-label', tr('games.searchPlaceholder', 'Search a game or a randomizer...'));
       renderCurrent();
     });
-    
-    // Fetch stream stats in background (lower priority)
-    (async () => {
-      try {
-        const statsRes = await fetch('/api/streams/stats/by-game');
-        if (!statsRes.ok) {
-          throw new Error('Failed to fetch aggregated stream stats');
-        }
 
-        const statsJson = await statsRes.json();
-        streamStats = statsJson.stats || {};
-      } catch (e) {
-        console.warn('Aggregated stream stats unavailable, using per-game fallback:', e);
-
-        // Fallback: keep previous behavior for resilience
-        const results = await Promise.all(gamesData.map(game =>
-          fetch(`/api/streams/${encodeURIComponent(game.id)}`)
-            .then(res => res.ok ? res.json() : { streams: [] })
-            .catch(() => ({ streams: [] }))
-        ));
-
-        const fallbackStats = {};
-        gamesData.forEach((game, index) => {
-          const gameStreams = results[index]?.streams || [];
-          fallbackStats[game.id] = {
-            streamers: gameStreams.length,
-            viewers: gameStreams.reduce((sum, s) => sum + (s.viewerCount || 0), 0)
-          };
-        });
-
-        streamStats = fallbackStats;
-      }
-
-      // Re-render to update stream counts
+    if (!statsInTime) {
+      await statsRequest;
       renderCurrent();
-      pendingScroll = null;
-    })();
-    
+    }
+    pendingScroll = null;
+
   } catch (e) {
     const errText = (typeof i18n !== 'undefined' && typeof i18n.t === 'function') ? i18n.t('common.error') : 'Loading error';
     grid.innerHTML = `<div class="loading">${escHtml(errText)}</div>`;

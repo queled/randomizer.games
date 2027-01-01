@@ -11,7 +11,7 @@ async function loadStats() {
     try {
         // Fetch stats from multiple endpoints
         const responses = await Promise.allSettled([
-            fetch(`${API_BASE}/api/games`),
+            fetch(`${API_BASE}/api/games?view=names`),
             fetch(`${API_BASE}/api/runs?limit=1`),
             fetch(`${API_BASE}/api/tournaments?limit=1`),
             fetch(`${API_BASE}/api/players/count`)

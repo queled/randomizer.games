@@ -25,6 +25,7 @@ const { officialLink } = require('../helpers/official-link');
 const { gameTabs } = require('../helpers/game-tabs');
 const { sameSeries } = require('../helpers/game-series');
 const { cachedGameStats, cachedGamesWithStats } = require('../routes/games');
+const { cachedPlayersList } = require('../routes/players');
 const { cachedLiveStreams } = require('../routes/streams');
 const { knownRanking } = require('./racetime-leaderboards');
 const { LANGUAGES, localizedPath } = require('../helpers/site-routes');
@@ -390,6 +391,20 @@ function playerLinks(players) {
   }
   return [...byPath.values()].sort((a, b) => a.label.localeCompare(b.label, 'en', { sensitivity: 'base' }));
 }
+
+// The latest racers, as links in the players page: its cards are drawn by a script, a few
+// at a time. The sitemap has every player.
+const PLAYERS_PAGE_LINKS = 1000;
+
+function recentPlayerLinks(players) {
+  return playerLinks(players
+    .filter((player) => !isThinPlayer({ races: player.totalRaces, tournaments: player.tournamentsCount }))
+    .sort((a, b) => new Date(b.lastRaceAt || 0) - new Date(a.lastRaceAt || 0))
+    .slice(0, PLAYERS_PAGE_LINKS));
+}
+
+// Made once per players list, which is the same object until it is computed again
+const playersPageLinks = new WeakMap();
 
 // A bracket description comes as HTML: its text only, on one line
 function plainText(html) {
@@ -850,6 +865,12 @@ async function renderPage(route, siteUrl) {
     const links = games ? renderLinks(gameLinks(games, await historyIds()), lang, 'page-links page-links-columns') : '';
     if (links) html = html.replace('<div id="games-grid"></div>', () => `<div id="games-grid"></div>\n        <noscript>${links}</noscript>`);
   }
+  if (file === '/players.html') {
+    const list = cachedPlayersList();
+    if (list && !playersPageLinks.has(list)) playersPageLinks.set(list, recentPlayerLinks(list.players));
+    const links = list ? renderLinks(playersPageLinks.get(list), lang, 'page-links page-links-columns') : '';
+    if (links) html = html.replace('<div id="players-list"></div>', () => `<div id="players-list"></div>\n        <noscript>${links}</noscript>`);
+  }
   // Parts of the page its entity fills in the HTML itself
   if (specific) {
     for (const [target, replacement] of meta.fills || []) {
@@ -875,6 +896,7 @@ module.exports = {
   gameLinks,
   renderLinks,
   playerLinks,
+  recentPlayerLinks,
   plainText,
   tournamentTitle
 };

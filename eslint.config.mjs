@@ -46,8 +46,10 @@ export default [
       sourceType: 'script',
       globals: {
         ...globals.browser,
-        // Exposés sur window par ui-events.js, i18n.js, game-label.js, tab-history.js
+        // Exposés sur window par ui-events.js, card-list.js, i18n.js, game-label.js, tab-history.js
         escHtml: 'readonly',
+        avatarUrl: 'readonly',
+        createCardList: 'readonly',
         i18n: 'readonly',
         gameLabel: 'readonly',
         raceGameLabel: 'readonly',

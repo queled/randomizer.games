@@ -3,9 +3,9 @@
 const API_BASE_URL = '/api';
 
 const API = {
-  // Games
+  // Games: what names them, and their cover
   async getGames() {
-    const response = await fetch(`${API_BASE_URL}/games`);
+    const response = await fetch(`${API_BASE_URL}/games?view=names`);
     return response.json();
   },
 

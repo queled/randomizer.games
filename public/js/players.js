@@ -11,11 +11,12 @@ function pageLocale() {
   return (window.i18n && window.i18n.getLanguage) ? window.i18n.getLanguage() : undefined;
 }
 
+const compareNames = new Intl.Collator().compare;
 const playerSorts = {
   // Players who raced most recently first, the most useful view for a visitor
-  recent: (a, b) => (new Date(b.lastRaceAt || 0) - new Date(a.lastRaceAt || 0)) || a.name.localeCompare(b.name),
-  races: (a, b) => ((b.totalRaces || 0) - (a.totalRaces || 0)) || a.name.localeCompare(b.name),
-  name: (a, b) => a.name.localeCompare(b.name)
+  recent: (a, b) => (b.lastRaceTime - a.lastRaceTime) || compareNames(a.name, b.name),
+  races: (a, b) => ((b.totalRaces || 0) - (a.totalRaces || 0)) || compareNames(a.name, b.name),
+  name: (a, b) => compareNames(a.name, b.name)
 };
 
 // Debounce helper to avoid filtering on every keystroke
@@ -70,139 +71,55 @@ function safeEncodeURIComponent(value) {
   }
 }
 
-// Render players to the list
-function renderPlayers(players) {
-  const list = document.getElementById('players-list');
-  
-  if (!players || players.length === 0) {
-    const noResults = (typeof i18n !== 'undefined' && typeof i18n.t === 'function') 
-      ? i18n.t('common.noResults') 
-      : 'No players found';
-    list.innerHTML = `<div class="loading">${noResults}</div>`;
-    return;
-  }
-
-  list.innerHTML = players.map(player => {
-    // Use racesByGame from API (already sorted by count desc, limited to 3)
-    const racesByGame = player.racesByGame || [];
-    
-    // Avatar setup: first letter or digit, so "(AB)Name" shows "A" rather than "("
-    const initialMatch = String(player.name || '').match(/[\p{L}\p{N}]/u);
-    const initial = initialMatch ? initialMatch[0].toUpperCase() : '?';
-    const lastRace = player.lastRaceAt
-      ? tr('players.lastRace', 'Last race: {date}', { date: new Date(player.lastRaceAt).toLocaleDateString(pageLocale(), { day: 'numeric', month: 'short', year: 'numeric' }) })
-      : '';
-    const placeholder = 'data:image/svg+xml,' + safeEncodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#374151"/><text x="50%" y="50%" dy=".35em" font-size="48" fill="#fbbf24" text-anchor="middle">' + initial + '</text></svg>');
-    
-    // racetime avatar, else Twitch avatar (one request, cached by the browser); the placeholder on failure
-    const racetimeAccount = player.racetimeId || player.racetimeUrl || '';
-    const twitchUsername = player.twitch || '';
-    const avatarSrc = (racetimeAccount || twitchUsername)
-      ? '/api/avatar?racetime=' + safeEncodeURIComponent(racetimeAccount) + '&twitch=' + safeEncodeURIComponent(twitchUsername)
-      : placeholder;
-
-    return `
-      <div class="player-card" style="background-color: #1f2937; padding: 1.5rem; border-radius: 0.5rem; transition: background-color 0.2s; cursor: pointer; aspect-ratio: 1/1; display: flex; flex-direction: column; align-items: center;">
-        <h3 style="font-size: 1.1rem; font-weight: bold; color: white; margin-bottom: 0.75rem; text-align: center;"><a class="player-card-name" href="${escHtml(player.userId ? `/players/${safeEncodeURIComponent(player.userId)}` : `/players/name/${safeEncodeURIComponent(player.name)}`)}" style="color:inherit;text-decoration:none;">${escHtml(player.name)}${discriminatorHtml(player)}</a></h3>
-        
-        <img class="rt-avatar" 
-             src="${escHtml(avatarSrc)}" 
-             alt="${escHtml(player.name)}" 
-             loading="lazy"
-             width="120" height="120"
-             data-fallback-src="${escHtml(placeholder)}"
-             style="width:120px;height:120px;border-radius:50%;margin-bottom:1rem;object-fit:cover;background:#374151;display:block;transition:opacity 0.2s;">
-        
-        <div style="display: flex; flex-direction: column; gap: 0.25rem; width: 100%; overflow: hidden; flex-shrink: 0;">
-          ${racesByGame.length > 0 ? racesByGame.map(game => {
-            const rawSlug = (game.gameId || game.slug || game.id || game.gameSlug || '').toLowerCase();
-            const slugAliases = {
-              'ootr': 'oot',
-              'ocarina-of-time-randomizer': 'oot',
-              'alttpr': 'alttp',
-              'alttp-r': 'alttp',
-              'smr': 'sm',
-              'smrando': 'sm',
-              'mmr': 'mm',
-              'mmrando': 'mm',
-              'twwr': 'tww',
-              'wind-waker-randomizer': 'tww',
-              'kh2fm': 'kh2fm',
-              'kh2fmr': 'kh2fm',
-              'kh2r': 'kh2fm',
-              'kh2-rando': 'kh2fm',
-              'kh2': 'kh2fm',
-              'smz3r': 'smz3',
-              'ootmmr': 'ootmm',
-              'dk64r': 'dk64'
-            };
-            const gameSlug = slugAliases[rawSlug] || rawSlug;
-            return `
-              <div style="font-size: 0.75rem; color: #d1d5db; font-weight: 500; display: flex; align-items: center; white-space: nowrap; overflow: hidden;">
-                <a class="game-link" href="/games/${safeEncodeURIComponent(gameSlug)}" style="text-decoration: none; overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; min-width: 0; cursor: pointer; color: #60a5fa; transition: color 0.2s;">${escHtml(game.gameName)}</a>
-                <span style="color: #10b981; font-weight: bold; margin-left: 0.5ch; flex-shrink: 0; flex-grow: 0;">(${game.count})</span>
-              </div>
-            `;
-          }).join('') : ``}
-        </div>
-        ${lastRace ? `<div style="margin-top: auto; padding-top: 0.5rem; font-size: 0.75rem; color: #9ca3af;">${escHtml(lastRace)}</div>` : ''}
-      </div>
-    `;
-  }).join('');
-  
-  // Attach event listeners for player cards and game links
-  attachPlayerCardListeners(list);
-  
-  // Add hover effect
-  setupHoverEffects();
-}
-
-function attachPlayerCardListeners(list) {
-  list.querySelectorAll('.player-card').forEach(card => {
-    // The name and the games are real links; the rest of the card clicks through to the profile
-    const nameLink = card.querySelector('.player-card-name');
-    card.addEventListener('click', (e) => {
-      if (nameLink && !e.target.closest('a')) nameLink.click();
-    });
-    
-    card.querySelectorAll('.game-link').forEach(gameLink => {
-      gameLink.addEventListener('mouseenter', () => {
-        gameLink.style.color = '#fbbf24';
-      });
-      gameLink.addEventListener('mouseleave', () => {
-        gameLink.style.color = '#60a5fa';
-      });
-    });
-  });
-}
-
-function setupHoverEffects() {
-  document.querySelectorAll('.player-card').forEach(card => {
-    card.addEventListener('mouseover', () => {
-      card.style.backgroundColor = '#374151';
-    });
-    card.addEventListener('mouseout', () => {
-      card.style.backgroundColor = '#1f2937';
-    });
-  });
-}
-
-// Names worn by several racetime accounts: the cards add the racetime discriminator
-let sharedNames = new Set();
-function namesOfSeveralPlayers(players) {
-  const seen = new Set();
-  const shared = new Set();
-  for (const p of players) {
-    const key = String(p.name || '').toLowerCase();
-    if (seen.has(key)) shared.add(key);
-    seen.add(key);
-  }
-  return shared;
-}
-function discriminatorHtml(player) {
-  return player.discriminator && sharedNames.has(String(player.name || '').toLowerCase())
+function playerCard(player) {
+  // Avatar setup: first letter or digit, so "(AB)Name" shows "A" rather than "("
+  const initialMatch = String(player.name || '').match(/[\p{L}\p{N}]/u);
+  const initial = initialMatch ? initialMatch[0].toUpperCase() : '?';
+  const placeholder = 'data:image/svg+xml,' + safeEncodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#374151"/><text x="50%" y="50%" dy=".35em" font-size="48" fill="#fbbf24" text-anchor="middle">' + initial + '</text></svg>');
+  const lastRace = player.lastRaceAt
+    ? tr('players.lastRace', 'Last race: {date}', { date: new Date(player.lastRaceAt).toLocaleDateString(pageLocale(), { day: 'numeric', month: 'short', year: 'numeric' }) })
+    : '';
+  // Shown when other accounts have the same name
+  const discriminator = player.discriminator
     ? `<span class="player-discriminator" style="color:#9ca3af;font-weight:normal;">#${escHtml(player.discriminator)}</span>`
     : '';
+
+  return `
+    <div class="player-card" style="padding: 1.5rem; cursor: pointer; aspect-ratio: 1/1; align-items: center;">
+      <h3 style="font-size: 1.1rem; font-weight: bold; color: white; margin-bottom: 0.75rem; text-align: center;"><a class="player-card-name" href="${escHtml(player.userId ? `/players/${safeEncodeURIComponent(player.userId)}` : `/players/name/${safeEncodeURIComponent(player.name)}`)}" style="color:inherit;text-decoration:none;">${escHtml(player.name)}${discriminator}</a></h3>
+
+      <img class="rt-avatar"
+           src="${escHtml(avatarUrl(player) || placeholder)}"
+           alt="${escHtml(player.name)}"
+           loading="lazy"
+           width="120" height="120"
+           data-fallback-src="${escHtml(placeholder)}"
+           style="width:120px;height:120px;border-radius:50%;margin-bottom:1rem;object-fit:cover;background:#374151;display:block;transition:opacity 0.2s;">
+
+      <div style="display: flex; flex-direction: column; gap: 0.25rem; width: 100%; overflow: hidden; flex-shrink: 0;">
+        ${(player.racesByGame || []).map(game => `
+          <div style="font-size: 0.75rem; color: #d1d5db; font-weight: 500; display: flex; align-items: center; white-space: nowrap; overflow: hidden;">
+            <a class="game-link" href="/games/${safeEncodeURIComponent(game.gameId)}" data-hover-style="color:#fbbf24" data-rest-style="color:#60a5fa" style="text-decoration: none; overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; min-width: 0; color: #60a5fa; transition: color 0.2s;">${escHtml(game.gameName)}</a>
+            <span style="color: #10b981; font-weight: bold; margin-left: 0.5ch; flex-shrink: 0; flex-grow: 0;">(${game.count})</span>
+          </div>
+        `).join('')}
+      </div>
+      ${lastRace ? `<div style="margin-top: auto; padding-top: 0.5rem; font-size: 0.75rem; color: #9ca3af;">${escHtml(lastRace)}</div>` : ''}
+    </div>
+  `;
+}
+
+let showCards = null;
+
+function renderPlayers(players) {
+  const list = document.getElementById('players-list');
+  showCards = showCards || createCardList(list, playerCard);
+  showCards(players);
+  if (players.length) return;
+  const noResults = (typeof i18n !== 'undefined' && typeof i18n.t === 'function')
+    ? i18n.t('common.noResults')
+    : 'No players found';
+  list.innerHTML = `<div class="loading">${noResults}</div>`;
 }
 
 // Filter by the search box, sort by the selected order, render and count
@@ -233,7 +150,7 @@ const debouncedFilter = debounce(filterPlayers, 150);
 
 async function loadPlayers() {
   try {
-    const response = await fetch('/api/players');
+    const response = await fetch('/api/players?view=cards');
     const data = await response.json();
     
     if (!data.players || data.players.length === 0) {
@@ -241,12 +158,10 @@ async function loadPlayers() {
       return;
     }
 
-    
-    
     // Store all players for filtering
     allPlayers = data.players;
-    sharedNames = namesOfSeveralPlayers(allPlayers);
-    
+    for (const player of allPlayers) player.lastRaceTime = Date.parse(player.lastRaceAt) || 0;
+
     // Initial render
     filterPlayers('');
 
@@ -273,7 +188,7 @@ async function loadPlayers() {
 
     // Clear search input when returning to page (via back button)
     window.addEventListener('pageshow', (e) => {
-      if (e.persisted && searchInput) {
+      if (e.persisted && searchInput && searchInput.value) {
         searchInput.value = '';
         filterPlayers('');
       }

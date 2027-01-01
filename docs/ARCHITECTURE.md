@@ -51,6 +51,17 @@ Les pages chargent leur contenu depuis `/api/`, que `robots.txt` laisse donc ouv
 
 Les pages trop pauvres pour un résultat de recherche (`helpers/thin-pages.js`) : un jeu sans course, sans tournoi et sans histoire, un joueur de moins de 3 courses sans tournoi, sont en `noindex,follow` et absents du sitemap. Dans le sitemap, la date d'une fiche jeu est celle de sa dernière course ou de la dernière modification de son histoire (les synchros touchent le `updatedAt` de tous les jeux), celle d'un joueur sa dernière course.
 
+### Ce qui est gardé prêt
+
+Ce qui met plus d'une seconde à calculer ou à lire ailleurs est fait d'avance : une page n'attend que juste après un démarrage.
+
+- **Listes des jeux et des joueurs** (`routes/games.js`, `routes/players.js`) : calculées au démarrage et gardées en mémoire, 10 min et 5 min. Ensuite, la visite qui trouve une liste trop vieille la reçoit quand même et la fait recalculer derrière elle (`helpers/stale-cache.js`) ; une fiche de jeu modifiée dans l'admin fait recalculer celle des jeux tout de suite. Les pages demandent une version allégée, sérialisée et compressée une seule fois pour tous les visiteurs (`helpers/ready-json.js`) : `?view=cards` pour les cartes, `?view=names` pour les noms et les jaquettes. Sans ce paramètre, l'API donne les fiches complètes.
+- **Cartes de /games et de /players** (`public/js/card-list.js`) : seules celles proches de l'écran sont dessinées, les autres au défilement ; un bloc vide de la bonne hauteur tient leur place. La recherche du navigateur (Ctrl+F) ne trouve donc que les cartes déjà dessinées, celle de la page cherche dans toute la liste. Pour les moteurs de recherche, le serveur ajoute les liens des jeux, et ceux des 1 000 derniers joueurs actifs, dans un `<noscript>`.
+- **Avatars** (`GET /api/avatar`, `services/avatar-cache.js`) : téléchargés une fois depuis racetime.gg, sinon Twitch, réduits à 400 px et gardés 30 jours sur le disque, 30 000 au plus. Le profil racetime est relu au bout de 6 h, derrière la visite.
+- **Streams** (`routes/streams.js`) : une passe toutes les 5 min relit chaque catégorie Twitch et les courses racetime.gg en cours, puis en tire la liste, les compteurs par jeu et les streams de chaque fiche. Elle demande environ 1 300 requêtes, sur un quota de 800 par minute commun à tout ce qui utilise la clé Twitch : elle dure donc près d'une minute. Grouper les catégories dans une même requête ferait perdre des streams. Le résultat est aussi écrit sur le disque, et repris au démarrage s'il a moins de 20 min. Si Twitch ne répond plus, la dernière liste reste une vingtaine de minutes.
+
+Les avatars et les derniers streams sont dans `CACHE_DIR` (`~/randomizer-cache` par défaut), hors du dépôt : le serveur refait ces fichiers tout seul, on peut les supprimer.
+
 ## Tâches planifiées
 
 En production, la base MongoDB tourne sur le même serveur que le site et n'écoute que sur `127.0.0.1`. Les synchronisations sont lancées par la crontab du serveur via [`scripts/cron/run-job.sh`](../scripts/cron/run-job.sh), qui pose un verrou par tâche (une exécution encore en cours n'est pas doublée), limite leur durée et écrit dans `~/logs/<tâche>.log`. La crontab elle-même est dans [DEPLOYMENT.md](DEPLOYMENT.md#6-tâches-planifiées). L'ordre des étapes et leur relance à la main sur une période sont dans [SYNC-WORKFLOW.md](SYNC-WORKFLOW.md).

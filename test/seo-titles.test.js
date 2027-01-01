@@ -68,6 +68,23 @@ test('players are linked once each, by name, whatever their place', () => {
   ]);
 });
 
+test('the players page links its latest racers, the ones with enough races or a tournament', () => {
+  const { recentPlayerLinks } = require('../services/seo-pages');
+  const racer = (userId, lastRaceAt, more) => ({ userId, name: userId, totalRaces: 10, tournamentsCount: 0, lastRaceAt: new Date(lastRaceAt), ...more });
+  assert.deepEqual(recentPlayerLinks([
+    racer('zoe', '2026-05-02'),
+    racer('bob', '2026-05-01'),
+    racer('one-race', '2026-05-03', { totalRaces: 1 }),
+    racer('one-tournament', '2026-05-03', { totalRaces: 1, tournamentsCount: 1 })
+  ]).map((link) => link.path), ['/players/bob', '/players/one-tournament', '/players/zoe']);
+
+  const many = Array.from({ length: 1200 }, (_, i) => racer(`player${i}`, Date.UTC(2026, 0, 1) + i));
+  const links = recentPlayerLinks(many);
+  assert.equal(links.length, 1000);
+  assert.ok(links.some((link) => link.path === '/players/player1199'));
+  assert.ok(!links.some((link) => link.path === '/players/player199'));
+});
+
 test('a description keeps its text, without its markup', () => {
   const { plainText } = require('../services/seo-pages');
   assert.equal(plainText('<p>Rules &amp; <b>format</b></p>\n<script>alert(1)</script><p>Sign&nbsp;up &lt;here&gt;</p>'), 'Rules & format Sign up <here>');

@@ -202,11 +202,10 @@
   function loadAvatar(p){
     const initial = (p.name ? p.name[0].toUpperCase() : '?').replace(/[<>&"']/g, '?');
     const placeholder = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="200"%3E%3Crect fill="%23374151" width="200" height="200"/%3E%3Ctext x="50%25" y="50%25" font-size="64" fill="%23fbbf24" text-anchor="middle" dy=".3em"%3E' + encodeURIComponent(initial) + '%3C/text%3E%3C/svg%3E';
-    const racetimeAccount = p.racetimeId || p.userId || p.racetimeUrl || '';
-    const twitch = p.twitch || '';
+    const src = avatarUrl(p);
 
     avatarEl.onerror = null;
-    if (!racetimeAccount && !twitch) {
+    if (!src) {
       avatarEl.src = placeholder;
       avatarEl.alt = 'Avatar';
       return;
@@ -217,7 +216,7 @@
       avatarEl.alt = 'Avatar';
     };
     avatarEl.alt = (p.name || p.userId || 'Player') + ' avatar';
-    avatarEl.src = '/api/avatar?racetime=' + encodeURIComponent(racetimeAccount) + '&twitch=' + encodeURIComponent(twitch);
+    avatarEl.src = src;
   }
 
   function formatRank(n){
@@ -405,7 +404,7 @@
     };
 
     try {
-      const data = await fetchJson('/api/games');
+      const data = await fetchJson('/api/games?view=names');
       const games = data.games || [];
       games.forEach(g => {
         const label = gameLabel(g);

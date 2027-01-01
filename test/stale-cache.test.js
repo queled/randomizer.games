@@ -90,7 +90,7 @@ async function keptReadyIn(environment, t) {
   const before = process.env.NODE_ENV;
   t.after(() => { if (before === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = before; });
   process.env.NODE_ENV = environment;
-  t.mock.timers.enable({ apis: ['setInterval'] });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const { calls, compute, end } = manual();
   const cache = staleCache('test', compute, 60 * 60 * 1000);
   cache.keepReady();

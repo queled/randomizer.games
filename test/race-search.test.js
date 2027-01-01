@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { raceEntry, mergeEntries, findEntries } = require('../services/race-search');
+const { raceEntry, indexEntries, updateEntries, findEntries } = require('../services/race-search');
 
 const race = (id, startedAt, more = {}) => raceEntry({
   _id: id, name: `moon/${id}`, category: 'moon', startedAt: startedAt && new Date(startedAt), ...more
@@ -46,12 +46,25 @@ test('one page of the races found comes with the count of them all', async () =>
 });
 
 test('a changed race takes the place of its old version, a new one comes in by date', async () => {
-  const merged = mergeEntries(RACES, [
+  const texts = indexEntries(RACES.map((entry) => ({ ...entry })).reverse());
+  assert.deepEqual(ids(texts.entries), ids(RACES));
+  const before = texts.entries;
+  updateEntries(texts, [
     race('undated', '2030-02-15', { goal: 'Now started' }),
     race('middle', '2030-02-01', { info: 'Cancelled' }),
     race('new', '2030-01-15')
   ]);
-  assert.deepEqual(ids(merged), ['late', 'undated', 'middle', 'new', 'early']);
-  assert.deepEqual((await findEntries(merged, { regex: /practice|now started/i })).ids, ['undated']);
-  assert.deepEqual(ids(mergeEntries(RACES, [])), ids(RACES));
+  assert.deepEqual(ids(texts.entries), ['late', 'undated', 'middle', 'new', 'early']);
+  assert.deepEqual((await findEntries(texts.entries, { regex: /practice|now started/i })).ids, ['undated']);
+  // A search under way goes on with the list it had
+  assert.deepEqual(ids(before), ids(RACES));
+
+  // The new one is known from then on, and no longer multiworld once its games are gone
+  updateEntries(texts, [race('new', '2030-04-01', { games: ['star'] })]);
+  assert.deepEqual(ids(texts.entries), ['new', 'late', 'undated', 'middle', 'early']);
+  assert.deepEqual((await findEntries(texts.entries, { regex: /nothing/, categories: ['star'] })).ids, ['new', 'early']);
+  updateEntries(texts, [race('new', '2030-04-01')]);
+  assert.deepEqual((await findEntries(texts.entries, { regex: /nothing/, categories: ['star'] })).ids, ['early']);
+  updateEntries(texts, []);
+  assert.equal(texts.entries.length, 5);
 });

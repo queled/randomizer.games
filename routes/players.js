@@ -1,5 +1,5 @@
 const express = require('express');
-const { setImmediate: nextTurn } = require('node:timers/promises');
+const { setTimeout: sleep } = require('node:timers/promises');
 const { whenConnected } = require('../config/database');
 const router = express.Router();
 const { Player, Tournament, Race, Game, Match } = require('../models');
@@ -14,8 +14,10 @@ const { readyJson, sendReadyJson } = require('../helpers/ready-json');
 const { staleCache } = require('../helpers/stale-cache');
 
 const PLAYERS_CACHE_TTL = 5 * 60 * 1000;
-// Documents read in one go: the site answers other visitors in between
+// Documents read in one go, and the pause between two long steps (ms): the site answers
+// other visitors in between
 const READ_BATCH = 1000;
+const PAUSE = 10;
 const playersCache = {
   data: new Map(),
   expires: new Map()
@@ -388,12 +390,12 @@ router.get('/compare', async (req, res, next) => {
 // (helpers/players-list.js), ready to send, and what the search looks for players in
 const playersList = staleCache('the players list', async () => {
   const data = await readPlayersData();
-  // Each step takes a few tenths of a second: other requests are answered in between
-  await nextTurn();
+  await sleep(PAUSE);
   const list = aggregatePlayers(data);
-  await nextTurn();
-  const cards = await readyJson(playerCards(list));
-  return { ...list, cards, searchEntries: playerSearchEntries(data, list.players) };
+  await sleep(PAUSE);
+  const searchEntries = playerSearchEntries(data, list.players);
+  await sleep(PAUSE);
+  return { ...list, searchEntries, cards: await readyJson(playerCards(list)) };
 }, PLAYERS_CACHE_TTL);
 const playersListWithTournaments = staleCache('the players list with tournaments', async () => (
   aggregatePlayers({ ...await readPlayersData(), includeTournaments: true })

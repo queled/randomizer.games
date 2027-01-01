@@ -24,7 +24,7 @@ function staleCache(name, compute, ttl) {
   }
 
   function refreshBehind() {
-    refresh().catch((error) => console.warn(`Refresh of ${name} failed:`, error?.message || error));
+    return refresh().catch((error) => console.warn(`Refresh of ${name} failed:`, error?.message || error));
   }
 
   /** The value when it is computed already, else null: for what must not wait for it. */
@@ -47,13 +47,14 @@ function staleCache(name, compute, ttl) {
   }
 
   /**
-   * Computed now, then again every `ttl` in production, whether someone asks for it or
-   * not: a computation slows the whole site down, and the first visit after a quiet time
-   * used to set it off, then to wait for it.
+   * Computed now, then in production each time it gets old, whether someone asks for it
+   * or not: a computation slows the whole site down, and the first visit after a quiet
+   * time used to set it off, then to wait for it. Counted from the end of the last one,
+   * so that the values started together do not stay in step.
    */
-  function keepReady() {
-    refreshBehind();
-    if (process.env.NODE_ENV === 'production') setInterval(refreshBehind, ttl).unref();
+  async function keepReady() {
+    await refreshBehind();
+    if (process.env.NODE_ENV === 'production') setTimeout(keepReady, ttl).unref();
   }
 
   return { get, peek, invalidate, keepReady };

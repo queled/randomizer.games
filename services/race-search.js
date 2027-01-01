@@ -41,16 +41,30 @@ function raceEntry(race) {
 
 const latestFirst = (entries) => entries.sort((a, b) => b.time - a.time);
 
-/** The entries with the changed ones in place of their old version, latest race first. */
-function mergeEntries(entries, changed) {
-  const byId = new Map(changed.map((entry) => [entry.id, entry]));
-  const merged = entries.map((entry) => {
-    const update = byId.get(entry.id);
-    if (!update) return entry;
-    byId.delete(entry.id);
-    return update;
-  });
-  return latestFirst(merged.concat([...byId.values()]));
+/** What the searches use: every entry, latest race first, and by id to find a changed one. */
+function indexEntries(entries) {
+  return { entries: latestFirst(entries), byId: new Map(entries.map((entry) => [entry.id, entry])) };
+}
+
+/**
+ * Puts the changed and the new races in, without going through all the others: the first
+ * search of each minute waits for it. They are sorted again only when a date has changed.
+ */
+function updateEntries(texts, changed) {
+  // A copy: the searches under way go on with their list
+  const entries = [...texts.entries];
+  let inOrder = true;
+  for (const entry of changed) {
+    const known = texts.byId.get(entry.id);
+    if (known?.time !== entry.time) inOrder = false;
+    if (known) {
+      Object.assign(known, entry);
+    } else {
+      entries.push(entry);
+      texts.byId.set(entry.id, entry);
+    }
+  }
+  texts.entries = inOrder ? entries : latestFirst(entries);
 }
 
 /**
@@ -85,7 +99,7 @@ async function readEntries(filter) {
 
 const raceTexts = staleCache('the race texts', async () => {
   const readAt = Date.now();
-  return { entries: latestFirst(await readEntries({})), readAt };
+  return { ...indexEntries(await readEntries({})), readAt };
 }, RELOAD_EVERY);
 
 async function currentEntries() {
@@ -95,8 +109,7 @@ async function currentEntries() {
     // Set first: searches made meanwhile do not read the same races
     texts.readAt = Date.now();
     try {
-      const changed = await readEntries({ updatedAt: { $gte: new Date(readAt - REFRESH_MARGIN) } });
-      texts.entries = mergeEntries(texts.entries, changed);
+      updateEntries(texts, await readEntries({ updatedAt: { $gte: new Date(readAt - REFRESH_MARGIN) } }));
     } catch (error) {
       texts.readAt = readAt;
       throw error;
@@ -118,4 +131,4 @@ async function searchRaces(search) {
 // reads them
 if (process.env.NODE_ENV === 'production') whenConnected(() => setTimeout(raceTexts.keepReady, 10000));
 
-module.exports = { searchRaces, raceEntry, mergeEntries, findEntries };
+module.exports = { searchRaces, raceEntry, indexEntries, updateEntries, findEntries };

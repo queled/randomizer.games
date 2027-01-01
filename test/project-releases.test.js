@@ -29,6 +29,10 @@ test('versions are read from tags of every shape, with the game they belong to',
   assert.deepEqual(read('release/v1.6'), ['v1.6', '1.6.0', '']);
   assert.deepEqual(read('0.5.3-Beta'), ['0.5.3-Beta', '0.5.3', '']);
   assert.deepEqual(read('v0.4.0-alpha5'), ['v0.4.0-alpha5', '0.4.0', '']);
+  assert.deepEqual(read('v0.4.0-rc.2-hotfix1'), ['v0.4.0-rc.2-hotfix1', '0.4.0', '']);
+  // What separates the version from the rest of the title is not part of it
+  assert.deepEqual(read('v0.6.0 beta (Windows)'), ['v0.6.0 beta', '0.6.0', '']);
+  assert.deepEqual(read('0.1.0-alpha - First Release'), ['0.1.0-alpha', '0.1.0', '']);
   assert.deepEqual(read('v2'), ['v2', '2.0.0', '']);
   assert.equal(versionOf('Nightly-1a7419'), null);
   assert.equal(versionOf('first-release'), null);
@@ -78,4 +82,15 @@ test('GameBanana is asked again when it answers an empty page', async t => {
   const read = await READERS.gamebanana({ key: 'gamebanana.com/mods/1', name: '1' });
   assert.equal(read.name, 'Moon Mod');
   assert.deepEqual(read.releases.map(r => r.tag), ['1.5']);
+});
+
+test('the text of a mod is kept without its tags', async t => {
+  const answers = [
+    { _sName: 'Moon Mod', _sVersion: '1.5', _tsDateAdded: 1890000000, _sText: '<p>Moon &amp; <b class="x">Sun</b></p>&lt;Star&gt;' },
+    { _aRecords: [{ _sVersion: '1.5', _sName: 'Update', _tsDateAdded: 1900000000, _sText: 'One<br>Two', _aChangeLog: [{ cat: 'Addition', text: 'Three' }] }] }
+  ];
+  t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify(answers.shift())));
+  const read = await READERS.gamebanana({ key: 'gamebanana.com/mods/1', name: '1' });
+  assert.equal(read.description, 'Moon & Sun\n<Star>');
+  assert.deepEqual(read.releases.map(r => [r.tag, r.notes]), [['1.5', 'One\nTwo\n- Addition: Three']]);
 });

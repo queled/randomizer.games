@@ -9,6 +9,8 @@
  * moved; the API (60 requests an hour without a token) then gives the real dates.
  */
 
+const { removeTags } = require('../helpers/remove-tags');
+
 const USER_AGENT = 'randomizer-games-releases';
 const NOTES_MAX = 3000;
 // Releases kept with their notes; the older ones only serve to compare versions
@@ -59,7 +61,7 @@ function gameProjects(game) {
 
 // ==================== Versions ====================
 
-const VERSION_RE = /(?<![\d.])((?<![a-z])v)?(\d+)\.(\d+)(?:\.(\d+))?(?:\.\d+)*[a-z]?(?:[-_ .]?(?:alpha|beta|rc|pre|dev|hotfix|patch)[-_ .]?\d*)*(?![a-z])/i;
+const VERSION_RE = /(?<![\d.])((?<![a-z])v)?(\d+)\.(\d+)(?:\.(\d+))?(?:\.\d+)*[a-z]?(?:[-_ .]?(?:alpha|beta|rc|pre|dev|hotfix|patch)(?:[-_ .]?\d+)?)*(?![a-z])/i;
 const WHOLE_NUMBER_RE = /^(?:v|version|release)?[ ._-]*(\d{1,3})$/i;
 const PRERELEASE_RE = /(?:^|[^a-z])(?:alpha|beta|rc|pre|prerelease|dev|nightly|test)(?=$|[^a-z])/i;
 // Tags that move along or save a state: no version to show
@@ -177,7 +179,7 @@ function feedSignature(xml) {
     .join('|');
 }
 
-const plainText = html => decodeEntities(String(html || '').replace(/<br\s*\/?>|<\/(?:p|li|div|h\d)>/gi, '\n').replace(/<[^>]+>/g, '')).replace(/\n{3,}/g, '\n\n').trim();
+const plainText = html => decodeEntities(removeTags(String(html || '').replace(/<br\s*\/?>|<\/(?:p|li|div|h\d)>/gi, '\n'))).replace(/\n{3,}/g, '\n\n').trim();
 
 const newestFirst = releases => releases
   .filter(release => release.publishedAt)

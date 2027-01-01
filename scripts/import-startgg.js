@@ -19,6 +19,7 @@ const connectDB = require('../config/database');
 const StartGGAPI = require('../services/startgg');
 const findGameForTournament = require('../helpers/find-game-for-tournament');
 const { findProbableDuplicate, startggExclusion } = require('../helpers/tournament-duplicates');
+const { bracketFilter } = require('../helpers/midos-qualifiers');
 
 function parseStartGGSlug(input) {
   if (!input) return null;
@@ -224,7 +225,10 @@ async function main() {
 
       // Upsert tournament
       const tournament = await Tournament.findOneAndUpdate(
-        { startggId: event.id },
+        // The tournament of its qualifiers when they came first
+        await bracketFilter(Tournament, {
+          startggId: event.id, name: tournamentPayload.name, gameId: matchForGame?.gameSlug, startDate: tournamentPayload.startDate
+        }),
         { $set: tournamentPayload, $currentDate: { updatedAt: true } },
         { upsert: true, returnDocument: 'after' }
       );

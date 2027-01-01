@@ -341,6 +341,33 @@ const tournamentSchema = new mongoose.Schema({
       game: Number
     }]
   },
+  // Qualifiers played before the bracket is drawn, with their official standings
+  // (sync-midos-qualifiers.js); their races are attached to the tournament
+  qualifiers: {
+    // Mido's House event, "<series>/<event>"
+    event: String,
+    // Page of the standings
+    url: String,
+    // First and last race, and how many there are
+    startAt: Date,
+    endAt: Date,
+    total: Number,
+    // Races to finish to be eligible
+    minFinished: Number,
+    // Last rank going to each tournament, best one first
+    cuts: [{ _id: false, rank: Number, name: String }],
+    standings: [{
+      _id: false,
+      rank: Number,
+      name: String,
+      // racetime.gg account
+      userId: String,
+      midosUserId: String,
+      entered: Number,
+      finished: Number,
+      points: Number
+    }]
+  },
   // Slug of the tournament's SpeedGaming schedule, for an event the speedgaming.org events
   // page does not pair with its bracket (sync-speedgaming.js)
   speedgamingEvent: String,

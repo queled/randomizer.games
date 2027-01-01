@@ -66,7 +66,9 @@ function getTournamentStatus(tournament) {
   };
 
   const now = Date.now();
-  const start = parseDate(tournament && tournament.startDate);
+  // Under way from its qualifiers on, though start.gg dates it from its bracket
+  const starts = [parseDate(tournament && tournament.startDate), parseDate(tournament && tournament.qualifiers && tournament.qualifiers.startAt)].filter(Boolean);
+  const start = starts.length ? Math.min(...starts) : null;
   // Challonge sets no end before the organizer closes the bracket: its last race or reported score stands in
   const end = parseDate(tournament && tournament.endDate) || parseDate(tournament && tournament.lastActivityAt);
   const state = String((tournament && tournament.state) || '').toLowerCase();

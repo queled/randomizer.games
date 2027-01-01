@@ -85,11 +85,21 @@ function eventLinks(html, siteKey) {
   });
 }
 
+// HTML of an event's page, or of one of its tabs ('teams', 'races')
+async function getEventPage(series, event, tab = '', siteKey) {
+  return String(await getPage(`/event/${encodeURIComponent(series)}/${encodeURIComponent(event)}${tab ? `/${tab}` : ''}`, siteKey));
+}
+
+// HTML of a player's public profile
+async function getUserPage(userId, siteKey) {
+  return String(await getPage(`/user/${encodeURIComponent(userId)}`, siteKey));
+}
+
 /**
  * Challonge brackets the event page links ("challonge.com/<slug>", subdomain kept)
  */
 async function getEventBracketLinks(series, event, siteKey) {
-  const html = String(await getPage(`/event/${encodeURIComponent(series)}/${encodeURIComponent(event)}`, siteKey));
+  const html = await getEventPage(series, event, '', siteKey);
   const links = new Set();
   for (const m of html.matchAll(/href="https?:\/\/(?:www\.)?((?:[a-z0-9-]+\.)?challonge\.com)\/(?:[a-z]{2}(?:_[A-Z]{2})?\/)?([A-Za-z0-9_-]+)\/?"/g)) {
     if (m[1] !== 'assets.challonge.com') links.add(`${m[1].toLowerCase()}/${m[2]}`);
@@ -205,4 +215,4 @@ async function graphql(query, variables = {}, siteKey) {
   return data?.data;
 }
 
-module.exports = { SITES, siteOf, eventUrl, getEventBracketLinks, listCurrentEvents, listArchivedEvents, listGames, getEventRaces, parseRaceRow, graphql };
+module.exports = { SITES, siteOf, eventUrl, getEventPage, getUserPage, getEventBracketLinks, listCurrentEvents, listArchivedEvents, listGames, getEventRaces, parseRaceRow, graphql };

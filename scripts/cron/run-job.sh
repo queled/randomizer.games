@@ -45,6 +45,8 @@ run_tournaments_update() {
 run_schedule_sites() {
   local status=0
   timeout 3m node scripts/sync-speedgaming.js || status=$?
+  # Crée les tournois dont sync-schedule-sites.js lit ensuite le planning
+  timeout 4m node scripts/sync-midos-qualifiers.js || status=$?
   timeout 8m node scripts/sync-schedule-sites.js || status=$?
   timeout 5m node scripts/sync-midos-league.js --current || status=$?
   timeout 5m node scripts/sync-midos-events.js --active || status=$?

@@ -239,6 +239,7 @@ router.get('/:id/stats', async (req, res, next) => {
     
     // Get recent tournaments  
     const recentTournaments = await Tournament.find(tournamentQuery)
+      .select('-qualifiers.standings')
       .sort({ startDate: -1 })
       .limit(10);
 
@@ -251,7 +252,7 @@ router.get('/:id/stats', async (req, res, next) => {
     })
       .sort({ startDate: -1 })
       .limit(30)
-      .select('name startDate endDate lastActivityAt state status midosHouse.schedule speedgamingSchedule.startAt');
+      .select('name startDate endDate lastActivityAt state status midosHouse.schedule speedgamingSchedule.startAt qualifiers.startAt');
 
     res.json({
       gameId,

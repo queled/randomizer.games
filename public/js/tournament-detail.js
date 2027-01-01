@@ -187,7 +187,10 @@ async function loadTournamentDetails(tournamentId) {
     displayTournamentInfo(currentTournament);
     displayRestreams(currentTournament);
     displayAsyncSeries(currentTournament);
+    displayQualifierStandings(currentTournament);
     displayParticipants(currentTournament.participants || []); // Display without match history first
+    // Bracket not drawn yet: the qualifiers are all there is to see
+    if (awaitsBracket(currentTournament) && currentTab() === 'bracket') selectTab('qualifications');
     
     // Load matches if available
     loadMatches(tournamentId);
@@ -369,12 +372,15 @@ function displayRestreams(tournament) {
     const tbd = i18n.t('tournamentDetail.tbd') || 'TBD';
     // A tie-break room can gather more than two players
     const players = names.some(Boolean) ? names : (r.entrants || []).map(n => n || '');
-    const shownPlayers = [players[0], players[1], ...players.slice(2)].map(n => sanitizeDisplayName(n || '') || tbd);
+    // A qualifier is open to everyone: named by its round
+    const openRace = !players.some(Boolean) && qualifierNumber(r.round);
+    const shownPlayers = openRace ? [qualifierLabel(r.round)]
+      : [players[0], players[1], ...players.slice(2)].map(n => sanitizeDisplayName(n || '') || tbd);
     const vs = ' <span style="color: #6b7280; font-weight: normal;">vs</span> ';
     const link = r.target ? ` role="link" tabindex="0" data-restream-match="${escHtml(String(r.target))}"` : '';
     return `<div${link} style="background-color: #1f2937; padding: 1rem; border-radius: 0.5rem; margin-bottom: 0.75rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;${r.target ? ' cursor: pointer;' : ''}">
       <div style="min-width: 0;">
-        <div style="font-size: 0.875rem; color: #9ca3af; margin-bottom: 0.35rem;">${escHtml(formatDateTime(r.startAt))}${r.round ? ` • ${escHtml(r.round)}` : ''}</div>
+        <div style="font-size: 0.875rem; color: #9ca3af; margin-bottom: 0.35rem;">${escHtml(formatDateTime(r.startAt))}${r.round && !openRace ? ` • ${escHtml(r.round)}` : ''}</div>
         <div style="color: white; font-weight: 600;">${shownPlayers.map(escHtml).join(vs)}</div>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">${r.restreams.filter(inLanguage).map(restreamLinkHtml).join('')}</div>
@@ -413,6 +419,14 @@ function displayRestreams(tournament) {
     card.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === card) open(); });
   });
 }
+
+// "Qualifier 3", as Mido's House and racetime.gg label the race → '3'
+function qualifierNumber(label) {
+  const match = /\bqualif\w*\s+(?:race\s+)?#?(\d{1,3})\b/i.exec(String(label || '').split('\n')[0]);
+  return match ? match[1] : null;
+}
+
+const qualifierLabel = label => `🎯 ${i18n.t('tournamentDetail.calendarQualifier', {}, 'Qualifier')} ${qualifierNumber(label) || ''}`.trim();
 
 // Calendar tab: the races of the tournament by day, played (racetime.gg) and scheduled (Mido's House),
 // each one leading to its match. Shown month by month, in the visitor's time zone.
@@ -505,12 +519,14 @@ function buildCalendarEvents(tournament) {
     }
     const sameRace = m && events.some(e => e.target === matchKey(m) && Math.abs(new Date(e.at) - new Date(r.startAt)) < 3 * 3600 * 1000);
     if (sameRace) return;
+    const openQualifier = !m && !(r.entrants || []).length && qualifierNumber(r.round);
     events.push({
       at: r.startAt,
       players: m ? [m.player1Name, m.player2Name] : (r.entrants || []),
-      round: r.round || (m && roundLabel.get(m)) || null,
+      round: openQualifier ? null : r.round || (m && roundLabel.get(m)) || null,
+      number: openQualifier || null,
       game: r.game || null,
-      kind: 'match',
+      kind: openQualifier ? 'qualifier' : 'match',
       scheduled: true,
       target: m ? matchKey(m) : null,
       url: m ? null : sanitizeExternalUrl(r.roomUrl),
@@ -554,6 +570,7 @@ function buildCalendarEvents(tournament) {
       round: race.tiebreak
         ? [t('tiebreak', 'Tie-break'), race.tournamentPool ? `${t('group', 'Group')} ${race.tournamentPool}` : ''].filter(Boolean).join(' • ')
         : (qualifier ? t('qualifications', 'Qualifications') : (race.tournamentPhase ? translatePhaseName(race.tournamentPhase) : null)),
+      number: qualifier ? qualifierNumber(race.info) : null,
       live: ['open', 'invitational', 'in_progress'].includes(race.status),
       kind: race.tiebreak ? 'tiebreak' : (qualifier ? 'qualifier' : null),
       target: race.tiebreak ? 'tiebreak-' + race._id : null,
@@ -638,7 +655,7 @@ function displayCalendar(tournament) {
     const names = e.players.length ? e.players.map(n => sanitizeDisplayName(n || '') || tbd) : [];
     const who = names.length
       ? names.map(n => `<span class="calendar-event-name">${escHtml(n)}</span>`).join('<span class="calendar-vs">vs</span>')
-      : `<span class="calendar-event-name">${escHtml(e.kind === 'qualifier' ? `🎯 ${t('calendarQualifier', 'Qualifier')}` : (e.round || ''))}</span>`;
+      : `<span class="calendar-event-name">${escHtml(e.kind === 'qualifier' ? `🎯 ${t('calendarQualifier', 'Qualifier')}${e.number ? ` ${e.number}` : ''}` : (e.round || ''))}</span>`;
     const meta = [
       names.length || e.kind !== 'qualifier' ? null : e.round,
       e.count ? i18n.plural('tournamentDetail.calendarEntrants', e.count) : null,
@@ -881,14 +898,16 @@ function displayTournamentInfo(tournament) {
       // Make accessible: allow focusing the card
       try { participantsCard.tabIndex = 0; } catch (e) {}
 
+      // Before the draw, the players are those of the qualifiers
+      const participantsTab = awaitsBracket(tournament) ? 'qualifications' : 'participants';
       const openParticipants = () => {
-        try { selectTab('participants'); } catch (e) {}
+        try { selectTab(participantsTab); } catch (e) {}
       };
 
       const openAndScroll = () => {
         openParticipants();
         try {
-          const el = document.getElementById('tab-content-participants');
+          const el = document.getElementById(`tab-content-${participantsTab}`);
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } catch (e) {}
       };
@@ -1645,7 +1664,8 @@ function displayQualifications(races = []) {
   const container = document.getElementById('qualifications-list');
   
   const asyncShown = (currentTournament?.alttprAsyncs || []).some(s => s.qualifier && (s.seeds || []).length);
-  const noQualHtml = asyncShown ? '' : `<p style="color: #9ca3af;">${typeof i18n !== 'undefined' ? i18n.t('common.noResults') : 'No results'}</p>`;
+  displayQualifierStandings(currentTournament);
+  const noQualHtml = asyncShown || currentTournament?.qualifiers?.event ? '' : `<p style="color: #9ca3af;">${typeof i18n !== 'undefined' ? i18n.t('common.noResults') : 'No results'}</p>`;
   if (!races || !Array.isArray(races) || races.length === 0) {
     container.innerHTML = noQualHtml;
     return;
@@ -1684,6 +1704,76 @@ if (typeof window !== 'undefined' && window.addEventListener) {
   window.addEventListener('spoilerModeChanged', () => {
     try { displayQualifications(_lastQualificationRaces); } catch (e) { /* ignore */ }
   });
+}
+
+// Qualifiers under way, or over, with no match of the bracket yet
+function awaitsBracket(tournament) {
+  return Boolean(tournament?.qualifiers?.event) && !(tournament.matches || []).length;
+}
+
+// Official standings of the qualifiers (sync-midos-qualifiers.js), cut where each tournament begins
+function displayQualifierStandings(tournament) {
+  const container = document.getElementById('qualifier-standings');
+  const qualifiers = tournament && tournament.qualifiers;
+  if (!container || !qualifiers?.event) return;
+  const t = (key, fallback, params = {}) => i18n.t(`tournamentDetail.${key}`, params, fallback);
+  const standings = qualifiers.standings || [];
+
+  const played = (currentRaces || []).filter(r => r.tournamentPhase === 'Qualifications' && r.status === 'finished').length;
+  const now = Date.now();
+  const next = (tournament.midosHouse?.schedule || [])
+    .filter(r => !r.startggSetId && new Date(r.startAt).getTime() > now && new Date(r.startAt) <= new Date(qualifiers.endAt))
+    .sort((a, b) => new Date(a.startAt) - new Date(b.startAt))[0];
+  const facts = [
+    qualifiers.total ? t('qualifiersPlayed', '{played} of {total} races played', { played: Math.min(played, qualifiers.total), total: qualifiers.total }) : null,
+    next ? t('qualifierNext', 'Next: {date}', { date: formatDateTime(next.startAt) }) : null,
+    qualifiers.minFinished ? t('qualifierMinimum', '{n} finished races needed to qualify', { n: qualifiers.minFinished }) : null
+  ].filter(Boolean);
+
+  const spoilerFree = typeof window.isSpoilerModeEnabled === 'function' && window.isSpoilerModeEnabled();
+  let body;
+  if (!standings.length) {
+    body = `<p class="qualifier-standings-note">${escHtml(t('qualifierNoStandings', 'The standings will appear after the first race.'))}</p>`;
+  } else if (spoilerFree) {
+    body = `<p class="qualifier-standings-note">${escHtml(t('asyncResultsHidden', 'Results hidden in spoiler-free mode'))}</p>`;
+  } else {
+    const cuts = qualifiers.cuts || [];
+    const zoneOf = rank => cuts.findIndex(cut => rank <= cut.rank);
+    const zoneTitle = zone => (zone < 0 ? t('qualifierOut', 'Not qualified')
+      : `${cuts[zone].name} · ${zone ? cuts[zone - 1].rank + 1 : 1}–${cuts[zone].rank}`);
+    const points = value => Number(value).toLocaleString(calendarLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    let previous = null;
+    const rows = standings.map(s => {
+      const zone = zoneOf(s.rank);
+      const heading = cuts.length && zone !== previous
+        ? `<tr class="qualifier-zone${zone < 0 ? ' qualifier-zone-out' : ''}"><th colspan="4" scope="colgroup">${escHtml(zoneTitle(zone))}</th></tr>` : '';
+      previous = zone;
+      const name = escHtml(sanitizeDisplayName(s.name || ''));
+      const short = qualifiers.minFinished && s.finished < qualifiers.minFinished;
+      return `${heading}<tr${short ? ' class="qualifier-short"' : ''}>
+        <td class="qualifier-number">${escHtml(String(s.rank))}</td>
+        <td class="qualifier-player">${s.userId ? `<a href="/players/${encodeURIComponent(s.userId)}">${name}</a>` : name}</td>
+        <td class="qualifier-number">${escHtml(String(s.finished))}/${escHtml(String(s.entered))}</td>
+        <td class="qualifier-number">${escHtml(points(s.points))}</td>
+      </tr>`;
+    }).join('');
+    body = `<div class="qualifier-standings-scroll" tabindex="0" role="region" aria-label="${escHtml(t('qualifierStandings', 'Qualifier standings'))}"><table>
+      <thead><tr>
+        <th class="qualifier-number" scope="col">#</th>
+        <th scope="col">${escHtml(t('qualifierPlayer', 'Player'))}</th>
+        <th class="qualifier-number" scope="col">${escHtml(t('qualifierFinished', 'Finished'))}</th>
+        <th class="qualifier-number" scope="col">${escHtml(t('qualifierPoints', 'Points'))}</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+  }
+
+  const source = sanitizeExternalUrl(qualifiers.url);
+  container.innerHTML = `<h3>${escHtml(t('qualifierStandings', 'Qualifier standings'))}</h3>
+    <p class="qualifier-standings-note">${facts.map(escHtml).join(' · ')}</p>
+    ${body}
+    ${source ? `<p class="qualifier-standings-note"><a href="${escHtml(source)}" target="_blank" rel="noopener noreferrer">${escHtml(t('qualifierSource', "Official standings on Mido's House"))} →</a></p>` : ''}`;
+  container.style.display = 'block';
 }
 
 // Async series of the tournament on alttprasyncs.com: one link per series, and the

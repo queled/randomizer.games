@@ -27,6 +27,8 @@ const CASES = [
     endDate: daysFromNow(-90),
     midosHouse: { schedule: [{ startAt: daysFromNow(-100) }, { startAt: daysFromNow(2) }] }
   }, 'en cours'],
+  ['qualifiers begun, bracket later', { startDate: daysFromNow(3), qualifiers: { startAt: daysFromNow(-20) } }, 'en cours'],
+  ['qualifiers later', { startDate: daysFromNow(30), qualifiers: { startAt: daysFromNow(2) } }, 'à venir'],
   ['group stage underway, no start date', { state: 'group_stages_underway' }, 'en cours'],
   ['pending, no start date', { state: 'pending' }, 'à venir'],
   ['invalid dates', { startDate: 'not a date', endDate: 'nope' }, 'à venir']

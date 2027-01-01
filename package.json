@@ -28,6 +28,8 @@
     "sync:midos-league:dry": "node scripts/sync-midos-league.js --dry-run",
     "sync:midos-events": "node scripts/sync-midos-events.js",
     "sync:midos-events:dry": "node scripts/sync-midos-events.js --dry-run --verbose",
+    "sync:midos-qualifiers": "node scripts/sync-midos-qualifiers.js",
+    "sync:midos-qualifiers:dry": "node scripts/sync-midos-qualifiers.js --dry-run",
     "sync:speedrace": "node scripts/sync-speedrace.js",
     "sync:speedrace:dry": "node scripts/sync-speedrace.js --dry-run",
     "sync:localhorst": "node scripts/sync-localhorst.js",

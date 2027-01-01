@@ -4456,6 +4456,88 @@ a.match-player-name.match-winner:hover {
     border-left-color: #a855f7;
 }
 
+.qualifier-standings {
+    background-color: #1f2937;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.qualifier-standings h3 {
+    font-size: 1.1rem;
+    color: #e5e7eb;
+    margin-bottom: 0.25rem;
+}
+
+.qualifier-standings a {
+    color: #93c5fd;
+    text-decoration: none;
+}
+
+.qualifier-standings a:hover {
+    text-decoration: underline;
+}
+
+.qualifier-standings-note {
+    font-size: 0.875rem;
+    color: #9ca3af;
+    margin: 0.5rem 0;
+}
+
+.qualifier-standings-scroll {
+    max-height: 36rem;
+    overflow: auto;
+}
+
+.qualifier-standings table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    color: #e5e7eb;
+}
+
+.qualifier-standings th,
+.qualifier-standings td {
+    padding: 0.35rem 0.5rem;
+    text-align: left;
+}
+
+.qualifier-standings thead th {
+    position: sticky;
+    top: 0;
+    background-color: #1f2937;
+    color: #9ca3af;
+    font-weight: 600;
+}
+
+.qualifier-standings tbody tr + tr td {
+    border-top: 1px solid #374151;
+}
+
+.qualifier-standings .qualifier-number {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.qualifier-standings .qualifier-player {
+    width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.qualifier-zone th {
+    color: #fbbf24;
+    background-color: #111827;
+}
+
+.qualifier-zone-out th {
+    color: #9ca3af;
+}
+
+.qualifier-short td {
+    color: #9ca3af;
+}
+
 .calendar-event-tiebreak {
     border-left-color: #f97316;
 }

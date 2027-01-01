@@ -41,6 +41,7 @@ const sanitizeHtml = require('sanitize-html');
 const { saveGroupedChallongeBracket } = require('../services/challonge-bracket-groups');
 const { fillMissingFinalRanks } = require('../helpers/bracket-ranks');
 const scheduleSites = require('../services/schedule-sites');
+const { bracketFilter } = require('../helpers/midos-qualifiers');
 
 // ─── Configuration ───────────────────────────────────────────────────────────
 
@@ -773,9 +774,11 @@ async function importStartGGTournament(api, tournamentPreview, { game = null, di
       tournamentPayload.gameSlug = matchForGame.gameSlug;
     }
 
-    // Upsert
+    // Upsert, on the tournament of its qualifiers when they came first
     await Tournament.findOneAndUpdate(
-      { startggId: event.id },
+      await bracketFilter(Tournament, {
+        startggId: event.id, name: tournamentPayload.name, gameId: matchForGame?.gameSlug, startDate: tournamentPayload.startDate
+      }),
       { $set: tournamentPayload, $currentDate: { updatedAt: true } },
       { upsert: true, returnDocument: 'after' }
     );

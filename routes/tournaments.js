@@ -121,6 +121,7 @@ router.get('/', async (req, res, next) => {
     // (MongoDB would put it last in a descending sort).
     const findSorted = (filter, sort, skip, take) => {
       let q = Tournament.find({ $and: [query, filter] })
+        .select('-qualifiers.standings')
         .populate('game', 'id name official randomizer')
         .sort(sort);
       if (skip) q = q.skip(skip);

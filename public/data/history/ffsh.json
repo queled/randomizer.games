@@ -1,9 +1,23 @@
 {
   "intro": {
-    "fr": "Flipwitch Forbidden Sex Hex se joue en multiworld avec MultiworldGG.",
-    "en": "Flipwitch Forbidden Sex Hex can be played in a multiworld with MultiworldGG."
+    "fr": "Flipwitch Forbidden Sex Hex se joue en multiworld, avec un APWorld communautaire pour Archipelago ou avec MultiworldGG.",
+    "en": "Flipwitch Forbidden Sex Hex can be played in a multiworld, with a community APWorld for Archipelago or with MultiworldGG."
   },
   "events": [
+    {
+      "date": {
+        "fr": "Octobre 2024",
+        "en": "October 2024"
+      },
+      "title": {
+        "fr": "Un APWorld communautaire",
+        "en": "A community APWorld"
+      },
+      "text": {
+        "fr": "Witchybun publie la première version, 0.1.0 (préversion), de FlipwitchAPClient, un APWorld communautaire distribué hors de l'installation officielle d'Archipelago. La version 2.0.0, le 25 décembre 2026, fait des blocs de miel et des échelles des objets à trouver.",
+        "en": "Witchybun releases the first version, 0.1.0 (pre-release), of FlipwitchAPClient, a community APWorld distributed outside the official Archipelago install. Version 2.0.0, on December 25, 2026, turns honey blocks and ladders into items to find."
+      }
+    },
     {
       "date": {
         "fr": "Septembre 2025",
@@ -27,6 +41,14 @@
     {
       "label": "GitHub — MultiworldGG, worlds/flipwitch",
       "url": "https://github.com/MultiworldGG/MultiworldGG/tree/main/worlds/flipwitch"
+    },
+    {
+      "label": "GitHub — Witchybun/FlipwitchAPClient",
+      "url": "https://github.com/Witchybun/FlipwitchAPClient"
+    },
+    {
+      "label": "GitHub — Witchybun/FlipwitchAPClient (releases)",
+      "url": "https://github.com/Witchybun/FlipwitchAPClient/releases"
     }
   ]
 }

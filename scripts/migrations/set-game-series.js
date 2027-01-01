@@ -132,7 +132,7 @@ const SERIES = {
   'Sonic the Hedgehog': 'sg sth skc s3k sonicadvance2 sa2 sadx sonicbattle scd soniccolors sdc sonicfrontiers sonicgenerations sh sonicmania srcw sonicriders srb2 sonicrush sth1991 sth2006 sthms su tmosth',
   'Soul Blazer / Illusion of Gaia / Terranigma': 'sb iog terranigma',
   'SpongeBob SquarePants': 'ssbfbb tssm',
-  'Spyro': 'std s2rr syotd spyro3 saht tlosdotd',
+  'Spyro': 'std s2rr syotd saht tlosdotd',
   'Star Fox': 'sf1 sf64 sfa',
   'Star Wars': 'swe1r swjkja swjfo swdf swkotor legosw3 lswtcs',
   'SteamWorld': 'sd swd2',

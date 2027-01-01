@@ -1,7 +1,7 @@
 {
   "intro": {
-    "fr": "Spyro: Year of the Dragon a un randomiser depuis 2023.",
-    "en": "Spyro: Year of the Dragon has had a randomiser since 2023."
+    "fr": "Spyro: Year of the Dragon a un randomiser depuis 2023, et se joue aussi en multiworld Archipelago depuis 2025.",
+    "en": "Spyro: Year of the Dragon has had a randomiser since 2023, and can also be played in an Archipelago multiworld since 2025."
   },
   "events": [
     {
@@ -28,6 +28,20 @@
         "fr": "Le 19 janvier 2023, hwd405 annonce sur Twitter la version 1.1.0 du Spyro 3 Randomiser : nouveaux emplacements pour les œufs, exigences randomisées, couleurs des portails, des textes, des voleurs, de Spyro et Sparx, niveaux de fin de partie mélangés.",
         "en": "On January 19, 2023, hwd405 announces Spyro 3 Randomiser 1.1.0 on Twitter: new egg locations, randomized requirements, portal, text, thief, Spyro and Sparx colours, shuffled late-game levels."
       }
+    },
+    {
+      "date": {
+        "fr": "Août 2025",
+        "en": "August 2025"
+      },
+      "title": {
+        "fr": "Un monde Archipelago",
+        "en": "An Archipelago world"
+      },
+      "text": {
+        "fr": "Uroogla publie le 14 août 2025 la version 1.0.1 de S3AP, un monde Archipelago où chaque tâche accomplie envoie un objet. Il demande la version PS1 américaine, pas la Reignited Trilogy.",
+        "en": "Uroogla releases version 1.0.1 of S3AP on August 14, 2025, an Archipelago world where each completed task sends an item. It requires the US PS1 version, not the Reignited Trilogy."
+      }
     }
   ],
   "sources": [
@@ -42,6 +56,14 @@
     {
       "label": "rando-list — Spyro",
       "url": "https://github.com/video-game-randomizers/rando-list/blob/main/src/series/Spyro.yml"
+    },
+    {
+      "label": "Multiworld — Spyro 3",
+      "url": "https://multiworld.gg/games/Spyro%203/info/en"
+    },
+    {
+      "label": "GitHub — Uroogla/S3AP (releases)",
+      "url": "https://github.com/Uroogla/S3AP/releases"
     }
   ]
 }

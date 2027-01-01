@@ -70,6 +70,7 @@ const OVERRIDES = {
     'Quake 1': 'quake',
     'Metroid Fusion': 'mf',
     'Xenoblade X': 'xcx',
+    'Spyro 3': 'syotd',
     // Variant worlds, beside the base game's
     'The Legend of Zelda: A Link to the Past': false,
     'Super Metroid Map Rando': false,

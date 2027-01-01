@@ -17,8 +17,9 @@ const RELOAD_EVERY = 24 * 60 * 60 * 1000;
 // (helpers/multiworld-races.js)
 const REFRESH_EVERY = 60 * 1000;
 const REFRESH_MARGIN = 10 * 60 * 1000;
-// Races looked at in one go: other requests are answered in between
-const SLICE = 5000;
+// Races looked at in one go: other requests are answered in between. Not fewer, since the
+// search then waits for its turn again
+const SLICE = 40000;
 
 // What a result shows
 const RESULT_FIELDS = {

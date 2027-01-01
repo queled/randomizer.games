@@ -26,15 +26,15 @@ test('races are found in their name, goal, info or category, whatever the case, 
 });
 
 test('every race is looked at, other requests being answered in between', async () => {
-  const many = Array.from({ length: 50001 }, (_, i) => ({ ...RACES[1], id: String(i) }));
+  const many = Array.from({ length: 150001 }, (_, i) => ({ ...RACES[1], id: String(i) }));
   let turns = 0;
   let searching = true;
   const count = () => { turns += 1; if (searching) setImmediate(count); };
   setImmediate(count);
   const found = await findEntries(many, { regex: /practice/i });
   searching = false;
-  assert.equal(found.count, 50001);
-  assert.equal(found.ids.at(-1), '50000');
+  assert.equal(found.count, 150001);
+  assert.equal(found.ids.at(-1), '150000');
   assert.ok(turns >= 2);
 });
 

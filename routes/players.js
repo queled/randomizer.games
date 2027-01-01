@@ -14,10 +14,10 @@ const { readyJson, sendReadyJson } = require('../helpers/ready-json');
 const { staleCache } = require('../helpers/stale-cache');
 
 const PLAYERS_CACHE_TTL = 5 * 60 * 1000;
-// Documents read in one go, and the pause between two long steps (ms): the site answers
-// other visitors in between
+// Documents read in one go, and the pause after a long step (ms): time for the site to
+// answer a visitor
 const READ_BATCH = 1000;
-const PAUSE = 10;
+const PAUSE = 200;
 const playersCache = {
   data: new Map(),
   expires: new Map()

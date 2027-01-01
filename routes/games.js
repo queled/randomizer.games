@@ -1,4 +1,5 @@
 const express = require('express');
+const { setTimeout: sleep } = require('node:timers/promises');
 const { whenConnected } = require('../config/database');
 const router = express.Router();
 const { Game } = require('../models');
@@ -23,7 +24,10 @@ const racetimeLeaderboards = require('../services/racetime-leaderboards');
 // Max simultaneous count queries: leaves database connections free for visitors
 const STATS_QUERY_CONCURRENCY = 8;
 const TOURNAMENT_FACET_BATCH = 100;
+// Games made into Mongoose documents in one go, and the pause that follows (ms): without
+// it, a visitor would wait for the thousand others
 const GAMES_BATCH = 25;
+const PAUSE = 50;
 
 async function mapWithConcurrency(items, limit, fn) {
   const results = new Array(items.length);
@@ -52,11 +56,10 @@ function categoriesOf(categoryQuery) {
 
 async function computeGamesWithStats() {
   const { Tournament, Race } = require('../models');
-  // A few at a time: made into Mongoose documents all at once, they block the site for
-  // more than a second
   const games = [];
   for await (const game of Game.find().select('-latestReleases').sort({ name: 1 }).cursor({ batchSize: GAMES_BATCH })) {
     games.push(game.toJSON());
+    if (games.length % GAMES_BATCH === 0) await sleep(PAUSE);
   }
   const resolutionContext = buildCategoryResolutionContext(games);
 

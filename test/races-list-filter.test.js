@@ -5,7 +5,7 @@ const { buildRacesListFilter } = require('../helpers/races-list-filter');
 
 const TOURNAMENT_ID = '0123456789abcdef01234567';
 
-test('the tournament id is an ObjectId, as the aggregation does not cast it', () => {
+test('the tournament id becomes an ObjectId', () => {
   const { filter } = buildRacesListFilter({ tournamentId: TOURNAMENT_ID });
   assert.ok(filter.tournamentId instanceof mongoose.Types.ObjectId);
   assert.equal(String(filter.tournamentId), TOURNAMENT_ID);

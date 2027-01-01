@@ -9,6 +9,7 @@ const {
   buildGameRacesQuery
 } = require('../helpers/game-matching');
 const { buildRacesListFilter } = require('../helpers/races-list-filter');
+const { findRacesPage } = require('../helpers/races-page');
 
 // Get all races
 router.get('/', async (req, res, next) => {
@@ -35,28 +36,7 @@ router.get('/', async (req, res, next) => {
       }
     }
 
-    // Use aggregation to prioritize ongoing/open races
-    const races = await Race.aggregate([
-      { $match: query },
-      {
-        $addFields: {
-          // Add a priority field: 0 for ongoing/open, 1 for others
-          priority: {
-            $cond: {
-              if: { $in: ['$status', ['in_progress', 'open']] },
-              then: 0,
-              else: 1
-            }
-          }
-        }
-      },
-      { $sort: { priority: 1, startedAt: -1 } },
-      { $skip: (parseInt(page) - 1) * parseInt(limit) },
-      { $limit: parseInt(limit) },
-      { $project: { priority: 0 } } // Remove the priority field from output
-    ]);
-
-    const total = await Race.countDocuments(query);
+    const { races, total } = await findRacesPage(Race, query, { page: parseInt(page), limit: parseInt(limit) });
 
     res.json({
       races,

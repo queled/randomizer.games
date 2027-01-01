@@ -133,4 +133,28 @@ function aggregatePlayers({ playerDocs, raceCounts, tournamentParticipants, game
   return { players: list, total: list.length };
 }
 
-module.exports = { aggregatePlayers };
+/**
+ * The list as the players page needs it: what a card shows, latest racers first. The
+ * discriminator is only there to tell apart the accounts of one name.
+ */
+function playerCards({ players, total }) {
+  const nameKey = (player) => String(player.name || '').toLowerCase();
+  const playersOfName = new Map();
+  for (const player of players) playersOfName.set(nameKey(player), (playersOfName.get(nameKey(player)) || 0) + 1);
+
+  const time = (player) => new Date(player.lastRaceAt || 0).getTime();
+  const cards = [...players]
+    .sort((a, b) => time(b) - time(a) || String(a.name).localeCompare(String(b.name)))
+    // Undefined fields are left out of the JSON
+    .map((player) => ({
+      name: player.name,
+      discriminator: playersOfName.get(nameKey(player)) > 1 && player.discriminator ? player.discriminator : undefined,
+      userId: player.userId || undefined,
+      racesByGame: player.racesByGame.map(({ gameId, gameName, count }) => ({ gameId, gameName, count })),
+      totalRaces: player.totalRaces,
+      lastRaceAt: player.lastRaceAt || undefined
+    }));
+  return { players: cards, total };
+}
+
+module.exports = { aggregatePlayers, playerCards };

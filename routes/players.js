@@ -1,4 +1,5 @@
 const express = require('express');
+const { whenConnected } = require('../config/database');
 const router = express.Router();
 const { Player, Tournament, Race, Game, Match } = require('../models');
 const { buildCommonTournaments, racetimeRoomPath } = require('../helpers/compare-tournaments');
@@ -6,13 +7,14 @@ const { buildPlayerTournaments } = require('../helpers/player-tournaments');
 const { gameLabel, loadGameLabels } = require('../helpers/game-label');
 const { exactNameRegex, buildPlayerRacesFilter } = require('../helpers/player-races-filter');
 const { loadOwnNames, findPlayerByName, namesRacedWithoutAccount } = require('../helpers/player-identity');
-const { aggregatePlayers } = require('../helpers/players-list');
+const { aggregatePlayers, playerCards } = require('../helpers/players-list');
+const { readyJson, sendReadyJson } = require('../helpers/ready-json');
+const { staleCache } = require('../helpers/stale-cache');
 
 const PLAYERS_CACHE_TTL = 5 * 60 * 1000;
 const playersCache = {
   data: new Map(),
-  expires: new Map(),
-  inFlight: new Map()
+  expires: new Map()
 };
 
 // Normalize name for matching (lowercase, trim, remove accents)
@@ -385,37 +387,27 @@ router.get('/compare', async (req, res, next) => {
   }
 });
 
-// Get all players from tournaments with race counts per game
-// Players list from the cache, built once when several requests ask at the same time
-async function getPlayersList(includeTournaments) {
-  const cacheKey = includeTournaments ? 'players:with-tournaments' : 'players:summary';
+// Every player with their race counts per game, and the lighter list the players page asks
+// for (helpers/players-list.js), ready to send
+const playersList = staleCache('the players list', async () => {
+  const list = await buildPlayersResponse(false);
+  return { ...list, cards: await readyJson(playerCards(list)) };
+}, PLAYERS_CACHE_TTL);
+const playersListWithTournaments = staleCache('the players list with tournaments', () => buildPlayersResponse(true), PLAYERS_CACHE_TTL);
 
-  const cached = getPlayersCache(cacheKey);
-  if (cached) return cached;
+// Computed once MongoDB is connected, before the first visitor asks for it
+whenConnected(() => setTimeout(() => {
+  playersList.get().catch(err => console.warn('Warmup of the players list failed:', err?.message || err));
+}, 3000));
 
-  if (playersCache.inFlight.has(cacheKey)) {
-    return playersCache.inFlight.get(cacheKey);
-  }
-
-  const buildPromise = buildPlayersResponse(includeTournaments)
-    .then(result => {
-      setPlayersCache(cacheKey, result);
-      return result;
-    })
-    .finally(() => {
-      playersCache.inFlight.delete(cacheKey);
-    });
-
-  playersCache.inFlight.set(cacheKey, buildPromise);
-  return buildPromise;
-}
-
+// ?view=cards: only what a card shows, latest racers first
 router.get('/', async (req, res, next) => {
   try {
+    if (req.query.view === 'cards') return sendReadyJson(req, res, (await playersList.get()).cards);
     const includeTournaments = req.query.includeTournaments === '1' || req.query.includeTournaments === 'true';
     const filterName = (req.query.name || '').toString();
-    const result = await getPlayersList(includeTournaments);
-    res.json(filterName ? filterPlayersByName(result, filterName) : result);
+    const { players, total } = await (includeTournaments ? playersListWithTournaments : playersList).get();
+    res.json(filterPlayersByName({ players, total }, filterName));
   } catch (error) {
     next(error);
   }
@@ -424,8 +416,8 @@ router.get('/', async (req, res, next) => {
 // Number of players only, for the home page and About page counters (the list weighs megabytes)
 router.get('/count', async (req, res, next) => {
   try {
-    const result = await getPlayersList(false);
-    res.json({ total: result.total });
+    const { total } = await playersList.get();
+    res.json({ total });
   } catch (error) {
     next(error);
   }
@@ -629,5 +621,7 @@ router.get('/:id', async (req, res, next) => {
 });
 
 module.exports = router;
-module.exports.getPlayersList = getPlayersList;
+module.exports.getPlayersList = playersList.get;
+// The list when it is computed already, null before: a page must not wait for it
+module.exports.cachedPlayersList = playersList.peek;
 module.exports.buildGameDisplayMaps = buildGameDisplayMaps;

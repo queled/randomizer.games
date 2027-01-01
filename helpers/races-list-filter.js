@@ -5,8 +5,6 @@ const RACE_STATUSES = ['open', 'in_progress', 'finished'];
 /**
  * The filter of the races list (GET /api/runs) for its status, tournament and
  * racetime.gg room, or { error } when a value cannot be one.
- * The filter also goes to an aggregation, where Mongoose does not cast: the
- * tournament id must already be an ObjectId, or no race would match it.
  */
 function buildRacesListFilter({ status, tournamentId, url } = {}) {
   const filter = {};

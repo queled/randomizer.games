@@ -93,7 +93,7 @@ async function generateSitemaps() {
     getGamesWithStatsCached().then((result) => result.games.filter((game) => game.enabled !== false)),
     Tournament.find({}).select('_id updatedAt').sort({ updatedAt: -1 }).lean(),
     // The players list (racetime accounts deleted are out of it), with their counts
-    getPlayersList(false).then((result) => result.players),
+    getPlayersList().then((result) => result.players),
     // Most recent races only: older ones are reached through players and tournaments
     Race.find({}).select('_id updatedAt startedAt').sort({ startedAt: -1, updatedAt: -1 }).limit(1000).lean(),
     coverIds(),

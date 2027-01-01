@@ -2,13 +2,13 @@ const express = require('express');
 const { whenConnected } = require('../config/database');
 const router = express.Router();
 const { Game } = require('../models');
-const { coverIds, coverUrl, coverPublicUrl } = require('../helpers/game-covers');
+const { coverIds, coverUrl } = require('../helpers/game-covers');
+const { gameCover, gameEntry, gameCard } = require('../helpers/game-list');
 const { visibleResources } = require('../helpers/game-resources');
+const { readyJson, sendReadyJson } = require('../helpers/ready-json');
+const { staleCache } = require('../helpers/stale-cache');
 
-const GAMES_WITH_STATS_CACHE_TTL = 10 * 60 * 1000;
-let gamesWithStatsCache = null;
-let gamesWithStatsCacheExpiresAt = 0;
-let gamesWithStatsInFlight = null;
+const GAMES_CACHE_TTL = 10 * 60 * 1000;
 
 const {
   buildCategoryResolutionContext,
@@ -107,85 +107,51 @@ async function computeGamesWithStats() {
       : null;
 
     return {
-      ...game.toObject(),
+      ...game.toJSON(),
       totalRaces,
       totalTournaments,
       lastRaceAt
     };
   });
 
-  return { games: gamesWithStats };
+  return gamesWithStats;
 }
 
-function refreshGamesWithStats() {
-  if (!gamesWithStatsInFlight) {
-    gamesWithStatsInFlight = computeGamesWithStats()
-      .then((result) => {
-        gamesWithStatsCache = result;
-        gamesWithStatsCacheExpiresAt = Date.now() + GAMES_WITH_STATS_CACHE_TTL;
-        return result;
-      })
-      .finally(() => {
-        gamesWithStatsInFlight = null;
-      });
-  }
-  return gamesWithStatsInFlight;
-}
+// Every game with its counts, the ids of those that have a cover, and the two lighter
+// lists the pages ask for (helpers/game-list.js), ready to send
+const gamesCache = staleCache('the games list', async () => {
+  const [games, covers] = await Promise.all([computeGamesWithStats(), coverIds()]);
+  const [cards, names] = await Promise.all([
+    readyJson({ games: games.map(gameCard) }),
+    readyJson({ games: games.map((game) => gameEntry(game, covers)) })
+  ]);
+  return { games, covers, cards, names };
+}, GAMES_CACHE_TTL);
 
-async function getGamesWithStatsCached() {
-  if (gamesWithStatsCache) {
-    // Computing the stats takes several seconds: once expired, keep serving
-    // the previous result and refresh it in the background.
-    if (gamesWithStatsCacheExpiresAt <= Date.now()) {
-      refreshGamesWithStats().catch(err => {
-        console.warn('Refresh /api/games/with-stats failed:', err?.message || err);
-      });
-    }
-    return gamesWithStatsCache;
-  }
-
-  return refreshGamesWithStats();
-}
-
-// A game edit must show on the list right away, not after the TTL: recompute
-// now, and again if a computation started before the edit is still running.
-function invalidateGamesWithStats() {
-  if (gamesWithStatsInFlight) {
-    gamesWithStatsInFlight.finally(() => { gamesWithStatsCacheExpiresAt = 0; }).catch(() => {});
-  }
-  gamesWithStatsCacheExpiresAt = 0;
-  refreshGamesWithStats().catch(err => {
-    console.warn('Refresh /api/games/with-stats failed:', err?.message || err);
-  });
-}
-
-// Warmed once MongoDB is connected
+// Computed once MongoDB is connected, before the first visitor asks for it
 whenConnected(() => setTimeout(() => {
-  getGamesWithStatsCached().catch(err => {
-    console.warn('Warmup /api/games/with-stats failed:', err?.message || err);
-  });
+  gamesCache.get().catch(err => console.warn('Warmup of the games list failed:', err?.message || err));
 }, 1500));
 
-// Get all games
+// Get all games (?view=names: only what names them, and their cover)
 router.get('/', async (req, res, next) => {
   try {
-    const [games, covers] = await Promise.all([Game.find().select('-latestReleases').sort({ name: 1 }), coverIds()]);
+    const { games, covers, names } = await gamesCache.get();
+    if (req.query.view === 'names') return sendReadyJson(req, res, names);
     res.json({
-      games: games.map(game => {
-        const id = game.id.toLowerCase();
-        return { ...game.toJSON(), cover: covers.has(id) ? coverPublicUrl(id) : null };
-      })
+      games: games.map(({ totalRaces, totalTournaments, lastRaceAt, ...game }) => ({ ...game, cover: gameCover(game, covers) }))
     });
   } catch (error) {
     next(error);
   }
 });
 
-// Get all games with stats for sorting
+// Get all games with stats for sorting (?view=cards: only what a card shows)
 router.get('/with-stats', async (req, res, next) => {
   try {
-    const result = await getGamesWithStatsCached();
-    res.json(result);
+    const { games, cards } = await gamesCache.get();
+    if (req.query.view === 'cards') return sendReadyJson(req, res, cards);
+    res.json({ games });
   } catch (error) {
     next(error);
   }
@@ -480,13 +446,10 @@ router.get('/:id/categories', async (req, res, next) => {
 });
 
 module.exports = router;
-module.exports.invalidateGamesWithStats = invalidateGamesWithStats;
-module.exports.getGamesWithStatsCached = getGamesWithStatsCached;
-// The games and their counts when they are computed already, null before
-module.exports.cachedGamesWithStats = () => (gamesWithStatsCache ? gamesWithStatsCache.games : null);
-// The counts of one game when they are computed already (page metadata must not wait for them)
-module.exports.cachedGameStats = (id) => {
-  if (!gamesWithStatsCache) return null;
-  if (gamesWithStatsCacheExpiresAt <= Date.now()) getGamesWithStatsCached().catch(() => {});
-  return gamesWithStatsCache.games.find((game) => game.id === id) || null;
-};
+// A game edit must show on the lists right away, not after the TTL
+module.exports.invalidateGamesWithStats = gamesCache.invalidate;
+module.exports.getGamesWithStatsCached = gamesCache.get;
+// The games and their counts when they are computed already, null before: page metadata
+// must not wait for them
+module.exports.cachedGamesWithStats = () => gamesCache.peek()?.games || null;
+module.exports.cachedGameStats = (id) => gamesCache.peek()?.games.find((game) => game.id === id) || null;

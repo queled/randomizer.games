@@ -185,3 +185,12 @@ test('selectBestCandidate refuses weak or ambiguous candidates', () => {
   assert.equal(selectBestCandidate([occupied, free], { raceUrl: '/r' }).match, occupied.match);
   assert.equal(selectBestCandidate([occupied, { score: 460, match: {} }], { raceUrl: '/r', minGap: 0 }).score, 460);
 });
+
+test('a race played days after its match opened is not penalised while the match has no result', () => {
+  const race = { url: '/game/room-9', info: 'Alpha vs Bravo', startedAt: '2026-03-10T19:00:00Z', endedAt: '2026-03-10T21:00:00Z' };
+  const match = { player1Name: 'Alpha', player2Name: 'Bravo', round: 4, state: 'open', startedAt: '2026-03-01T20:00:00Z' };
+  assert.ok(scoreRaceAgainstMatch(race, match).score >= 300);
+  // Reported on the day it opened, or opened after the race: the distance counts
+  assert.ok(scoreRaceAgainstMatch(race, { ...match, state: 'complete', completedAt: match.startedAt }).score < 400);
+  assert.ok(scoreRaceAgainstMatch(race, { ...match, startedAt: '2026-03-19T20:00:00Z' }).score < 300);
+});

@@ -639,11 +639,14 @@ function scoreExtractedAgainstMatch(race, match, extracted, options = {}) {
       const matchMs = new Date(matchFinished).getTime();
       const raceMs = new Date(raceFinished).getTime();
       if (!Number.isNaN(matchMs) && !Number.isNaN(raceMs)) {
+        // A match without a result is only dated from its opening: played days later, its race is no less likely
+        const awaitingResult = !match?.completedAt && !isCompletedMatch(match) && raceMs >= matchMs;
         const delta = Math.abs(matchMs - raceMs) / 1000;
         if (delta <= 10) total += 120;
         else if (delta <= 60) total += 80;
         else if (delta <= 600) total += 40;
         else if (delta <= 86400) total += 200;
+        else if (awaitingResult) total += 0;
         else if (delta > 86400 && delta <= 3 * 86400) total -= 120;
         else if (delta > 3 * 86400 && delta <= 7 * 86400) total -= 260;
         else if (delta > 7 * 86400) total -= 420;

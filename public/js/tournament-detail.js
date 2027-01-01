@@ -1518,6 +1518,16 @@ function teamRaceWinner(race, members1, members2) {
   return null;
 }
 
+// Some organizers only pick the winner on Challonge, which then gives a 0-0: the games won in
+// the races instead, else 1-0
+function scoreUnreportedWins(matches, races) {
+  matches.forEach(m => {
+    if (!/^\s*0\s*-\s*0\s*$/.test(String(m.scoresCsv || ''))) return;
+    const score = seriesScoreFromRaces(m, findRacesForMatch(m, races)) || winnerOnlyScore(m);
+    if (score && !m.doubleForfeit) m.scoresCsv = score.join('-');
+  });
+}
+
 // Racetime dates over the bracket's: Challonge stamps a match when it opens and when its score is reported, often days apart from the races.
 // A series the organizer never validated ends once its races are all over, one player ahead and nothing played for a week
 // (mirrors settledSeries() in helpers/settled-series.js: keep both in sync).
@@ -1573,6 +1583,7 @@ async function loadMatches(tournamentId) {
       || String(currentTournament?.status || '').toLowerCase() === 'terminé';
     const allMatches = removeUnplayedBracketResets(data.matches || [], tournamentComplete);
     settleMatchesFromRaces(allMatches, races);
+    scoreUnreportedWins(allMatches, races);
 
     // Store for re-rendering on spoiler mode change
     currentMatches = allMatches;
@@ -3581,6 +3592,11 @@ function displayGroupStages(groupMatches, participants, races = []) {
   const finalists = new Set();
   (currentMatches || []).filter(m => m && (m.groupId === null || m.groupId === undefined)).forEach(m => {
     [m.player1Name, m.player2Name].forEach(n => { if (n) finalists.add(normalizeName(n)); });
+  });
+  // The final bracket may name a player otherwise than the groups
+  mergeBracketStages(participants || []).participants.forEach(p => {
+    const names = (p.stageNames || []).map(normalizeName);
+    if (names.some(n => finalists.has(n))) names.forEach(n => finalists.add(n));
   });
 
   // Create a grid container for all groups

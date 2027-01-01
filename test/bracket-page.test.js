@@ -58,3 +58,11 @@ test('bracket with byes: nothing moves while a match is undecided, or in a full 
   const full = [match('A', 'B', 'A'), match('C', 'D', 'C'), match('E', 'F', 'E'), match('G', 'H', 'G')];
   assert.equal(page.slotsFromProgression(full, [match('A', 'C', null), match('E', 'G', null)]), null);
 });
+
+test('a winner picked without a score: 1-0 instead of 0-0', () => {
+  const won = { ...match('Ann', 'Bea', 'Bea'), state: 'complete', scoresCsv: '0-0' };
+  const open = { ...match('Jo', 'Kim', null), state: 'open', scoresCsv: '0-0' };
+  const scored = { ...match('Gus', 'Hal', 'Gus'), state: 'complete', scoresCsv: '2-1' };
+  page.scoreUnreportedWins([won, open, scored], []);
+  assert.deepEqual([won, open, scored].map(m => m.scoresCsv), ['0-1', '0-0', '2-1']);
+});

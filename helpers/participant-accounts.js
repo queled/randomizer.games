@@ -316,6 +316,16 @@ function findPrefixedName(accounts, key) {
  * document), from its races linked to matches, then from the accounts the same names
  * raced with in other tournaments. Returns the participants changed.
  */
+/**
+ * Players of grouped Challonge brackets, where each one is listed once per bracket, sometimes
+ * under another name: one per racetime account, else per name. Null for any other tournament.
+ */
+function countGroupedPlayers(tournament) {
+  const participants = tournament?.participants || [];
+  if (!(tournament?.challongeBrackets?.length > 1) || !participants.length || participants.some((p) => p.team)) return null;
+  return new Set(participants.map((p) => p.racetimeUserId || `name:${normalizeName(p.displayName || p.name) || p.challongeId}`)).size;
+}
+
 async function syncParticipantAccounts({ tournament, Race, knownAccounts = null, dryRun = false }) {
   if (!Array.isArray(tournament?.participants) || !tournament.participants.length) return [];
 
@@ -424,8 +434,12 @@ async function syncParticipantAccounts({ tournament, Race, knownAccounts = null,
     participant.racetimeName = userName;
   }
 
-  if (changed.length && !dryRun) {
-    tournament.markModified('participants');
+  const players = countGroupedPlayers(tournament);
+  const recounted = players != null && players !== tournament.participantsCount;
+  if (recounted) tournament.participantsCount = players;
+
+  if ((changed.length || recounted) && !dryRun) {
+    if (changed.length) tournament.markModified('participants');
     await tournament.save();
   }
   return changed;
@@ -436,5 +450,6 @@ module.exports = {
   learnScheduleAccounts,
   learnTeamAccounts,
   loadKnownAccounts,
+  countGroupedPlayers,
   syncParticipantAccounts
 };

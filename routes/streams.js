@@ -1,22 +1,31 @@
+const { readFileSync } = require('fs');
 const express = require('express');
 const { whenConnected } = require('../config/database');
 const router = express.Router();
 const { Game } = require('../models');
-const { isSafeImageContentType, setRelayedImageHeaders } = require('../middleware/security');
+const { isSafeImageContentType } = require('../middleware/security');
+const { cachePath, writeCacheFile } = require('../helpers/cache-files');
 const { titleNamesRace } = require('../helpers/restream-titles');
 const { gameGoalFilters, isGoalAllowed } = require('../helpers/racetime-goals');
 const { gameLabel } = require('../helpers/game-label');
 
-// Cache for stream results (5 minutes TTL)
+// Cache for stream results
 const cache = {
   data: {},
   expires: {}
 };
 
-const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+// Time between two passes over Twitch (see refreshStreams)
+const PASS_INTERVAL = 5 * 60 * 1000;
+// The streams of a category: read once for a whole pass, and again by the next one
+const CACHE_TTL = 3 * 60 * 1000;
+// What a pass leaves lasts until the next pass replaces it, even when that one has to
+// wait for Twitch
+const RESULT_TTL = PASS_INTERVAL + 2 * 60 * 1000;
 
-function getCached(key) {
-  if (cache.data[key] && cache.expires[key] > Date.now()) {
+// maxStale: how long an expired entry may still be given
+function getCached(key, maxStale = 0) {
+  if (cache.data[key] && cache.expires[key] + maxStale > Date.now()) {
     return cache.data[key];
   }
   return null;
@@ -1091,11 +1100,12 @@ async function fetchRacetimeLiveStreamsForGame(gameDoc, gameIdLower) {
 
 // preloadedDoc: the game document when the caller already has it (same
 // lookup as below: enabled game whose id is exactly gameIdLower), or null
-async function buildGameStreamsResult(gameId, preloadedDoc) {
+// refresh: built again even if the last result is still valid
+async function buildGameStreamsResult(gameId, preloadedDoc, { refresh = false } = {}) {
   const gameIdLower = String(gameId || '').toLowerCase();
   const cacheKey = `streams:${gameIdLower}`;
 
-  const cached = getCached(cacheKey);
+  const cached = !refresh && getCached(cacheKey);
   if (cached) {
     return cached;
   }
@@ -1146,6 +1156,8 @@ async function buildGameStreamsResult(gameId, preloadedDoc) {
     }
 
     let twitchStreams = [];
+    // The name leads to the category just read: asking by name would give nothing more
+    const sameCategory = twitchCategoryId && twitchNameFromDb && gameIdCache[twitchNameFromDb] === String(twitchCategoryId);
 
     if (twitchStreamsAll.length === 0 && Array.isArray(twitchGameName)) {
       const results = await Promise.all(twitchGameName.map(name => fetchTwitchStreams(name, PASS_THROUGH_TWITCH_CATEGORIES.has(String(name).toLowerCase()))));
@@ -1158,7 +1170,7 @@ async function buildGameStreamsResult(gameId, preloadedDoc) {
         }
       }
       twitchStreams = Array.from(streamMap.values());
-    } else if (twitchStreamsAll.length === 0) {
+    } else if (twitchStreamsAll.length === 0 && !sameCategory) {
       twitchStreams = await fetchTwitchStreams(twitchGameName, PASS_THROUGH_TWITCH_CATEGORIES.has(String(twitchGameName).toLowerCase()));
     }
 
@@ -1219,7 +1231,7 @@ async function buildGameStreamsResult(gameId, preloadedDoc) {
     fetchedAt: new Date().toISOString()
   };
 
-  setCache(cacheKey, result);
+  setCache(cacheKey, result, RESULT_TTL);
   return result;
 }
 
@@ -1272,7 +1284,7 @@ async function buildStreamsStatsByGame() {
       const gameId = gameIds[currentIndex];
 
       try {
-        const result = await buildGameStreamsResult(gameId, docById.get(gameId) || null);
+        const result = await buildGameStreamsResult(gameId, docById.get(gameId) || null, { refresh: true });
         const streams = result?.streams || [];
         stats[gameId] = {
           streamers: streams.length,
@@ -1294,8 +1306,8 @@ async function buildStreamsStatsByGame() {
 }
 
 // Building these stats queries Twitch for every game and can take tens of
-// seconds: an expired result keeps being served (up to STATS_MAX_STALE)
-// while a single background refresh runs.
+// seconds: refreshStreams keeps them fresh, and an expired result is still
+// served (up to STATS_MAX_STALE) until the next pass replaces it.
 const STATS_BY_GAME_KEY = 'streams:stats-by-game';
 const STATS_MAX_STALE = 30 * 60 * 1000;
 let statsByGameInFlight = null;
@@ -1304,7 +1316,7 @@ function refreshStreamsStatsByGame() {
   if (!statsByGameInFlight) {
     statsByGameInFlight = buildStreamsStatsByGame()
       .then(result => {
-        setCache(STATS_BY_GAME_KEY, result);
+        setCache(STATS_BY_GAME_KEY, result, RESULT_TTL);
         return result;
       })
       .finally(() => {
@@ -1314,29 +1326,9 @@ function refreshStreamsStatsByGame() {
   return statsByGameInFlight;
 }
 
-// Warmed once MongoDB is connected
-whenConnected(() => setTimeout(() => {
-  refreshStreamsStatsByGame().catch(err => {
-    console.warn('Warmup /api/streams/stats/by-game failed:', err?.message || err);
-  });
-}, 2500));
-
 router.get('/stats/by-game', async (req, res, next) => {
   try {
-    const cached = getCached(STATS_BY_GAME_KEY);
-    if (cached) {
-      return res.json(cached);
-    }
-
-    const stale = cache.data[STATS_BY_GAME_KEY];
-    if (stale && cache.expires[STATS_BY_GAME_KEY] + STATS_MAX_STALE > Date.now()) {
-      refreshStreamsStatsByGame().catch(err => {
-        console.warn('Refresh /api/streams/stats/by-game failed:', err?.message || err);
-      });
-      return res.json(stale);
-    }
-
-    res.json(await refreshStreamsStatsByGame());
+    res.json(getCached(STATS_BY_GAME_KEY, STATS_MAX_STALE) || await refreshStreamsStatsByGame());
   } catch (error) {
     next(error);
   }
@@ -1353,19 +1345,7 @@ router.get('/:gameId', async (req, res, next) => {
   }
 });
 
-// Twitch avatars: login -> { avatarUrl, expires }, bounded (logins come from visitors)
-const TWITCH_LOGIN_PATTERN = /^[a-z0-9_]{1,25}$/;
-const TWITCH_AVATAR_TTL = 6 * 60 * 60 * 1000;
-const TWITCH_AVATAR_CACHE_MAX = 2000;
 const TWITCH_AVATAR_MAX_BYTES = 2 * 1024 * 1024;
-const twitchAvatarUrls = new Map();
-
-function rememberTwitchAvatar(login, avatarUrl) {
-  if (!twitchAvatarUrls.has(login) && twitchAvatarUrls.size >= TWITCH_AVATAR_CACHE_MAX) {
-    twitchAvatarUrls.delete(twitchAvatarUrls.keys().next().value);
-  }
-  twitchAvatarUrls.set(login, { avatarUrl, expires: Date.now() + TWITCH_AVATAR_TTL });
-}
 
 // Profile pictures are served by Twitch's CDN only
 function isTwitchCdnUrl(url) {
@@ -1377,54 +1357,26 @@ function isTwitchCdnUrl(url) {
   }
 }
 
-// Get Twitch user avatar by username (streams the image directly)
-router.get('/twitch-avatar/:username', async (req, res) => {
-  try {
-    const login = String(req.params.username || '').toLowerCase();
-    if (!TWITCH_LOGIN_PATTERN.test(login)) {
-      return res.status(400).json({ error: 'Invalid Twitch login' });
-    }
+/** The bytes of a Twitch channel's picture, null when it has none. Throws when it cannot be had. */
+async function fetchTwitchAvatar(login) {
+  const token = await getTwitchToken();
+  if (!token) throw new Error('Twitch API not configured');
+  const response = await twitchFetch(`https://api.twitch.tv/helix/users?login=${encodeURIComponent(login)}`, token);
+  if (!response.ok) throw new Error(`Twitch answered ${response.status}`);
+  const url = (await response.json())?.data?.[0]?.profile_image_url;
+  if (!isTwitchCdnUrl(url)) return null;
 
-    const cached = twitchAvatarUrls.get(login);
-    let avatarUrl = cached && cached.expires > Date.now() ? cached.avatarUrl : undefined;
+  const image = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+  if (!image.ok) throw new Error(`The Twitch CDN answered ${image.status}`);
+  if (!isSafeImageContentType(image.headers.get('content-type'))
+    || Number(image.headers.get('content-length')) > TWITCH_AVATAR_MAX_BYTES) return null;
+  const bytes = Buffer.from(await image.arrayBuffer());
+  return bytes.length <= TWITCH_AVATAR_MAX_BYTES ? bytes : null;
+}
 
-    if (avatarUrl === undefined) {
-      const token = await getTwitchToken();
-      if (!token) {
-        return res.status(503).json({ error: 'Twitch API not configured' });
-      }
-
-      const response = await twitchFetch(`https://api.twitch.tv/helix/users?login=${encodeURIComponent(login)}`, token, {
-        signal: AbortSignal.timeout(8000)
-      });
-      if (!response.ok) return res.status(204).end();
-
-      const data = await response.json();
-      const url = data?.data?.[0]?.profile_image_url;
-      avatarUrl = isTwitchCdnUrl(url) ? url : null;
-      rememberTwitchAvatar(login, avatarUrl);
-    }
-
-    if (!avatarUrl) return res.status(204).end();
-
-    const imgResponse = await fetch(avatarUrl, { redirect: 'error', signal: AbortSignal.timeout(8000) });
-    const contentType = (imgResponse.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-    const declaredLength = Number(imgResponse.headers.get('content-length'));
-    if (!imgResponse.ok || !isSafeImageContentType(contentType)
-      || (Number.isFinite(declaredLength) && declaredLength > TWITCH_AVATAR_MAX_BYTES)) {
-      return res.status(204).end();
-    }
-    const buffer = Buffer.from(await imgResponse.arrayBuffer());
-    if (buffer.length > TWITCH_AVATAR_MAX_BYTES) return res.status(204).end();
-
-    setRelayedImageHeaders(res);
-    res.setHeader('Content-Type', contentType);
-    res.setHeader('Cache-Control', 'public, max-age=3600');
-    return res.send(buffer);
-  } catch (error) {
-    console.error('Error fetching Twitch avatar:', error.message);
-    return res.status(204).end();
-  }
+// Former address of the Twitch avatars, still held by some browsers and pages
+router.get('/twitch-avatar/:username', (req, res) => {
+  res.redirect(302, `/api/avatar?twitch=${encodeURIComponent(req.params.username)}`);
 });
 
 // Get all randomizer streams (not game-specific)
@@ -1440,6 +1392,7 @@ async function buildAllStreams() {
   const twitchCategoryIdToGameRefs = new Map();
   const comboGameIds = [];
   const games = await Game.find({ enabled: { $ne: false } });
+  await prefetchTwitchForGames(games);
   for (const game of games) {
     const gameId = (game.id || '').toLowerCase();
     // Combo games share their source games' categories: kept by their keywords, as on their page
@@ -1575,9 +1528,9 @@ async function buildAllStreams() {
   return result;
 }
 
-// Building the list queries Twitch for every game and takes several seconds: like the stats
-// by game, an expired list keeps being served (up to ALL_STREAMS_MAX_STALE) while a single
-// background refresh runs, and a timer keeps it fresh so the home page never waits for it.
+// Building the list queries Twitch for every game and takes up to a minute: like the stats
+// by game, refreshStreams keeps it fresh so no page waits for it, and an expired list is
+// still served (up to ALL_STREAMS_MAX_STALE).
 const ALL_STREAMS_KEY = 'streams:all';
 const ALL_STREAMS_MAX_STALE = 15 * 60 * 1000;
 let allStreamsInFlight = null;
@@ -1586,7 +1539,10 @@ function refreshAllStreams() {
   if (!allStreamsInFlight) {
     allStreamsInFlight = buildAllStreams()
       .then(result => {
-        if (!result.message) setCache(ALL_STREAMS_KEY, result);
+        // Empty: Twitch did not answer. The last list stays, as long as it may be served
+        if (result.streams.length || !getCached(ALL_STREAMS_KEY, ALL_STREAMS_MAX_STALE)) {
+          setCache(ALL_STREAMS_KEY, result, RESULT_TTL);
+        }
         return result;
       })
       .finally(() => {
@@ -1596,32 +1552,65 @@ function refreshAllStreams() {
   return allStreamsInFlight;
 }
 
-function warmAllStreams() {
-  refreshAllStreams().catch(err => {
-    console.warn('Refresh /api/streams failed:', err?.message || err);
-  });
-}
-whenConnected(() => setTimeout(warmAllStreams, 4000));
-// Refreshed a little before the cache expires
-setInterval(warmAllStreams, CACHE_TTL - 30 * 1000).unref();
+// The results of the last pass are kept on disk: after a restart (each deployment) the
+// pages show them at once, instead of waiting for Twitch to be asked about every game
+const SNAPSHOT_FILE = 'streams.json';
+const SNAPSHOT_MAX_AGE = 20 * 60 * 1000;
+const SNAPSHOT_TTL = 3 * 60 * 1000; // long enough for the first pass
 
-// Every live randomizer stream: the cache, else the stale list while it refreshes, else a fresh build
+async function saveStreams() {
+  const entries = Object.fromEntries(Object.entries(cache.data)
+    .filter(([key]) => key.startsWith('streams:') && cache.expires[key] > Date.now()));
+  await writeCacheFile(cachePath(SNAPSHOT_FILE), JSON.stringify({ savedAt: Date.now(), entries }));
+}
+
+function restoreStreams() {
+  try {
+    const { savedAt, entries } = JSON.parse(readFileSync(cachePath(SNAPSHOT_FILE), 'utf8'));
+    if (Date.now() - savedAt > SNAPSHOT_MAX_AGE) return;
+    for (const [key, data] of Object.entries(entries)) setCache(key, data, SNAPSHOT_TTL);
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.warn('The last streams could not be restored:', error.message);
+  }
+}
+
+// One pass over Twitch and racetime.gg: the whole list, then the streams and the counts of
+// each game, which mostly use what the list has just read
+let passRunning = false;
+
+async function refreshStreams() {
+  if (passRunning) return;
+  passRunning = true;
+  try {
+    const { streams } = await refreshAllStreams();
+    if (!streams.length) return;
+    await refreshStreamsStatsByGame();
+    await saveStreams();
+  } catch (error) {
+    console.warn('Refresh of the streams failed:', error?.message || error);
+  } finally {
+    passRunning = false;
+  }
+}
+
+whenConnected(() => {
+  restoreStreams();
+  setTimeout(refreshStreams, 2500);
+});
+setInterval(refreshStreams, PASS_INTERVAL).unref();
+
+// Every live randomizer stream: the last list, else a fresh build
 // ({ wait: false }: no list yet gives none, rather than waiting for the build)
 async function getAllStreams({ wait = true } = {}) {
-  const cached = getCached(ALL_STREAMS_KEY);
-  if (cached) return cached;
+  const last = getCached(ALL_STREAMS_KEY, ALL_STREAMS_MAX_STALE);
+  if (last) return last;
 
-  const stale = cache.data[ALL_STREAMS_KEY];
-  if (stale && cache.expires[ALL_STREAMS_KEY] + ALL_STREAMS_MAX_STALE > Date.now()) {
-    warmAllStreams();
-    return stale;
-  }
-
-  if (!wait) {
-    warmAllStreams();
-    return { streams: [] };
-  }
-  return refreshAllStreams();
+  const build = refreshAllStreams();
+  if (wait) return build;
+  build.catch(err => {
+    console.warn('Refresh /api/streams failed:', err?.message || err);
+  });
+  return { streams: [] };
 }
 
 router.get('/', async (req, res, next) => {
@@ -1639,5 +1628,6 @@ router.get('/', async (req, res, next) => {
 
 module.exports = router;
 module.exports.getAllStreams = getAllStreams;
+module.exports.fetchTwitchAvatar = fetchTwitchAvatar;
 // Live streams of a game as last counted, 0 when not counted yet (pages must not wait for Twitch)
 module.exports.cachedLiveStreams = (gameId) => cache.data[STATS_BY_GAME_KEY]?.stats?.[String(gameId).toLowerCase()]?.streamers || 0;

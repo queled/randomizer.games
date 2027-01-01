@@ -8,7 +8,7 @@
 
 const axios = require('axios');
 const { Player } = require('../models');
-const { isSafeImageContentType, setRelayedImageHeaders } = require('../middleware/security');
+const { isSafeImageContentType } = require('../middleware/security');
 
 const RACETIME_HOST = 'racetime.gg';
 const PROFILE_TTL_MS = 6 * 60 * 60 * 1000;
@@ -17,12 +17,16 @@ const MIN_REFRESH_MS = 5 * 60 * 1000;
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 // Accounts without a Player document (raced, never imported): kept in memory
 const MEMORY_MAX_ENTRIES = 2000;
+// Profiles waiting to be read again: beyond, the next view asks for it
+const REFRESH_QUEUE_MAX = 500;
 // racetime user ids are 16 letters and digits
 const USER_ID_PATTERN = /^[A-Za-z0-9]{8,32}$/;
 const TWITCH_LOGIN_PATTERN = /^[A-Za-z0-9_]{1,25}$/;
 
 const memoryProfiles = new Map();
 const inFlight = new Map();
+const refreshQueue = new Set();
+let refreshing = false;
 
 function isAllowedRacetimeHost(hostname) {
   const normalized = String(hostname || '').toLowerCase();
@@ -106,19 +110,36 @@ async function readAndStoreProfile(userId, player) {
   return profile;
 }
 
+// One profile at a time: a page shows dozens of avatars, racetime must not get dozens of
+// requests at once for it
+async function refreshLater(userId) {
+  if (refreshQueue.size >= REFRESH_QUEUE_MAX) return;
+  refreshQueue.add(userId);
+  if (refreshing) return;
+  refreshing = true;
+  // Also goes through the accounts added meanwhile
+  for (const queuedId of refreshQueue) {
+    await getRacetimeProfile(queuedId).catch(() => {});
+    refreshQueue.delete(queuedId);
+  }
+  refreshing = false;
+}
+
 /**
  * { avatarUrl, twitch } of a racetime account, or null for an invalid id.
  * `force` reads racetime again even if the stored profile is recent (but not
- * more than once per MIN_REFRESH_MS).
+ * more than once per MIN_REFRESH_MS). With `allowStale`, an older profile is given
+ * at once and read again in the background.
  */
-async function getRacetimeProfile(userId, { force = false } = {}) {
+async function getRacetimeProfile(userId, { force = false, allowStale = false } = {}) {
   if (!USER_ID_PATTERN.test(String(userId || ''))) return null;
 
   const player = await Player.findOne({ userId }).select('avatarUrl avatarCheckedAt twitch').lean();
   const remembered = player ? null : memoryProfiles.get(userId);
   const checkedAt = player ? (player.avatarCheckedAt ? player.avatarCheckedAt.getTime() : 0) : (remembered?.checkedAt || 0);
-  const age = Date.now() - checkedAt;
-  if (age < (force ? MIN_REFRESH_MS : PROFILE_TTL_MS)) {
+  const isRecent = Date.now() - checkedAt < (force ? MIN_REFRESH_MS : PROFILE_TTL_MS);
+  if (isRecent || (allowStale && checkedAt)) {
+    if (!isRecent) refreshLater(userId);
     return player ? { avatarUrl: player.avatarUrl || null, twitch: player.twitch || null } : remembered.profile;
   }
 
@@ -129,54 +150,26 @@ async function getRacetimeProfile(userId, { force = false } = {}) {
 }
 
 /**
- * Stream an image hosted on racetime.gg to the client.
- * The URL must stay on racetime.gg (redirects included) and the upstream
- * answer must be a raster image: HTML or SVG are never relayed on our origin.
- * Returns true when the response was sent, false so the caller can try
- * something else.
+ * The bytes of an image hosted on racetime.gg. The URL must stay on racetime.gg
+ * (redirects included) and the answer must be a raster image: HTML or SVG are never
+ * relayed on our origin. Throws when it cannot be had.
  */
-async function relayRacetimeImage(rawUrl, res, { cacheControl } = {}) {
-  const safeUrl = normalizeRacetimeMediaUrl(rawUrl);
-  if (!safeUrl) return false;
-
-  let upstream;
-  try {
-    upstream = await axios.get(safeUrl, {
-      responseType: 'stream',
-      timeout: 10000,
-      maxRedirects: 3,
-      beforeRedirect: (options) => {
-        if (!isAllowedRacetimeHost(options.hostname)) {
-          throw new Error('Redirect outside racetime.gg');
-        }
+async function fetchRacetimeImage(rawUrl) {
+  const url = normalizeRacetimeMediaUrl(rawUrl);
+  if (!url) throw new Error('Not a racetime.gg image');
+  const response = await axios.get(url, {
+    responseType: 'arraybuffer',
+    timeout: 10000,
+    maxRedirects: 3,
+    maxContentLength: MAX_AVATAR_BYTES,
+    beforeRedirect: (options) => {
+      if (!isAllowedRacetimeHost(options.hostname)) {
+        throw new Error('Redirect outside racetime.gg');
       }
-    });
-  } catch (e) {
-    return false;
-  }
-
-  const contentType = upstream.headers['content-type'];
-  const declaredLength = Number(upstream.headers['content-length']);
-  if (!isSafeImageContentType(contentType) || (Number.isFinite(declaredLength) && declaredLength > MAX_AVATAR_BYTES)) {
-    upstream.data.destroy();
-    return false;
-  }
-
-  setRelayedImageHeaders(res);
-  res.setHeader('Content-Type', String(contentType).split(';')[0].trim());
-  res.setHeader('Cache-Control', cacheControl || upstream.headers['cache-control'] || 'public, max-age=3600');
-
-  let received = 0;
-  upstream.data.on('data', (chunk) => {
-    received += chunk.length;
-    if (received > MAX_AVATAR_BYTES) {
-      upstream.data.destroy();
-      res.destroy();
     }
   });
-  upstream.data.on('error', () => res.destroy());
-  upstream.data.pipe(res);
-  return true;
+  if (!isSafeImageContentType(response.headers['content-type'])) throw new Error('Not an image');
+  return Buffer.from(response.data);
 }
 
 module.exports = {
@@ -184,6 +177,6 @@ module.exports = {
   fetchRacetimeUserData,
   profileFromUserData,
   racetimeUserIdFrom,
-  relayRacetimeImage,
+  fetchRacetimeImage,
   TWITCH_LOGIN_PATTERN
 };

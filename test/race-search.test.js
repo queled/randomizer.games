@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { raceEntry, mergeEntries, matchingEntries } = require('../services/race-search');
+const { raceEntry, mergeEntries, findEntries } = require('../services/race-search');
 
 const race = (id, startedAt, more = {}) => raceEntry({
   _id: id, name: `moon/${id}`, category: 'moon', startedAt: startedAt && new Date(startedAt), ...more
@@ -15,7 +15,7 @@ const RACES = [
 ];
 
 test('races are found in their name, goal, info or category, whatever the case, in order', async () => {
-  const search = (text, categories) => matchingEntries(RACES, new RegExp(text, 'i'), categories).then(ids);
+  const search = async (text, categories) => (await findEntries(RACES, { regex: new RegExp(text, 'i'), categories })).ids;
   assert.deepEqual(await search('queen'), ['late']);
   assert.deepEqual(await search('seed 1\\+1'), ['middle']);
   assert.deepEqual(await search('MOON/'), ['late', 'middle', 'early', 'undated']);
@@ -31,11 +31,18 @@ test('every race is looked at, other requests being answered in between', async 
   let searching = true;
   const count = () => { turns += 1; if (searching) setImmediate(count); };
   setImmediate(count);
-  const found = await matchingEntries(many, /practice/i);
+  const found = await findEntries(many, { regex: /practice/i });
   searching = false;
-  assert.equal(found.length, 50001);
-  assert.equal(found.at(-1).id, '50000');
+  assert.equal(found.count, 50001);
+  assert.equal(found.ids.at(-1), '50000');
   assert.ok(turns >= 2);
+});
+
+test('one page of the races found comes with the count of them all', async () => {
+  const page = (offset, limit) => findEntries(RACES, { regex: /moon/i, offset, limit });
+  assert.deepEqual(await page(0, 2), { ids: ['late', 'middle'], count: 4 });
+  assert.deepEqual(await page(2, 2), { ids: ['early', 'undated'], count: 4 });
+  assert.deepEqual(await page(4, 2), { ids: [], count: 4 });
 });
 
 test('a changed race takes the place of its old version, a new one comes in by date', async () => {
@@ -45,6 +52,6 @@ test('a changed race takes the place of its old version, a new one comes in by d
     race('new', '2030-01-15')
   ]);
   assert.deepEqual(ids(merged), ['late', 'undated', 'middle', 'new', 'early']);
-  assert.deepEqual(ids(await matchingEntries(merged, /practice|now started/i)), ['undated']);
+  assert.deepEqual((await findEntries(merged, { regex: /practice|now started/i })).ids, ['undated']);
   assert.deepEqual(ids(mergeEntries(RACES, [])), ids(RACES));
 });

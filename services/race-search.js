@@ -53,18 +53,24 @@ function mergeEntries(entries, changed) {
   return latestFirst(merged.concat([...byId.values()]));
 }
 
-/** The races whose text matches, or played in one of these categories or games. */
-async function matchingEntries(entries, regex, categories = []) {
+/**
+ * The races whose text matches, or played in one of these categories or games: the ids of
+ * one page of them, in the order of the entries, and how many there are in all.
+ */
+async function findEntries(entries, { regex, categories = [], offset = 0, limit = Infinity }) {
   const wanted = new Set(categories);
-  const ofCategory = ({ category, games }) => wanted.has(category) || Boolean(games?.some((game) => wanted.has(game)));
-  const found = [];
-  for (let start = 0; start < entries.length; start += SLICE) {
-    if (start) await nextTurn();
-    for (const entry of entries.slice(start, start + SLICE)) {
-      if (regex.test(entry.text) || (wanted.size && ofCategory(entry))) found.push(entry);
-    }
+  const ids = [];
+  let count = 0;
+  for (let i = 0; i < entries.length; i += 1) {
+    if (i && i % SLICE === 0) await nextTurn();
+    const { id, text, category, games } = entries[i];
+    const matches = regex.test(text)
+      || (wanted.size && (wanted.has(category) || games?.some((game) => wanted.has(game))));
+    if (!matches) continue;
+    if (count >= offset && count < offset + limit) ids.push(id);
+    count += 1;
   }
-  return found;
+  return { ids, count };
 }
 
 async function readEntries(filter) {
@@ -100,12 +106,11 @@ async function currentEntries() {
 }
 
 /** One page of the races found, latest first, and how many there are in all. */
-async function searchRaces({ regex, categories, offset, limit }) {
-  const found = await matchingEntries(await currentEntries(), regex, categories);
-  const ids = found.slice(offset, offset + limit).map((entry) => entry.id);
+async function searchRaces(search) {
+  const { ids, count } = await findEntries(await currentEntries(), search);
   const races = ids.length ? await Race.find({ _id: { $in: ids } }, RESULT_FIELDS).lean() : [];
   const byId = new Map(races.map((race) => [String(race._id), race]));
-  return { races: ids.map((id) => byId.get(id)).filter(Boolean), count: found.length };
+  return { races: ids.map((id) => byId.get(id)).filter(Boolean), count };
 }
 
 // Read once MongoDB is connected, after the lists that the first pages wait for. Not in
@@ -117,4 +122,4 @@ if (process.env.NODE_ENV === 'production') {
   }, 10000));
 }
 
-module.exports = { searchRaces, raceEntry, mergeEntries, matchingEntries };
+module.exports = { searchRaces, raceEntry, mergeEntries, findEntries };

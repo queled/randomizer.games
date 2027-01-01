@@ -43,8 +43,7 @@ test('the history is written into the page in its language, English when it has 
     sources: [{ label: 'A & B', url: 'https://example.test/a?b=1&c=2' }, { label: 'Not a link', url: 'javascript:alert(1)' }]
   };
   const french = renderHistory(history, 'fr');
-  // The introduction is at the top of the page (test/game-page.test.js)
-  assert.doesNotMatch(french, /Mélange chaque objet/);
+  assert.match(french, /<p class="history-intro">Mélange chaque objet\.<\/p>/);
   assert.match(french, /<h3 class="history-title">Première version<\/h3>/);
   assert.match(french, /<a href="https:\/\/example\.test\/a\?b=1&amp;c=2" target="_blank" rel="noopener noreferrer">A &amp; B<\/a>/);
   assert.doesNotMatch(french, /javascript:/);
@@ -54,6 +53,8 @@ test('the history is written into the page in its language, English when it has 
   assert.match(german, /<h3 class="history-sources-title">Quellen<\/h3>/);
 
   assert.equal(renderHistory(null, 'en'), '');
+  assert.match(renderHistory({ intro: { en: 'Shuffles <every> item.' } }, 'de'), /<p class="history-intro">Shuffles &lt;every&gt; item\.<\/p>/);
+  assert.doesNotMatch(renderHistory({ events: [] }, 'en'), /history-intro/);
   assert.doesNotMatch(renderHistory({ intro: 'Plain text', events: [] }, 'en'), /history-sources/);
 });
 

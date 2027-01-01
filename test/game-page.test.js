@@ -2,20 +2,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { renderIntro, renderGameActions, renderGameFigures, renderSeries, renderTabs } = require('../services/seo-pages');
+const { renderGameActions, renderGameFigures, renderSeries, renderTabs } = require('../services/seo-pages');
 const { TEXTS } = require('../services/seo-texts');
 const { officialLink } = require('../helpers/official-link');
 
 const TEMPLATE = fs.readFileSync(path.join(__dirname, '..', 'public', 'game-detail.html'), 'utf8');
 const LINK = officialLink('https://github.com/someone/moon/releases?a=1&b=2');
-
-test('the introduction of the history presents the randomizer, in English when there is no translation', () => {
-  const history = { intro: { en: 'Shuffles <every> item.', fr: 'Mélange chaque objet.' } };
-  assert.equal(renderIntro(history, 'fr'), '<p id="game-intro" class="game-intro">Mélange chaque objet.</p>');
-  assert.equal(renderIntro(history, 'de'), '<p id="game-intro" class="game-intro" lang="en">Shuffles &lt;every&gt; item.</p>');
-  // Left empty, the paragraph is not shown
-  assert.equal(renderIntro(null, 'en'), '<p id="game-intro" class="game-intro"></p>');
-});
 
 test('the main button leads to the randomizer, its label can be translated by the page', () => {
   const html = renderGameActions(LINK, { open: 'leaderboards', moreResources: true }, 'fr');

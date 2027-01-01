@@ -197,7 +197,6 @@ async function gameMeta(query, siteUrl, lang) {
     // (races and tournaments in progress) and translates
     fills: [
       ['<h2 id="game-title"></h2>', `<h2 id="game-title">${htmlEscape(gameName)}</h2>`],
-      ['<p id="game-intro" class="game-intro"></p>', renderIntro(history, lang)],
       ['<div id="game-actions" class="game-overview-actions">', `<div id="game-actions" class="game-overview-actions">${renderGameActions(link, tabs, lang)}`],
       ['<div id="game-overview" class="game-overview"></div>', `<div id="game-overview" class="game-overview">${renderGameFigures(game, stats, lang)}</div>`],
       ['<section id="game-series" class="game-series"></section>', renderSeries(series, lang)]
@@ -243,14 +242,6 @@ async function seriesGames(game) {
 function historyText(value, lang) {
   if (!value || typeof value === 'string') return value || '';
   return value[lang] || value.en || value.fr || '';
-}
-
-// What the randomizer is, in a sentence or two: the introduction of its history
-function renderIntro(history, lang) {
-  const intro = history?.intro;
-  // Screen readers and browser translations need to know when it is in another language
-  const written = intro && typeof intro === 'object' && !intro[lang] ? ` lang="${intro.en ? 'en' : 'fr'}"` : '';
-  return `<p id="game-intro" class="game-intro"${written}>${htmlEscape(historyText(intro, lang))}</p>`;
 }
 
 const LINK_KEYS = { visit: 'linkVisit', download: 'linkDownload', view: 'linkView' };
@@ -343,7 +334,6 @@ function renderLatestReleases(releases, lang) {
 /**
  * The history of a game as game-detail.js draws it: in the HTML itself, crawlers
  * read the text that sets a game page apart without running the page scripts.
- * Its introduction is at the top of the page (renderIntro).
  */
 function renderHistory(history, lang, releases) {
   if (!history) return '';
@@ -357,7 +347,9 @@ function renderHistory(history, lang, releases) {
     .filter((source) => /^https?:\/\//i.test(String(source.url || '')))
     .map((source) => `<li><a href="${htmlEscape(source.url)}" target="_blank" rel="noopener noreferrer">${htmlEscape(source.label)}</a></li>`)
     .join('');
-  return `
+  const intro = historyText(history.intro, lang);
+  return `${intro ? `
+      <p class="history-intro">${htmlEscape(intro)}</p>` : ''}
       <ol class="history-timeline">${events}${renderLatestReleases(releases, lang)}
       </ol>${sources ? `
       <h3 class="history-sources-title">${htmlEscape(texts(lang).historySources)}</h3><ul class="history-sources">${sources}</ul>` : ''}
@@ -875,7 +867,6 @@ async function renderPage(route, siteUrl) {
 module.exports = {
   renderPage,
   renderHistory,
-  renderIntro,
   renderGameActions,
   renderGameFigures,
   renderSeries,

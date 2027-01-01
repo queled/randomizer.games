@@ -1,6 +1,6 @@
 # Histoires des jeux
 
-Chaque fiche jeu a un onglet « Histoire », lu depuis `public/data/history/<id>.json` ; l'intro présente le randomizer tout en haut de la fiche et dans les moteurs de recherche. Une tâche planifiée Claude dans le cloud l'entretient chaque lundi : elle écrit l'histoire des nouvelles fiches et met à jour celles des jeux qui ont vraiment bougé. Ce document est sa consigne ; il vaut aussi pour une histoire écrite à la main.
+Chaque fiche jeu a un onglet « Histoire », lu depuis `public/data/history/<id>.json` ; l'intro présente le randomizer en haut de l'onglet et dans les moteurs de recherche. Une tâche planifiée Claude dans le cloud l'entretient chaque lundi : elle écrit l'histoire des nouvelles fiches et met à jour celles des jeux qui ont vraiment bougé. Ce document est sa consigne ; il vaut aussi pour une histoire écrite à la main.
 
 ## Comment une histoire reste à jour
 

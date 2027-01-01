@@ -1818,15 +1818,6 @@ body.spoiler-mode .spoiler-bracket-winner {
     scroll-margin-top: 4rem;
 }
 
-/* What the randomizer is, under its title */
-.game-intro {
-    color: #d1d5db;
-    font-size: 1.05rem;
-    line-height: 1.6;
-    max-width: 46rem;
-    margin-top: 1rem;
-}
-
 /* Game overview, next to the poster */
 .game-overview {
     margin-top: 1.25rem;
@@ -1896,7 +1887,6 @@ body.spoiler-mode .spoiler-bracket-winner {
     margin-top: 3rem;
 }
 
-.game-intro:empty,
 .game-series:empty {
     display: none;
 }
@@ -2003,6 +1993,14 @@ body.spoiler-mode .spoiler-bracket-winner {
 }
 
 /* Game history tab: a vertical timeline */
+.history-intro {
+    color: #d1d5db;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    max-width: 52rem;
+    margin-bottom: 2rem;
+}
+
 .history-timeline {
     list-style: none;
     margin: 1rem 0 0;
@@ -3237,10 +3235,6 @@ body.spoiler-mode .spoiler-bracket-winner {
     .game-overview-actions .home-hero-btn-primary {
         flex: 1 1 100%;
         padding: 0.7rem 0.9rem;
-    }
-
-    .game-intro {
-        font-size: 1rem;
     }
 
     /* Tournament matches: links wrap and scores stay in the card */

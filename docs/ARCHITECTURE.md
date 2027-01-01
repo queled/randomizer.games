@@ -350,7 +350,7 @@ Deux règles protègent les données saisies à la main :
 
 À l'affichage, la page d'un jeu prend `randomizer.displayName` comme titre et `official.name` comme sous-titre. Le serveur l'écrit complète dans le HTML (`services/seo-pages.js`), le navigateur la met à jour ensuite (`public/js/game-detail.js`) :
 
-- **Présentation** : l'intro de l'histoire du jeu.
+- **Pas de description** dans l'en-tête, par choix : l'intro de l'histoire est en haut de l'onglet « Histoire » et sert à la description lue par les moteurs de recherche.
 - **Bouton principal** : `resources.officialSite`, ou le seul site connu s'il n'y en a qu'un, mais jamais un lien Discord, fil d'entraide ou fichier joint (`helpers/official-site.js`). Son libellé dit où il mène et ce qu'on y fait : « Visiter example.com », « Télécharger sur GitHub », « Voir sur GitLab » (`helpers/official-link.js`). « Débuter » s'y ajoute quand l'onglet Ressources contient autre chose et n'est pas déjà ouvert.
 - **Onglets** (`helpers/game-tabs.js`) : les onglets vides sont masqués, et la page s'ouvre sur les classements, sinon sur les ressources si elles contiennent plus que le lien du bouton, sinon sur l'histoire. Le navigateur corrige ce que le serveur ne savait pas encore (classements racetime.gg, streams en direct).
 - **Dans la même série** (`helpers/game-series.js`) : jusqu'à douze jeux de la même `series`, les plus proches d'abord. La série porte le nom que lui donne rando-list ; un jeu de deux séries les porte toutes les deux, séparées par « ; ». Un nouveau jeu reçoit la sienne à sa création : celle de rando-list, sinon la série d'au moins trois jeux du site dont le nom commence son titre. Une série saisie dans l'admin n'est jamais remplacée.

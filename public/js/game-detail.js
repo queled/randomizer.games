@@ -562,7 +562,6 @@
       return;
     }
     setTabFilled('history', true);
-    renderIntro();
     renderHistory();
   }
 
@@ -570,17 +569,6 @@
   function historyText(value) {
     if (!value || typeof value === 'string') return value || '';
     return value[getCurrentLanguage()] || value.en || value.fr || '';
-  }
-
-  // Written by the server in the language of the address, which may not be the visitor's
-  function renderIntro() {
-    const el = document.getElementById('game-intro');
-    const intro = historyData?.intro;
-    if (!el || !intro) return;
-    el.textContent = historyText(intro);
-    // Screen readers and browser translations need to know when it is in another language
-    if (typeof intro === 'object' && !intro[getCurrentLanguage()]) el.lang = intro.en ? 'en' : 'fr';
-    else el.removeAttribute('lang');
   }
 
   function renderLatestReleases() {
@@ -621,7 +609,9 @@
         return attrs ? `<li><a ${attrs}>${escapeHtml(s.label)}</a></li>` : '';
       })
       .join('');
+    const intro = historyText(historyData.intro);
     el.innerHTML = `
+      ${intro ? `<p class="history-intro">${escapeHtml(intro)}</p>` : ''}
       <ol class="history-timeline">${events}${renderLatestReleases()}</ol>
       ${sources ? `<h3 class="history-sources-title">${escapeHtml(t('gameDetail.historySources', 'Sources'))}</h3><ul class="history-sources">${sources}</ul>` : ''}
     `;
@@ -1338,7 +1328,6 @@
     rerenderLocalizedResources();
     renderLeaderboard();
     renderCategories();
-    renderIntro();
     renderHistory();
   });
 })();

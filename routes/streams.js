@@ -1235,6 +1235,12 @@ async function buildGameStreamsResult(gameId, preloadedDoc, { refresh = false } 
   return result;
 }
 
+// Every game as a pass needs it. Plain objects: made into Mongoose documents, all these
+// games block the site for more than a second
+const loadGamesOfPass = () => Game.find({ enabled: { $ne: false } })
+  .select('id name official.name randomizer.displayName randomizer.shortName integrations.twitch integrations.racetime')
+  .lean();
+
 // Twitch category names a game's stream lookup may use (see buildGameStreamsResult)
 function twitchNamesForGame(gameDoc) {
   const gameIdLower = String(gameDoc.id || '').toLowerCase();
@@ -1261,7 +1267,7 @@ async function prefetchTwitchForGames(gameDocs) {
 }
 
 async function buildStreamsStatsByGame() {
-  const gameDocs = await Game.find({ enabled: { $ne: false } });
+  const gameDocs = await loadGamesOfPass();
   const gameIds = gameDocs
     .map(game => String(game.id || '').toLowerCase())
     .filter(Boolean);
@@ -1391,7 +1397,7 @@ async function buildAllStreams() {
   const fallbackTwitchGameToGameIds = new Map();
   const twitchCategoryIdToGameRefs = new Map();
   const comboGameIds = [];
-  const games = await Game.find({ enabled: { $ne: false } });
+  const games = await loadGamesOfPass();
   await prefetchTwitchForGames(games);
   for (const game of games) {
     const gameId = (game.id || '').toLowerCase();

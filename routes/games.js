@@ -23,7 +23,7 @@ const racetimeLeaderboards = require('../services/racetime-leaderboards');
 // Max simultaneous count queries: leaves database connections free for visitors
 const STATS_QUERY_CONCURRENCY = 8;
 const TOURNAMENT_FACET_BATCH = 100;
-const GAMES_BATCH = 50;
+const GAMES_BATCH = 25;
 
 async function mapWithConcurrency(items, limit, fn) {
   const results = new Array(items.length);

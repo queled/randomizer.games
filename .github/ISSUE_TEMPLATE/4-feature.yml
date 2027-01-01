@@ -1,0 +1,27 @@
+name: Suggest a feature
+description: An idea for the site, or a new source of races or tournaments
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: You can write in English or in French.
+
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do that the site does not allow today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+      description: Optional. An example seen elsewhere or a sketch is welcome.
+
+  - type: checkboxes
+    id: code
+    attributes:
+      label: Your help
+      options:
+        - label: I would like to write the code myself, once we agree on the approach

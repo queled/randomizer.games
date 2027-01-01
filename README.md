@@ -29,7 +29,7 @@ Everything shown is public data, refreshed automatically:
 | [speedrun.com](https://www.speedrun.com) | Game details (platforms, release year) |
 | [Twitch](https://twitch.tv) | Live streams |
 
-Something missing or wrong, like a tournament, a player under two names, or a race linked to the wrong match? [Open an issue](https://github.com/queled/randomizer.games/issues).
+Something missing or wrong, like a tournament, a player under two names, or a race linked to the wrong match? [Open an issue](https://github.com/queled/randomizer.games/issues/new/choose).
 
 ## Running it locally
 

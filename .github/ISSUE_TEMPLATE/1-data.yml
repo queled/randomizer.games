@@ -1,0 +1,43 @@
+name: Fix the data
+description: A missing tournament, a player under two names, a race linked to the wrong match, a wrong link...
+labels: [data]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping to keep the site right. You can write in English or in French.
+
+        Issues are public: for a request about your own data, send a private message on [Discord](https://discord.gg/AyaZTFUAGe) instead.
+
+  - type: dropdown
+    id: subject
+    attributes:
+      label: What is it about?
+      options:
+        - A tournament or a match
+        - A race
+        - A player
+        - A game or a randomizer
+        - Something else
+    validations:
+      required: true
+
+  - type: input
+    id: page
+    attributes:
+      label: Page on the site
+      description: The address of the page to correct. Leave it empty if the page does not exist yet.
+      placeholder: https://randomizer.games/...
+
+  - type: textarea
+    id: change
+    attributes:
+      label: What is wrong or missing, and what should it be?
+    validations:
+      required: true
+
+  - type: textarea
+    id: source
+    attributes:
+      label: Where can it be checked?
+      description: "Links that show the right information: bracket, race room, racetime.gg profile, video..."

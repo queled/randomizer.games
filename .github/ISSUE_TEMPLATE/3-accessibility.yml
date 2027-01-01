@@ -1,0 +1,32 @@
+name: Report an accessibility barrier
+description: A part of the site is hard or impossible to use with a keyboard, a screen reader, zoom...
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The first two answers are enough. You do not have to mention a disability.
+
+        [ACCESSIBILITY.md](https://github.com/queled/randomizer.games/blob/main/ACCESSIBILITY.md) lists the barriers already known. You can write in English or in French.
+
+  - type: input
+    id: page
+    attributes:
+      label: On which page?
+      placeholder: https://randomizer.games/...
+    validations:
+      required: true
+
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What were you trying to do, and what got in the way?
+    validations:
+      required: true
+
+  - type: input
+    id: setup
+    attributes:
+      label: Browser, device and assistive technology
+      description: Optional, it helps to reproduce the problem.
+      placeholder: Firefox with NVDA on Windows

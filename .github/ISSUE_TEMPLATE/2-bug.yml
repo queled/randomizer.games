@@ -1,0 +1,39 @@
+name: Report a bug
+description: Something does not work, looks wrong or is badly translated
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A security problem must not be described here: [report it privately](https://github.com/queled/randomizer.games/security/advisories/new).
+
+        You can write in English or in French.
+
+  - type: input
+    id: where
+    attributes:
+      label: Where does it happen?
+      description: The address of the page or, on a local setup, the command you ran.
+      placeholder: https://randomizer.games/...
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened?
+      description: You can drop a screenshot in this field.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      description: On a local setup, your Node.js version and operating system.
+      placeholder: Firefox on Android

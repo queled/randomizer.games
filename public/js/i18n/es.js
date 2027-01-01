@@ -418,7 +418,8 @@ roundOf16: "Octavos de final",
         comeBackLater: "Vuelve más tarde o consulta las",
         currentRaces: "carreras en curso",
         loadError: "No se pueden cargar los streams",
-        live: "EN VIVO"
+        live: "EN VIVO",
+        rerun: "REPETICIÓN"
     },
     
     // About page

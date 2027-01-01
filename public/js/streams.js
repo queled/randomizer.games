@@ -60,7 +60,7 @@ async function loadStreams() {
             return;
         }
         
-        countEl.textContent = formatStreamsCount(streams.length);
+        countEl.textContent = formatStreamsCount(streams.filter(stream => !stream.rerun).length);
         
         grid.innerHTML = streams.map(stream => {
             const proxyUrl = stream.thumbnailUrl ? `/api/proxy-image?url=${encodeURIComponent(stream.thumbnailUrl)}` : '';
@@ -79,7 +79,7 @@ async function loadStreams() {
                          alt="${escapeHtml(stream.title || '')}" 
                          loading="lazy"
                          data-fallback-src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27320%27 height=%27180%27%3E%3Crect fill=%27%23374151%27 width=%27320%27 height=%27180%27/%3E%3Ctext x=%2750%25%27 y=%2750%25%27 font-size=%2740%27 fill=%27%236b7280%27 text-anchor=%27middle%27 dy=%27.3em%27%3E📺%3C/text%3E%3C/svg%3E">
-                    <span class="stream-live-badge">${typeof i18n !== 'undefined' ? i18n.t('streams.live') : 'LIVE'}</span>
+                    <span class="stream-live-badge${stream.rerun ? ' is-rerun' : ''}">${typeof i18n !== 'undefined' ? i18n.t(stream.rerun ? 'streams.rerun' : 'streams.live') : 'LIVE'}</span>
                     ${stream.viewerCount ? `<span class="stream-viewers">👁 ${formatViewers(stream.viewerCount)}</span>` : ''}
                 </div>
                 <div class="stream-info">

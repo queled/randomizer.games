@@ -420,7 +420,8 @@ const fr = {
         comeBackLater: "Revenez plus tard ou consultez les",
         currentRaces: "courses en cours",
         loadError: "Impossible de charger les streams",
-        live: "EN DIRECT"
+        live: "EN DIRECT",
+        rerun: "REDIFFUSION"
     },
     
     // About page

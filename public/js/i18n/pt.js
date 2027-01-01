@@ -456,7 +456,8 @@ const pt = {
         comeBackLater: "Volte mais tarde ou confira as",
         currentRaces: "corridas atuais",
         loadError: "Não foi possível carregar as transmissões",
-        live: "AO VIVO"
+        live: "AO VIVO",
+        rerun: "REPRISE"
     },
     
     // About page

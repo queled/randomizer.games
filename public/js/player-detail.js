@@ -145,7 +145,7 @@
     if (!liveStreamsPromise) {
       liveStreamsPromise = fetch('/api/streams')
         .then(res => (res.ok ? res.json() : {}))
-        .then(data => data.streams || [])
+        .then(data => (data.streams || []).filter(stream => !stream.rerun))
         .catch(() => []);
     }
     return liveStreamsPromise;

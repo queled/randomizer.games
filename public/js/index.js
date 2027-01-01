@@ -302,7 +302,7 @@ async function loadHomeLive() {
     const res = await fetch('/api/streams?limit=4');
     if (!res.ok) return;
     const data = await res.json();
-    const streams = (data.streams || []).slice(0, 4);
+    const streams = (data.streams || []).filter(stream => !stream.rerun).slice(0, 4);
     if (!streams.length) return;
     renderHomeLive(streams);
     section.hidden = false;

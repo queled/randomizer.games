@@ -188,7 +188,7 @@
                alt="${escapeHtml(s.title || '')}" 
                loading="lazy"
                data-fallback-src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27320%27 height=%27180%27%3E%3Crect fill=%27%23374151%27 width=%27320%27 height=%27180%27/%3E%3Ctext x=%2750%25%27 y=%2750%25%27 font-size=%2740%27 fill=%27%236b7280%27 text-anchor=%27middle%27 dy=%27.3em%27%3E📺%3C/text%3E%3C/svg%3E">
-          <span class="stream-live-badge">${typeof i18n !== 'undefined' ? i18n.t('streams.live') : 'EN DIRECT'}</span>
+          <span class="stream-live-badge${s.rerun ? ' is-rerun' : ''}">${typeof i18n !== 'undefined' ? i18n.t(s.rerun ? 'streams.rerun' : 'streams.live') : 'EN DIRECT'}</span>
           ${s.viewerCount ? `<span class="stream-viewers">👁 ${formatViewers(s.viewerCount)}</span>` : ''}
         </div>
         <div class="stream-info">
@@ -1044,9 +1044,7 @@
         const noStreamsText = typeof i18n !== 'undefined' ? i18n.t('streams.noStreams') : 'Aucun stream en direct pour ce jeu actuellement.';
         streamsListEl.innerHTML = `<div class="no-streams"><p style="font-size:1.5rem;margin-bottom:0.5rem;">😴</p><p style="color:#9ca3af;">${noStreamsText}</p></div>`;
       } else {
-        // Sort streams by viewer count (highest first)
-        streams.sort((a, b) => (b.viewerCount || 0) - (a.viewerCount || 0));
-        const countText = formatStreamsCount(streams.length);
+        const countText = formatStreamsCount(streams.filter(stream => !stream.rerun).length);
         streamsListEl.innerHTML = `
           <p style="color:#9ca3af;margin-bottom:1.5rem;font-size:0.875rem;">${countText}</p>
           <div class="streams-grid">

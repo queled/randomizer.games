@@ -418,7 +418,8 @@ match1: "Partita 1",
         comeBackLater: "Torna più tardi o controlla le",
         currentRaces: "gare in corso",
         loadError: "Impossibile caricare gli streams",
-        live: "IN DIRETTA"
+        live: "IN DIRETTA",
+        rerun: "REPLICA"
     },
     
     // About page

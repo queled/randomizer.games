@@ -420,7 +420,8 @@ roundOf16: "Achtelfinale",
         comeBackLater: "Komm später wieder oder schau dir die",
         currentRaces: "laufenden Rennen an",
         loadError: "Streams konnten nicht geladen werden",
-        live: "LIVE"
+        live: "LIVE",
+        rerun: "WIEDERHOLUNG"
     },
     
     // About page

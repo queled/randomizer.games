@@ -864,6 +864,15 @@ body.spoiler-mode .spoiler-bracket-winner {
     animation: pulse 1.5s infinite;
 }
 
+/* An old stream shown again */
+.stream-live-badge.is-rerun {
+    background-color: #6b7280;
+}
+
+.stream-live-badge.is-rerun::before {
+    display: none;
+}
+
 @keyframes pulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.5; }

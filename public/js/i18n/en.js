@@ -420,7 +420,8 @@ const en = {
         comeBackLater: "Come back later or check the",
         currentRaces: "current races",
         loadError: "Unable to load streams",
-        live: "LIVE"
+        live: "LIVE",
+        rerun: "RERUN"
     },
     
     // About page

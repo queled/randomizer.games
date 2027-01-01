@@ -2,14 +2,19 @@ const { readFileSync } = require('fs');
 const express = require('express');
 const { whenConnected } = require('../config/database');
 const router = express.Router();
-const { Game } = require('../models');
+const { Game, MarathonRun } = require('../models');
 const { isSafeImageContentType } = require('../middleware/security');
 const { cachePath, writeCacheFile } = require('../helpers/cache-files');
+const { staleCache } = require('../helpers/stale-cache');
 const { titleNamesRace } = require('../helpers/restream-titles');
 const { gameGoalFilters, isGoalAllowed } = require('../helpers/racetime-goals');
+const { getExplicitRacetimeSlugs } = require('../helpers/game-matching');
 const { gameLabel } = require('../helpers/game-label');
+const { isRandomizerStream, isRerun, isOriginalGame, isMultiworld, channelsNamed } = require('../helpers/stream-detection');
+const { categoriesOfGames, remainingCategories, gameOfStream, namesToFind, drawsSomething } = require('../helpers/twitch-categories');
+const playersRoutes = require('./players');
 
-// Cache for stream results
+// What the passes leave, kept on disk too
 const cache = {
   data: {},
   expires: {}
@@ -17,8 +22,6 @@ const cache = {
 
 // Time between two passes over Twitch (see refreshStreams)
 const PASS_INTERVAL = 5 * 60 * 1000;
-// The streams of a category: read once for a whole pass, and again by the next one
-const CACHE_TTL = 3 * 60 * 1000;
 // What a pass leaves lasts until the next pass replaces it, even when that one has to
 // wait for Twitch
 const RESULT_TTL = PASS_INTERVAL + 2 * 60 * 1000;
@@ -31,7 +34,7 @@ function getCached(key, maxStale = 0) {
   return null;
 }
 
-function setCache(key, data, ttl = CACHE_TTL) {
+function setCache(key, data, ttl) {
   cache.data[key] = data;
   cache.expires[key] = Date.now() + ttl;
 }
@@ -93,386 +96,6 @@ async function requestTwitchToken() {
   }
 }
 
-// Keywords that must appear in title/tags for combo games (case-insensitive)
-const COMBO_KEYWORDS = {
-  'ootmm': [
-    'ootmm', 'oot mm', 'ootxmm', 'oot x mm', 'ocarina majora', 'oot+mm', 'oot + mm', 'oot/mm', 'oot & mm', 'oot and mm',
-    // The two titles spelled out, "x", "+", "&" or "and" between them
-    ...['ocarina of time', 'oot'].flatMap(oot => ['x', '+', '&', 'and', '/'].map(sep => `${oot} ${sep} majora`))
-  ],
-  'smz3': ['smz3', 'sm z3', 'smxz3', 'sm x z3', 'super metroid link', 'metroid alttp', 'sm+z3', 'z3sm'],
-  'hodbt': ['hodbt', 'hod bt', 'hodxbt', 'harmony bomberman'],
-  'mpcg': ['mpcg', 'crossgame', 'cross game', 'mp1 mp2', 'prime crossover'],
-  'z1m1': ['z1m1', 'z1 m1', 'zelda metroid nes', 'z1xm1'],
-  'z1m1z3m3': ['z1m1z3m3', 'z1m1z3', 'multiworld', 'quad randomizer', 'quad crossover randomizer'],
-  'mmtww': ['wily wars', 'wilywars', 'wily war', 'mmtww', 'mega world', 'megaworld'],
-  'upkmn': ['upr', 'universal pokemon', 'universal pokémon', 'universal randomizer']
-};
-
-// Combo games: streams are fetched from the Twitch categories of their source
-// games, then kept by COMBO_KEYWORDS (all of them when the game has none).
-// Categories are given by ID: Twitch answers some names with a duplicate
-// category (a remake, another version, a stub).
-const COMBO_TWITCH_CATEGORY_IDS = {
-  'ootmm': ['11557', '12482'],
-  'smz3': ['9435', '7595'],
-  'hodbt': ['16541', '8352'],
-  'mpcg': ['14198', '1459'],
-  'z1m1': ['10979', '19813'],
-  'z1m1z3m3': ['10979', '19813', '9435', '7595'],
-  // A remake without a Twitch category: streamed under the games it remakes,
-  // the originals or the remake versions Twitch lists apart
-  'mmtww': ['4815', '12870', '4133', '1478044090', '1003948618', '1311228706'],
-  // A game sold as two editions, the third one has no category
-  'fe14': ['405007883', '1674286069'],
-  // Games sold as two versions, one category each (Twitch also lists the
-  // DWM2 pair together, and the MMBN versions again in the Legacy Collection)
-  'dwm2': ['395287996', '1982003207', '74065666'],
-  'mmbn3': ['1550736308', '1388250717'],
-  'mmbn5': ['1984284718', '324568485', '831068607', '1296951556'],
-  'mmbn6': ['1565051033', '740052011', '1809826844', '1247663652'],
-  'ie2': ['23396', '711834465'],
-  'iegcs': ['259153033', '1080451162'],
-  'medabots': ['20912', '1355062682'],
-  'dwdd': ['1786018241', '22093'],
-  // Twitch lists each pair together and one of its versions apart
-  'pkmnrb': ['3623', '1528763908'],
-  'pkmnbw': ['27602', '1432908059'],
-  'pkmnbw2': ['33734', '1690221315'],
-  // A game and its remaster or enhanced edition, one category each
-  'ff8': ['11282', '1736914392'],
-  'rer': ['418892281', '492035'],
-  'bg2': ['9769', '1116745944'],
-  // A game and its fan remake, one category each
-  'legorrmm': ['9147', '375440842'],
-  // A game randomized on its NES version, also streamed under its remakes'
-  // categories (the Western titles of the mobile, console and DS versions)
-  'dw': ['1565834559', '1775376845'],
-  'dw2': ['604531278', '451728013', '835849790'],
-  'dw3': ['1385699518', '1253712846'],
-  'dw4': ['488153', '1734826487'],
-  // The Super Famicom remake of the first two games, one category each
-  'dq12': ['18994872', '327576750'],
-  // A randomizer of every main game of a series, streamed under each game's
-  // category, pair or version
-  'upkmn': [
-    '3623', '1528763908', '17124',
-    '7528', '185837347', '14543',
-    '9287', '1144464298', '10609', '13332',
-    '2993', '1343302596', '19745', '23857',
-    '27602', '1432908059', '33734', '1690221315',
-    '103828', '2045592890', '460327',
-    '491599', '1926347727', '497334', '351385416'
-  ]
-};
-
-// A hack whose title is an everyday word ("nature", "recovery") counts only when
-// the title ties it to the randomizer ("<title> rando…") or to the base game
-// ("super metroid <title>", "sm: <title>")
-const hackMentions = (bases, ...titles) => titles.flatMap(title => [
-  `${title} rando`,
-  ...bases.flatMap(base => [`${base} ${title}`, `${base}: ${title}`, `${base} - ${title}`])
-]);
-const SM_HACK = ['super metroid', 'sm'];
-const MZM_HACK = ['metroid zero mission', 'metroid: zero mission', 'zero mission', 'mzm', 'zm'];
-
-// Per-game extra filters:
-// - PER_GAME_TITLE_KEYWORDS: require one of these keywords to start a word of the title/tags
-// - PER_GAME_ALLOWED_TWITCH_CATEGORIES: only accept streams whose Twitch category name matches one of these
-const PER_GAME_TITLE_KEYWORDS = {
-  'ootmq': ['master quest', 'mq', 'ootmq'],
-  // ROM hacks have no Twitch category of their own: they are streamed under
-  // the game they modify (stored as their category), named in the title.
-  // Super Metroid hacks: a distinctive name is enough, an everyday word is not
-  'smascent': hackMentions(SM_HACK, 'ascent'),
-  'smcryogenesis': hackMentions(SM_HACK, 'cryogenesis'),
-  'smdc': ['digital cube'],
-  'smtbp': ['blue plague'],
-  'smnature': hackMentions(SM_HACK, 'nature'),
-  'smoxide': hackMentions(SM_HACK, 'oxide'),
-  'smrecovery': hackMentions(SM_HACK, 'recovery'),
-  'smcr': ['cliffhanger redux', ...hackMentions(SM_HACK, 'cliffhanger')],
-  'smescape2': hackMentions(SM_HACK, 'escape ii', 'escape 2'),
-  'smeris': hackMentions(SM_HACK, 'eris'),
-  'smgd': ['golden dawn'],
-  'smhm': ['hyper metroid'],
-  'smpb': ['project base'],
-  'smstardust': hackMentions(SM_HACK, 'stardust'),
-  'smsubversion': hackMentions(SM_HACK, 'subversion'),
-  'smszm': ['super zero mission'],
-  'smvitality': hackMentions(SM_HACK, 'vitality', 'v i t a l i t y'),
-  'smzf': ['z-factor', 'z factor', 'zfactor'],
-  'smredesign': hackMentions(SM_HACK, 'redesign'),
-  'smsj': ['junkoid'],
-  'smcursed': hackMentions(SM_HACK, 'cursed'),
-  'smroj': ['return of justin'],
-  'smmmr': ['mission rescue'],
-  'smod': hackMentions(SM_HACK, 'open doors'),
-  'smverticality': hackMentions(SM_HACK, 'verticality'),
-  'smlw': hackMentions(SM_HACK, 'lost world'),
-  // Zero Mission hacks; "spooky mission" alone must not take Spooky Mission 2
-  'mzmsm': ['spooky mission rando', 'spooky mission 1'],
-  'mzmsm2': ['spooky mission 2', 'spooky mission ii'],
-  'mzmss': ['scrolls six', 'scrolls 6'],
-  'mzmwm': ['winter mission'],
-  'mzmdf': hackMentions(MZM_HACK, 'deep freeze'),
-  'cm64': ['cursed mario'],
-  'sm64sm64': ['spicy mycena'],
-  'smsa2': ['sunshine arcade'],
-  'ootbijmqwt': ['water temple'],
-  'zagdx': ['gdx'],
-  'pkmncrystaldust': ['crystaldust', 'crystal dust'],
-  'pkmng': ['gaia'],
-  // Mods, modpacks and maps, streamed under their base game
-  'bg3tot': ['trials of tav'],
-  'secmod': ['secmod'],
-  'ccmo': ['mental omega'],
-  'ccr': ['reloaded'],
-  'fp': ['platformer'],
-  'payday2cd': ['criminal dawn'],
-  'maem': ['aem'],
-  'mvh': ['vault hunters'],
-  'wynncraft': ['wynncraft'],
-  'dapotheosis': ['drehmal'],
-  'cl': ['citadel'],
-  'mgsmgs': ['masala'],
-  // Versions without a Twitch category of their own, streamed under another one
-  'sth2006': ['sonic 06', 'sonic 2006', 'sonic the hedgehog 2006', 'sonic the hedgehog (2006)', 'sth06'],
-  'ff1&2dos': ['dawn of souls'],
-  'skc': ['knuckles collection', 's&k collection'],
-  // Archipelago games without a Twitch category are streamed under Archipelago
-  'jigsaw': ['jigsaw']
-};
-
-const PER_GAME_ALLOWED_TWITCH_CATEGORIES = {
-  'alttpfs': ['The Legend of Zelda: Four Swords Adventures', 'The Legend of Zelda: Four Swords']
-};
-
-// Twitch game category names (as they appear on Twitch) - fallback only
-const TWITCH_GAME_NAMES = {
-  'alttp': 'The Legend of Zelda: A Link to the Past',
-  'albw': 'The Legend of Zelda: A Link Between Worlds',
-  'botw': 'The Legend of Zelda: Breath of the Wild',
-  'ladx': 'The Legend of Zelda: Link\'s Awakening',
-  'las': 'The Legend of Zelda: Link\'s Awakening',
-  'mm': 'The Legend of Zelda: Majora\'s Mask',
-  'ooa': 'The Legend of Zelda: Oracle of Ages',
-  'oos': 'The Legend of Zelda: Oracle of Seasons',
-  'oot': 'The Legend of Zelda: Ocarina of Time',
-  'oot3d': 'The Legend of Zelda: Ocarina of Time 3D',
-  'ootmm': 'The Legend of Zelda: Ocarina of Time', // combo
-  'ss': 'The Legend of Zelda: Skyward Sword',
-  'tmc': 'The Legend of Zelda: The Minish Cap',
-  'tp': 'The Legend of Zelda: Twilight Princess',
-  'tww': 'The Legend of Zelda: The Wind Waker',
-  'twwhd': 'The Legend of Zelda: The Wind Waker HD',
-  'z1': 'The Legend of Zelda',
-  'z2': 'Zelda II: The Adventure of Link',
-  
-  'smz3': 'Super Metroid', // combo
-  'z1m1': 'The Legend of Zelda', // combo
-  'z1m1z3m3': 'The Legend of Zelda', // mega combo
-  
-  'am2r': 'AM2R',
-  'm1': 'Metroid',
-  'md': 'Metroid Dread',
-  'mf': 'Metroid Fusion',
-  'mp': 'Metroid Prime',
-  'mp2': 'Metroid Prime 2: Echoes',
-  'mp3': 'Metroid Prime 3: Corruption',
-  'mpcg': 'Metroid Prime', // combo
-  'mpr': 'Metroid Prime Remastered',
-  'msr': 'Metroid: Samus Returns',
-  'mzm': 'Metroid: Zero Mission',
-  'sm': 'Super Metroid',
-  
-  'aos': 'Castlevania: Aria of Sorrow',
-  'c2': 'Castlevania II: Simon\'s Quest',
-  'cotm': 'Castlevania: Circle of the Moon',
-  'dos': 'Castlevania: Dawn of Sorrow',
-  'hod': 'Castlevania: Harmony of Dissonance',
-  'hodbt': 'Castlevania: Harmony of Dissonance', // combo
-  'ooe': 'Castlevania: Order of Ecclesia',
-  'por': 'Castlevania: Portrait of Ruin',
-  'sotn': 'Castlevania: Symphony of the Night',
-  
-  'kh2fm': ['Kingdom Hearts II', 'Kingdom Hearts HD 1.5 + 2.5 ReMIX'],
-  'kh3': 'Kingdom Hearts III',
-  'khfm': ['Kingdom Hearts', 'Kingdom Hearts HD 1.5 + 2.5 ReMIX'],
-  
-  'pm': 'Paper Mario',
-  'pmttyd': 'Paper Mario: The Thousand-Year Door',
-  'sm64': 'Super Mario 64',
-  'smb3': 'Super Mario Bros. 3',
-  'smr': 'Super Mario RPG',
-  'smw': 'Super Mario World',
-  'mlss': 'Mario & Luigi: Superstar Saga',
-  
-  'dk64': 'Donkey Kong 64',
-  'dkr': 'Diddy Kong Racing',
-  
-  'ff': 'Final Fantasy',
-  'ff5': 'Final Fantasy V',
-  'ff6': 'Final Fantasy VI',
-  
-  'dw': 'Dragon Warrior',
-  'dw2': 'Dragon Warrior II',
-  'dw3': 'Dragon Warrior III',
-  'dw4': 'Dragon Warrior IV',
-  
-  'mm2': 'Mega Man 2',
-  
-  'pkmne': 'Pokémon Emerald',
-  'prb': 'Pokémon Red and Blue',
-  'up': 'Pokémon Crystal', // randomizer of several games
-  
-  'alundra': 'Alundra',
-  'arzette': 'Arzette: The Jewel of Faramore',
-  'bk': 'Banjo-Kazooie',
-  'blasphemous': 'Blasphemous',
-  'brotn': 'Bloodstained: Ritual of the Night',
-  'bt': 'Bomberman Tournament',
-  'crystalis': 'Crystalis',
-  'ct': 'Chrono Trigger',
-  'de': 'Deus Ex',
-  'dmw3': 'Digimon World 3',
-  'hk': 'Hollow Knight',
-  'iog': 'Illusion of Gaia',
-  'l2ow': 'Lufia II: Rise of the Sinistrals',
-  'landstalker': 'Landstalker',
-  'psychonauts': 'Psychonauts',
-  'rer': 'Resident Evil',
-  'sb': 'Soul Blazer',
-  'sekiro': 'Sekiro: Shadows Die Twice',
-  'soe': 'Secret of Evermore',
-  'som': 'Secret of Mana',
-  'tboo': 'The Battle of Olympus',
-  'terranigma': 'Terranigma',
-  'timespinner': 'Timespinner',
-  'tunic': 'TUNIC',
-  'wl3': 'Wario Land 3',
-  'xc2': 'Xenoblade Chronicles 2',
-  'zexion': 'Zexion'
-};
-
-// Categories for which we should include all streams in the Twitch category
-// (no title/tag 'randomizer' filtering). Lowercase keys.
-const PASS_THROUGH_TWITCH_CATEGORIES = new Set(['archipelago']);
-
-// Catch-all Twitch categories where some streamers put their randomizer runs:
-// not a game of the site, so only queried for the aggregate list, filtered
-// like any category, and shown without a game since the category doesn't tell
-const MULTI_GAME_TWITCH_CATEGORY_IDS = [
-  '27284' // Retro
-];
-
-// Acronymes/diminutifs des randomizers à chercher dans le titre des streams
-// Mappé par Twitch game name (ou array de noms) pour vérifier que c'est la bonne catégorie
-const RANDOMIZER_ACRONYMS = {
-  'The Legend of Zelda: A Link to the Past': ['alttpr', 'lttpr', 'z3r', 'quad randomizer', 'quad crossover randomizer'],
-  'The Legend of Zelda: A Link Between Worlds': ['albwr'],
-  'The Legend of Zelda: Breath of the Wild': ['botwr'],
-  'The Legend of Zelda: Link\'s Awakening': ['ladxr', 'lasr', 'ladx rando'],
-  'The Legend of Zelda: Majora\'s Mask': ['mmr', 'mm rando'],
-  'The Legend of Zelda: Oracle of Ages': ['ooar', 'ooa rando'],
-  'The Legend of Zelda: Oracle of Seasons': ['oosr', 'oos rando'],
-  'The Legend of Zelda: Ocarina of Time': ['ootr', 'oot rando'],
-  'The Legend of Zelda: Ocarina of Time 3D': ['oot3dr'],
-  'The Legend of Zelda: Skyward Sword': ['ssr', 'ss rando', 'sshd rando'],
-  'The Legend of Zelda: The Minish Cap': ['tmcr', 'tmc rando'],
-  'The Legend of Zelda: Twilight Princess': ['tpr', 'tp rando'],
-  'The Legend of Zelda: The Wind Waker': ['twwr', 'tww rando', 'wwr'],
-  'The Legend of Zelda: The Wind Waker HD': ['twwhdr'],
-  'The Legend of Zelda': ['z1r', 'loz1r', 'tloz1r', 'quad randomizer', 'quad crossover randomizer'],
-  'Zelda II: The Adventure of Link': ['z2r', 'aol rando'],
-  
-  'AM2R': ['am2r rando', 'am2rr'],
-  'Metroid': ['m1r', 'nes metroid rando', 'quad randomizer', 'quad crossover randomizer'],
-  'Metroid Dread': ['dread rando', 'mdr'],
-  'Metroid Fusion': ['mfr', 'fusion rando'],
-  'Metroid Prime': ['mpr', 'prime rando', 'mp1r'],
-  'Metroid Prime 2: Echoes': ['mp2r', 'echoes rando'],
-  'Metroid Prime 3: Corruption': ['mp3r', 'corruption rando'],
-  'Metroid Prime Remastered': ['mprr', 'remastered rando'],
-  'Metroid: Samus Returns': ['msrr', 'sr rando'],
-  'Metroid: Zero Mission': ['mzmr', 'zm rando'],
-  'Super Metroid': ['smr', 'sm rando', 'varia', 'quad randomizer', 'quad crossover randomizer'],
-  
-  'Castlevania: Aria of Sorrow': ['aosr', 'aos rando'],
-  'Castlevania II: Simon\'s Quest': ['cv2r', 'simons quest rando'],
-  'Castlevania: Circle of the Moon': ['cotmr', 'cotm rando'],
-  'Castlevania: Dawn of Sorrow': ['dosr', 'dos rando'],
-  'Castlevania: Harmony of Dissonance': ['hodr', 'hod rando'],
-  'Castlevania: Order of Ecclesia': ['ooer', 'ooe rando'],
-  'Castlevania: Portrait of Ruin': ['porr', 'por rando'],
-  'Castlevania: Symphony of the Night': ['sotnr', 'sotn rando'],
-  
-  'Kingdom Hearts II': ['kh2r', 'kh2 rando', 'kh2fm rando'],
-  'Kingdom Hearts HD 1.5 + 2.5 ReMIX': ['kh2r', 'kh2fm rando', 'khfmr'],
-  'Kingdom Hearts III': ['kh3r', 'kh3 rando'],
-  'Kingdom Hearts': ['khfmr', 'kh1 rando'],
-  
-  'Paper Mario': ['pm64r', 'pm64 rando'],
-  'Paper Mario: The Thousand-Year Door': ['ttydr', 'ttyd rando', 'pmttyd rando'],
-  'Super Mario 64': ['sm64r', 'sm64 rando'],
-  'Super Mario Bros. 3': ['smb3r', 'smb3 rando'],
-  'Super Mario RPG': ['smrpgr', 'smrpg rando'],
-  'Super Mario World': ['smwr', 'smw rando'],
-  'Mario & Luigi: Superstar Saga': ['mlssr', 'mlss rando'],
-  
-  'Donkey Kong 64': ['dk64r', 'dk64 rando'],
-  'Diddy Kong Racing': ['dkrr', 'dkr rando'],
-  
-  'Final Fantasy': ['ff1r', 'ffr', 'ff1 rando'],
-  'Final Fantasy V': ['ff5r', 'ffvr', 'ffvcd'],
-  'Final Fantasy VI': ['ff6r', 'ff6wc', 'worlds collide'],
-  
-  'Dragon Warrior': ['dwr', 'dw1r'],
-  'Dragon Warrior II': ['dw2r'],
-  'Dragon Warrior III': ['dw3r'],
-  'Dragon Warrior IV': ['dw4r'],
-  
-  'Mega Man 2': ['mm2r', 'mm2 rando'],
-  
-  'Pokémon Emerald': ['emerald rando', 'pkmne'],
-  'Pokémon Red and Blue': ['pokemon rando', 'pkmnrb'],
-  'Pokémon Crystal': ['crystal rando', 'universal pokemon'],
-  
-  'Alundra': ['alundra rando'],
-  'Arzette: The Jewel of Faramore': ['arzette rando'],
-  'Banjo-Kazooie': ['bkr', 'bk rando'],
-  'Blasphemous': ['blasphe rando'],
-  'Bloodstained: Ritual of the Night': ['rotn rando', 'bsrotn'],
-  'Bomberman Tournament': ['bmtr'],
-  'Chrono Trigger': ['jets of time', 'ctjot'],
-  'Crystalis': ['crystalis rando'],
-  'Deus Ex': ['dxr', 'deus ex rando'],
-  'Digimon World 3': ['dmw3r', 'dw3 rando'],
-  'Hollow Knight': ['hkr', 'hk rando', 'hollow knight rando'],
-  'Illusion of Gaia': ['iogr', 'iog rando'],
-  'Landstalker': ['landstalker rando'],
-  'Lufia II: Rise of the Sinistrals': ['lufia rando', 'l2ow'],
-  'Psychonauts': ['psy rando'],
-  'Resident Evil': ['re rando', 'resident evil rando'],
-  'Sekiro: Shadows Die Twice': ['sekiro rando'],
-  'Secret of Evermore': ['evermizer', 'soe rando'],
-  'Secret of Mana': ['somr', 'som rando'],
-  'Soul Blazer': ['soul blazer rando'],
-  'Terranigma': ['terranigma rando', 'terrafluky'],
-  'The Battle of Olympus': ['tboo rando'],
-  'Timespinner': ['timespinner rando'],
-  'TUNIC': ['tunic rando'],
-  'Wario Land 3': ['wl3r', 'wl3 rando'],
-  'Xenoblade Chronicles 2': ['xc2r', 'xc2 rando']
-};
-
-
-// Cache for Twitch game IDs
-const gameIdCache = {};
-const gameIdNotFound = new Map(); // name -> expiry, unknown to the one-name lookup
-const GAME_ID_NOT_FOUND_TTL = 30 * 60 * 1000;
-const twitchStreamsInFlight = new Map();
-
 function twitchHeaders(token) {
   return {
     'Client-ID': TWITCH_CLIENT_ID,
@@ -488,15 +111,20 @@ const twitchBucket = { tokens: null, limit: 800, updatedAt: 0 };
 const TWITCH_MAX_RETRIES = 3;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+/** Requests Twitch would still accept now (all of them until its first answer). */
+function twitchRequestsLeft() {
+  if (twitchBucket.tokens === null) return twitchBucket.limit;
+  const refilled = (Date.now() - twitchBucket.updatedAt) * twitchBucket.limit / 60000;
+  return Math.min(twitchBucket.limit, twitchBucket.tokens + refilled);
+}
+
 async function takeTwitchRequestSlot() {
   for (;;) {
     if (twitchBucket.tokens === null) return; // quota unknown until the first answer
-    const now = Date.now();
-    const refilled = (now - twitchBucket.updatedAt) * twitchBucket.limit / 60000;
-    const tokens = Math.min(twitchBucket.limit, twitchBucket.tokens + refilled);
+    const tokens = twitchRequestsLeft();
     if (tokens >= 1) {
       twitchBucket.tokens = tokens - 1;
-      twitchBucket.updatedAt = now;
+      twitchBucket.updatedAt = Date.now();
       return;
     }
     await sleep(Math.ceil((1 - tokens) * 60000 / twitchBucket.limit));
@@ -543,59 +171,68 @@ async function twitchFetch(url, token, options = {}) {
   return response;
 }
 
-// Resolve many Twitch category names at once (100 per request) into gameIdCache,
-// instead of one /helix/games request per name
-async function prefetchTwitchGameIds(names, token) {
-  const pending = Array.from(new Set(names.map(n => String(n || '').trim()).filter(Boolean)))
-    .filter(name => !gameIdCache[name] && !((gameIdNotFound.get(name) || 0) > Date.now()));
-
-  for (let start = 0; start < pending.length; start += 100) {
-    const chunk = pending.slice(start, start + 100);
-    try {
-      const params = chunk.map(name => `name=${encodeURIComponent(name)}`).join('&');
-      const response = await twitchFetch(`https://api.twitch.tv/helix/games?${params}`, token);
-      if (!response.ok) continue; // leave these to the one-by-one lookup
-      const data = await response.json();
-      const idByName = new Map((data.data || []).map(game => [String(game.name || '').toLowerCase(), game.id]));
-      for (const name of chunk) {
-        const id = idByName.get(name.toLowerCase());
-        // Names Twitch answers under another title (aliases) are left to the
-        // one-name lookup, which resolves them
-        if (id) gameIdCache[name] = id;
-      }
-    } catch (error) {
-      console.warn('Batched Twitch game lookup failed:', error?.message || error);
-    }
+/** What Twitch answers to a request, null when it refuses or fails. */
+async function askTwitch(path, params) {
+  const token = await getTwitchToken();
+  if (!token) return null;
+  try {
+    const response = await twitchFetch(`https://api.twitch.tv/helix/${path}?${new URLSearchParams(params)}`, token);
+    return response.ok ? await response.json() : null;
+  } catch (error) {
+    console.warn('Twitch request failed (%s):', path, error?.message || error);
+    return null;
   }
 }
 
-// Raw Twitch streams of one category (null when Twitch refuses). The same
-// category is often asked twice in a row (by id, then by name resolving to
-// that id): the identical request is shared for a minute.
-const RAW_CATEGORY_STREAMS_TTL = 60 * 1000;
-const rawCategoryStreams = new Map(); // categoryId -> { expiresAt, promise }
+// Category ids by name, for the games whose sheet has none
+const categoryIds = new Map();
+const unknownNames = new Map(); // name Twitch does not know → when to ask again
+const UNKNOWN_NAME_TTL = 6 * 60 * 60 * 1000;
 
-function fetchCategoryRawStreams(categoryId, token) {
-  const key = String(categoryId);
-  const entry = rawCategoryStreams.get(key);
-  if (entry && entry.expiresAt > Date.now()) return entry.promise;
-
-  const promise = (async () => {
-    const response = await twitchFetch(`https://api.twitch.tv/helix/streams?game_id=${encodeURIComponent(key)}&first=100`, token);
-    if (!response.ok) return null;
-    const data = await response.json();
-    return data.data || [];
-  })();
-  rawCategoryStreams.set(key, { expiresAt: Date.now() + RAW_CATEGORY_STREAMS_TTL, promise });
-  // A refusal or error is not kept: the next caller asks Twitch again
-  promise.then(result => {
-    if (result === null) rawCategoryStreams.delete(key);
-  }, () => rawCategoryStreams.delete(key));
-  if (rawCategoryStreams.size > 2000) {
-    const now = Date.now();
-    for (const [k, v] of rawCategoryStreams) if (v.expiresAt <= now) rawCategoryStreams.delete(k);
+async function findCategoryIds(names) {
+  const unresolved = () => [...new Set(names)].filter(name => !categoryIds.has(name) && !(unknownNames.get(name) > Date.now()));
+  const left = unresolved();
+  while (left.length) {
+    const answer = await askTwitch('games', left.splice(0, 100).map(name => ['name', name]));
+    for (const { id, name } of answer?.data || []) {
+      names.filter(asked => asked.toLowerCase() === name.toLowerCase()).forEach(asked => categoryIds.set(asked, id));
+    }
   }
-  return promise;
+  // A game Twitch lists under another title is only found when asked for alone
+  for (const name of unresolved()) {
+    const answer = await askTwitch('games', { name });
+    if (answer?.data?.length) categoryIds.set(name, answer.data[0].id);
+    else if (answer) unknownNames.set(name, Date.now() + UNKNOWN_NAME_TTL);
+  }
+  return categoryIds;
+}
+
+// 2,000 streams: the biggest categories have more, with hardly a viewer
+const MAX_CATEGORY_PAGES = 20;
+
+/** The live streams of a category, most watched first. */
+async function streamsOfCategory(categoryId) {
+  const streams = [];
+  let after;
+  for (let page = 0; page < MAX_CATEGORY_PAGES; page++) {
+    const answer = await askTwitch('streams', { game_id: categoryId, first: 100, ...(after && { after }) });
+    streams.push(...(answer?.data || []));
+    after = answer?.pagination?.cursor;
+    // Twitch leaves some streams out of a full page, and gives a cursor after the last one
+    if (!after || answer.data.length < 80) break;
+  }
+  return streams;
+}
+
+/** The streams of those of these channels (logins) that are live. */
+async function streamsOfChannels(logins) {
+  const left = [...new Set(logins)].filter(login => /^\w{1,25}$/.test(login));
+  const streams = [];
+  while (left.length) {
+    const answer = await askTwitch('streams', [['first', 100], ...left.splice(0, 100).map(login => ['user_login', login])]);
+    streams.push(...(answer?.data || []));
+  }
+  return streams;
 }
 
 async function mapWithConcurrency(items, concurrency, mapper) {
@@ -617,622 +254,80 @@ async function mapWithConcurrency(items, concurrency, mapper) {
   return results;
 }
 
-async function getTwitchGameId(gameName, token) {
-  if (gameIdCache[gameName]) {
-    return gameIdCache[gameName];
-  }
-  // Recently looked up and unknown to Twitch
-  if ((gameIdNotFound.get(gameName) || 0) > Date.now()) {
+const RACETIME_HOST_URL = 'https://racetime.gg';
+
+async function askRacetime(path) {
+  try {
+    const response = await fetch(`${RACETIME_HOST_URL}${path}`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+    });
+    return response.ok ? await response.json() : null;
+  } catch (error) {
+    console.warn('racetime.gg request failed (%s):', path, error?.message || error);
     return null;
   }
-
-  try {
-    const response = await twitchFetch(`https://api.twitch.tv/helix/games?name=${encodeURIComponent(gameName)}`, token);
-
-    if (response.ok) {
-      const data = await response.json();
-      if (data.data && data.data.length > 0) {
-        gameIdCache[gameName] = data.data[0].id;
-        return data.data[0].id;
-      }
-      // Twitch answered that this name does not exist: don't ask again for a while
-      gameIdNotFound.set(gameName, Date.now() + GAME_ID_NOT_FOUND_TTL);
-    }
-  } catch (error) {
-    console.error(`Error fetching Twitch game ID for ${gameName}:`, error);
-  }
-  
-  return null;
 }
 
-async function fetchTwitchStreamsByCategoryId(categoryId, gameNameForFilter, includeAll = false) {
-  const normalizedCategoryId = String(categoryId || '').trim();
-  if (!normalizedCategoryId) {
-    return [];
-  }
-
-  const cacheKey = `twitch-streams:category-id:${normalizedCategoryId}:${includeAll ? 'all' : 'filtered'}`;
-  const cachedStreams = getCached(cacheKey);
-  if (cachedStreams) {
-    return cachedStreams;
-  }
-
-  const inflight = twitchStreamsInFlight.get(cacheKey);
-  if (inflight) {
-    return inflight;
-  }
-
-  const requestPromise = (async () => {
-    const token = await getTwitchToken();
-    if (!token) {
-      return [];
+/**
+ * The races in progress of the games' randomizers: [{ gameId, players }], a player being
+ * { login, names, live: the channel is, playing: not done yet }.
+ */
+async function racesInProgress(sheets) {
+  const gamesOfSlug = new Map();
+  for (const sheet of sheets) {
+    const goals = gameGoalFilters(sheet.integrations?.racetime);
+    for (const slug of getExplicitRacetimeSlugs(sheet)) {
+      gamesOfSlug.set(slug, [...(gamesOfSlug.get(slug) || []), { id: sheet.id, goals }]);
     }
-
-    const streams = [];
-
-    try {
-      const rawStreams = await fetchCategoryRawStreams(normalizedCategoryId, token);
-
-      if (rawStreams) {
-        let candidateStreams = rawStreams;
-
-        if (!includeAll) {
-          candidateStreams = candidateStreams.filter(stream => isRandomizerStream(stream, gameNameForFilter || stream.game_name));
-        }
-
-        streams.push(...candidateStreams.map(stream => ({
-          platform: 'twitch',
-          id: stream.id,
-          userName: stream.user_name,
-          userLogin: stream.user_login,
-          title: stream.title,
-          viewerCount: stream.viewer_count,
-          thumbnailUrl: stream.thumbnail_url?.replace('{width}', '320').replace('{height}', '180'),
-          gameName: stream.game_name,
-          tags: stream.tags || [],
-          url: `https://twitch.tv/${stream.user_login}`,
-          startedAt: stream.started_at
-        })));
-      }
-    } catch (error) {
-      console.error('Error fetching Twitch streams by category ID:', error);
-    }
-
-    setCache(cacheKey, streams);
-    return streams;
-  })();
-
-  twitchStreamsInFlight.set(cacheKey, requestPromise);
-  try {
-    return await requestPromise;
-  } finally {
-    twitchStreamsInFlight.delete(cacheKey);
   }
-}
-
-// Whether a stream's title or tags contain one of the keywords at the start
-// of a word ("abc" must not match "xabc")
-function streamMentions(stream, keywords) {
-  const title = (stream.title || '').toLowerCase();
-  const tags = (stream.tags || []).map(t => (t || '').toLowerCase()).join(' ');
-  const combined = title + ' ' + tags;
-  return keywords.some(keyword => {
-    const escaped = keyword.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return new RegExp(`(^|[^a-z0-9])${escaped}`).test(combined);
+  const races = ((await askRacetime('/races/data'))?.races || []).flatMap(race => {
+    const slug = race.category?.slug;
+    const game = (gamesOfSlug.get(slug) || []).find(({ goals }) => isGoalAllowed(goals, slug, race.goal));
+    return game && race.status?.value === 'in_progress' ? [{ gameId: game.id, path: race.data_url }] : [];
+  });
+  return mapWithConcurrency(races, 4, async ({ gameId, path }) => {
+    const entrants = (await askRacetime(path))?.entrants || [];
+    return {
+      gameId,
+      players: entrants.filter(entrant => entrant.user).map(({ user, status, stream_live: live }) => ({
+        login: String(user.twitch_name || '').toLowerCase(),
+        names: [user.name, user.twitch_name].filter(Boolean),
+        live: Boolean(live),
+        playing: status?.value === 'in_progress'
+      }))
+    };
   });
 }
 
-// A category shared by a game and its mods or duplicates: a stream naming a mod
-// goes to it, any other to the first game that needs no keyword
-function gameOfSharedCategory(stream, refs) {
-  const named = refs.find(r => PER_GAME_TITLE_KEYWORDS[r.gameId] && streamMentions(stream, PER_GAME_TITLE_KEYWORDS[r.gameId]));
-  return (named || refs.find(r => !PER_GAME_TITLE_KEYWORDS[r.gameId]) || refs[0]).gameId;
-}
+const HOUR_MS = 60 * 60 * 1000;
+const REGULAR_MIN_RACES = 10;
+const REGULAR_LAST_RACE = 365 * 24 * HOUR_MS;
 
-// Filter streams for combo games by checking if title/tags contain combo-specific keywords
-function filterComboStreams(streams, gameId) {
-  const keywords = COMBO_KEYWORDS[gameId.toLowerCase()];
-  if (!keywords || keywords.length === 0) {
-    return streams; // No filtering for non-combo games
-  }
+// Map of Twitch login → ids of the games whose randomizer this player races regularly
+const regularRacers = staleCache('the regular racers', async () => {
+  const { players } = await playersRoutes.getPlayersList();
+  return new Map(players
+    .filter(player => player.twitch && player.lastRaceAt > Date.now() - REGULAR_LAST_RACE)
+    .map(player => [player.twitch.toLowerCase(), player.racesByGame.filter(game => game.count >= REGULAR_MIN_RACES).map(game => game.gameId)]));
+}, 6 * HOUR_MS);
 
-  return streams.filter(stream => streamMentions(stream, keywords));
-}
+// The channels of the marathons whose schedules are imported (MarathonRun)
+const MARATHON_CHANNELS = { gdq: ['gamesdonequick'], esa: ['esamarathon', 'esamarathon2'] };
 
-const RANDO_WORD = /(^|[^a-z0-9])(randos?|randomi[sz]ed)([^a-z0-9]|$)/;
-
-// Check if a stream is a randomizer stream based on title, tags, and game-specific acronyms
-function isRandomizerStream(stream, gameName) {
-  const title = (stream.title || '').toLowerCase();
-  const tags = (stream.tags || []).map(t => t.toLowerCase());
-
-  // Extra global rule: accept streams with explicit multiworld/archipelago mention in title or tags.
-  // The game category constraint is already enforced upstream via Twitch game_id filtering
-  // (the Twitch "Multiworld" category itself is an unrelated game and is never queried).
-  if (title.includes('multiworld') || title.includes('archipelago')) {
-    return true;
-  }
-  if (tags.some(t => t.includes('multiworld') || t.includes('archipelago'))) {
-    return true;
-  }
-  
-  // Check generic randomizer/rando mentions. "randomizer" is specific enough inside
-  // another word (title "<Game>Randomizer", tag "<Series>Randomizer"); "rando" and "randomized"
-  // must be whole words, or "random", "Randolocke" and Spanish "explorando" match
-  if ([title, ...tags].some(text => /randomi[sz]er/.test(text) || RANDO_WORD.test(text))) {
-    return true;
-  }
-  
-  // Check game-specific acronyms in title
-  const acronyms = RANDOMIZER_ACRONYMS[gameName];
-  if (acronyms && acronyms.length > 0) {
-    // Check if any acronym appears in the title
-    // Use word boundary matching to avoid false positives (e.g., "ABC" not matching "XABC")
-    for (const acronym of acronyms) {
-      const acroLower = acronym.toLowerCase();
-      // For short acronyms, use word boundary check
-      // For longer phrases, use simple includes
-      if (acroLower.includes(' ')) {
-        // Multi-word phrase - simple includes
-        if (title.includes(acroLower)) {
-          return true;
-        }
-      } else {
-        // Single word/acronym - check with word boundaries
-        // Match if surrounded by non-alphanumeric or at start/end
-        const regex = new RegExp(`(?:^|[^a-z0-9])${acroLower}(?:[^a-z0-9]|$)`, 'i');
-        if (regex.test(title)) {
-          return true;
-        }
-      }
-    }
-  }
-  
-  return false;
-}
-
-async function fetchTwitchStreams(gameName, includeAll = false) {
-  const normalizedGameName = String(gameName || '').trim();
-  if (!normalizedGameName) {
-    return [];
-  }
-
-  const cacheKey = `twitch-streams:${normalizedGameName.toLowerCase()}:${includeAll ? 'all' : 'filtered'}`;
-  const cachedStreams = getCached(cacheKey);
-  if (cachedStreams) {
-    return cachedStreams;
-  }
-
-  const inflight = twitchStreamsInFlight.get(cacheKey);
-  if (inflight) {
-    return inflight;
-  }
-
-  const requestPromise = (async () => {
-  const token = await getTwitchToken();
-  if (!token) {
-    return [];
-  }
-
-  const streams = [];
-  
-  try {
-    // Get the Twitch game ID for the game category
-    const gameId = await getTwitchGameId(normalizedGameName, token);
-    
-    if (gameId) {
-      const rawStreams = await fetchCategoryRawStreams(gameId, token);
-
-      if (rawStreams) {
-        let candidateStreams = rawStreams;
-
-        // By default, only include streams that mention randomizer/rando in title or tags,
-        // OR that use game-specific acronyms.
-        // For some Twitch categories (e.g., Archipelago) we want to include all streams
-        // regardless of title/tags because the category itself implies randomizer content.
-        if (!includeAll) {
-          candidateStreams = candidateStreams.filter(stream => isRandomizerStream(stream, normalizedGameName));
-        }
-
-        streams.push(...candidateStreams.map(stream => ({
-          platform: 'twitch',
-          id: stream.id,
-          userName: stream.user_name,
-          userLogin: stream.user_login,
-          title: stream.title,
-          viewerCount: stream.viewer_count,
-          thumbnailUrl: stream.thumbnail_url?.replace('{width}', '320').replace('{height}', '180'),
-          gameName: stream.game_name,
-          tags: stream.tags || [],
-          url: `https://twitch.tv/${stream.user_login}`,
-          startedAt: stream.started_at
-        })));
-      }
-    }
-  } catch (error) {
-    console.error('Error fetching Twitch streams:', error);
-  }
-
-  setCache(cacheKey, streams);
-  return streams;
-  })();
-
-  twitchStreamsInFlight.set(cacheKey, requestPromise);
-  try {
-    return await requestPromise;
-  } finally {
-    twitchStreamsInFlight.delete(cacheKey);
-  }
-}
-
-// ============================================================================
-// Racetime.gg real-time augmentation
-//
-// Complementary source (never replaces the Twitch-category detection above):
-// races currently in progress on racetime.gg expose their entrants, each of
-// which can be flagged "stream_live" with a linked Twitch channel. We use this
-// to catch streamers whose Twitch title/tags don't mention the randomizer
-// (mistagged streams), by confirming with the Twitch API that they're
-// actually live. If anything here fails, we simply return no extra streams.
-// ============================================================================
-
-const RACETIME_HOST_URL = 'https://racetime.gg';
-const RACETIME_LIVE_CACHE_TTL = 90 * 1000; // races/entrants change fast
-
-function getRacetimeSlugsForGame(gameDoc) {
-  const slugs = new Set();
-  const rt = gameDoc?.integrations?.racetime;
-  if (rt?.gameSlug) slugs.add(String(rt.gameSlug).toLowerCase().trim());
-  if (Array.isArray(rt?.gameSlugs)) {
-    rt.gameSlugs.forEach(slug => {
-      if (slug) slugs.add(String(slug).toLowerCase().trim());
-    });
-  }
-  return Array.from(slugs).filter(Boolean);
-}
-
-function extractTwitchLoginFromChannelUrl(channelUrl) {
-  try {
-    const parsed = new URL(String(channelUrl || ''));
-    if (!/(^|\.)twitch\.tv$/i.test(parsed.hostname)) return null;
-    const login = parsed.pathname.split('/').filter(Boolean)[0];
-    return login ? login.toLowerCase() : null;
-  } catch (e) {
-    return null;
-  }
-}
-
-// Fetch the list of currently in-progress races for a racetime category slug
-async function fetchRacetimeInProgressRaces(slug) {
-  const cacheKey = `racetime-live:category:${slug}`;
-  const cached = getCached(cacheKey);
-  if (cached) return cached;
-
-  let races = [];
-  try {
-    const response = await fetch(`${RACETIME_HOST_URL}/${encodeURIComponent(slug)}/data`, {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-    });
-    if (response.ok) {
-      const data = await response.json();
-      races = Array.isArray(data.current_races)
-        ? data.current_races.filter(r => r?.status?.value === 'in_progress' && r?.data_url)
-        : [];
-    }
-  } catch (error) {
-    console.warn(`Racetime live fetch failed for category ${slug}:`, error?.message || error);
-  }
-
-  setCache(cacheKey, races, RACETIME_LIVE_CACHE_TTL);
-  return races;
-}
-
-// Entrants of a race: those live-streaming (with a Twitch channel), and the
-// names every entrant goes by, to recognize the race in a restream's title
-async function fetchRacetimeLiveEntrants(dataUrl) {
-  const cacheKey = `racetime-live:race:${dataUrl}`;
-  const cached = getCached(cacheKey);
-  if (cached) return cached;
-
-  let result = { liveEntrants: [], players: [] };
-  try {
-    const response = await fetch(`${RACETIME_HOST_URL}${dataUrl}`, {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-    });
-    if (response.ok) {
-      const data = await response.json();
-      const entrants = Array.isArray(data.entrants) ? data.entrants : [];
-      const raceUrl = data.url ? `${RACETIME_HOST_URL}${data.url}` : null;
-      const raceGoal = data.goal?.name || null;
-      result.liveEntrants = entrants
-        .filter(e => e?.stream_live && e?.user?.twitch_channel)
-        .map(e => {
-          const login = (e.user.twitch_name || extractTwitchLoginFromChannelUrl(e.user.twitch_channel) || '').toLowerCase();
-          if (!login) return null;
-          return { twitchLogin: login, raceUrl, raceGoal };
-        })
-        .filter(Boolean);
-      result.players = entrants
-        .filter(e => e?.user)
-        .map(e => ({
-          names: [e.user.name, e.user.twitch_name, extractTwitchLoginFromChannelUrl(e.user.twitch_channel)].filter(Boolean),
-          twitchLogin: (e.user.twitch_name || extractTwitchLoginFromChannelUrl(e.user.twitch_channel) || '').toLowerCase()
-        }));
-      result.raceUrl = raceUrl;
-      result.raceGoal = raceGoal;
-    }
-  } catch (error) {
-    console.warn(`Racetime live entrants fetch failed for ${dataUrl}:`, error?.message || error);
-  }
-
-  setCache(cacheKey, result, RACETIME_LIVE_CACHE_TTL);
-  return result;
-}
-
-// Confirm live status/viewer count directly with Twitch for a batch of logins (no title/tag filtering)
-async function fetchTwitchStreamsByLogins(logins) {
-  const uniqueLogins = Array.from(new Set((logins || []).map(l => String(l || '').toLowerCase()).filter(Boolean))).slice(0, 100);
-  if (!uniqueLogins.length) return [];
-
-  const token = await getTwitchToken();
-  if (!token) return [];
-
-  try {
-    const params = uniqueLogins.map(login => `user_login=${encodeURIComponent(login)}`).join('&');
-    const response = await twitchFetch(`https://api.twitch.tv/helix/streams?${params}&first=100`, token);
-
-    if (!response.ok) return [];
-
-    const data = await response.json();
-    return (data.data || []).map(stream => ({
-      platform: 'twitch',
-      id: stream.id,
-      userName: stream.user_name,
-      userLogin: stream.user_login,
-      title: stream.title,
-      viewerCount: stream.viewer_count,
-      thumbnailUrl: stream.thumbnail_url?.replace('{width}', '320').replace('{height}', '180'),
-      gameName: stream.game_name,
-      tags: stream.tags || [],
-      url: `https://twitch.tv/${stream.user_login}`,
-      startedAt: stream.started_at,
-      twitchCategoryId: stream.game_id
-    }));
-  } catch (error) {
-    console.warn('Error confirming racetime-detected streams with Twitch:', error?.message || error);
-    return [];
-  }
-}
-
-// Restreams of racetime.gg races in progress: broadcasts of the races' Twitch
-// categories, on another channel than a player's, whose title names the race's
-// players (a tournament restream's title rarely says "rando").
-async function findRestreamsOfRaces(races, categoryIds) {
-  if (!races.length || !categoryIds.length) return [];
-  const token = await getTwitchToken();
-  if (!token) return [];
-
-  const playerLogins = new Set(races.flatMap(race => race.players.map(p => p.twitchLogin)).filter(Boolean));
-  const rawLists = await Promise.all(categoryIds.map(id => fetchCategoryRawStreams(id, token).catch(() => null)));
-  const restreams = [];
-  for (const stream of rawLists.flatMap(list => list || [])) {
-    const login = String(stream.user_login || '').toLowerCase();
-    if (!login || playerLogins.has(login)) continue;
-    const race = races.find(r => titleNamesRace(stream.title, r.players.map(p => p.names)));
-    if (!race) continue;
-    restreams.push({
-      platform: 'twitch',
-      id: stream.id,
-      userName: stream.user_name,
-      userLogin: login,
-      title: stream.title,
-      viewerCount: stream.viewer_count,
-      thumbnailUrl: stream.thumbnail_url?.replace('{width}', '320').replace('{height}', '180'),
-      gameName: stream.game_name,
-      tags: stream.tags || [],
-      url: `https://twitch.tv/${stream.user_login}`,
-      startedAt: stream.started_at,
-      source: 'racetime-restream',
-      raceUrl: race.raceUrl || null,
-      raceGoal: race.raceGoal || null
-    });
-  }
-  return restreams;
-}
-
-// Build extra stream entries for a game by cross-referencing racetime.gg live races with Twitch.
-// Purely additive: returns [] on any error or when the game has no racetime slug configured.
-async function fetchRacetimeLiveStreamsForGame(gameDoc, gameIdLower) {
-  try {
-    const slugs = getRacetimeSlugsForGame(gameDoc);
-    if (!slugs.length) return [];
-
-    const goalFilters = gameGoalFilters(gameDoc.integrations.racetime);
-    const candidates = [];
-    const racesWithPlayers = [];
-    for (const slug of slugs) {
-      const races = (await fetchRacetimeInProgressRaces(slug))
-        .filter(race => isGoalAllowed(goalFilters, slug, race.goal));
-      const raceEntrants = await mapWithConcurrency(races, 4, race => fetchRacetimeLiveEntrants(race.data_url));
-      for (const race of raceEntrants) {
-        candidates.push(...race.liveEntrants);
-        if (race.players.length >= 2) racesWithPlayers.push(race);
-      }
-    }
-    if (!candidates.length) return [];
-
-    const raceInfoByLogin = new Map();
-    for (const candidate of candidates) {
-      if (!raceInfoByLogin.has(candidate.twitchLogin)) {
-        raceInfoByLogin.set(candidate.twitchLogin, candidate);
-      }
-    }
-
-    const confirmedStreams = await fetchTwitchStreamsByLogins(Array.from(raceInfoByLogin.keys()));
-
-    const streams = confirmedStreams.map(({ twitchCategoryId, ...stream }) => {
-      const info = raceInfoByLogin.get(String(stream.userLogin || '').toLowerCase());
-      return {
-        ...stream,
-        gameId: gameIdLower,
-        source: 'racetime-live',
-        raceUrl: info?.raceUrl || null,
-        raceGoal: info?.raceGoal || null
-      };
-    });
-
-    const categoryIds = Array.from(new Set(confirmedStreams.map(s => s.twitchCategoryId).filter(Boolean)));
-    const restreams = await findRestreamsOfRaces(racesWithPlayers, categoryIds);
-    const knownLogins = new Set(streams.map(s => String(s.userLogin || '').toLowerCase()));
-    for (const restream of restreams) {
-      if (knownLogins.has(restream.userLogin)) continue;
-      knownLogins.add(restream.userLogin);
-      streams.push({ ...restream, gameId: gameIdLower });
-    }
-    return streams;
-  } catch (error) {
-    console.warn('Racetime live augmentation failed for %s:', gameIdLower, error?.message || error);
-    return [];
-  }
-}
-
-// preloadedDoc: the game document when the caller already has it (same
-// lookup as below: enabled game whose id is exactly gameIdLower), or null
-// refresh: built again even if the last result is still valid
-async function buildGameStreamsResult(gameId, preloadedDoc, { refresh = false } = {}) {
-  const gameIdLower = String(gameId || '').toLowerCase();
-  const cacheKey = `streams:${gameIdLower}`;
-
-  const cached = !refresh && getCached(cacheKey);
-  if (cached) {
-    return cached;
-  }
-
-  const gameDoc = preloadedDoc !== undefined
-    ? preloadedDoc
-    : await Game.findOne({ id: gameIdLower, enabled: { $ne: false } });
-  if (!gameDoc) {
-    return {
-      gameId,
-      streams: [],
-      total: 0,
-      message: 'Game not supported yet',
-      fetchedAt: new Date().toISOString()
-    };
-  }
-
-  const comboCategoryIds = COMBO_TWITCH_CATEGORY_IDS[gameIdLower];
-  let twitchStreamsAll = [];
-
-  if (comboCategoryIds) {
-    const results = await Promise.all(comboCategoryIds.map(id => fetchTwitchStreamsByCategoryId(id, null)));
-    const streamMap = new Map();
-    for (const stream of results.flat()) {
-      if (!streamMap.has(stream.id)) streamMap.set(stream.id, stream);
-    }
-    twitchStreamsAll = filterComboStreams(Array.from(streamMap.values()), gameIdLower);
-  } else {
-    const twitchCategoryId = gameDoc.integrations?.twitch?.categoryId;
-    const twitchNameFromDb = gameDoc.integrations?.twitch?.categoryName;
-    const fallbackName = TWITCH_GAME_NAMES[gameIdLower] || gameDoc.official?.name || gameDoc.name;
-    const twitchGameName = twitchNameFromDb || fallbackName;
-
-    const includeAllForDocCategory = PASS_THROUGH_TWITCH_CATEGORIES.has(String(twitchNameFromDb || '').toLowerCase());
-
-    if (twitchCategoryId) {
-      twitchStreamsAll = await fetchTwitchStreamsByCategoryId(twitchCategoryId, twitchGameName, includeAllForDocCategory);
-    }
-
-    if (twitchStreamsAll.length === 0 && !twitchGameName) {
-      return {
-        gameId,
-        streams: [],
-        total: 0,
-        message: 'Game not supported yet',
-        fetchedAt: new Date().toISOString()
-      };
-    }
-
-    let twitchStreams = [];
-    // The name leads to the category just read: asking by name would give nothing more
-    const sameCategory = twitchCategoryId && twitchNameFromDb && gameIdCache[twitchNameFromDb] === String(twitchCategoryId);
-
-    if (twitchStreamsAll.length === 0 && Array.isArray(twitchGameName)) {
-      const results = await Promise.all(twitchGameName.map(name => fetchTwitchStreams(name, PASS_THROUGH_TWITCH_CATEGORIES.has(String(name).toLowerCase()))));
-      const streamMap = new Map();
-      for (const streams of results) {
-        for (const stream of streams) {
-          if (!streamMap.has(stream.id)) {
-            streamMap.set(stream.id, stream);
-          }
-        }
-      }
-      twitchStreams = Array.from(streamMap.values());
-    } else if (twitchStreamsAll.length === 0 && !sameCategory) {
-      twitchStreams = await fetchTwitchStreams(twitchGameName, PASS_THROUGH_TWITCH_CATEGORIES.has(String(twitchGameName).toLowerCase()));
-    }
-
-    if (twitchStreamsAll.length === 0) {
-      twitchStreamsAll = twitchStreams;
-    }
-  }
-
-  try {
-    const titleKeywords = PER_GAME_TITLE_KEYWORDS[gameIdLower];
-    if (titleKeywords && titleKeywords.length > 0) {
-      twitchStreamsAll = twitchStreamsAll.filter(s => streamMentions(s, titleKeywords));
-    }
-
-    const allowedCats = PER_GAME_ALLOWED_TWITCH_CATEGORIES[gameIdLower];
-    if (allowedCats && allowedCats.length > 0) {
-      const allowed = allowedCats.map(a => a.toLowerCase());
-      twitchStreamsAll = twitchStreamsAll.filter(s => allowed.includes((s.gameName || '').toLowerCase()));
-    }
-  } catch (e) {
-    console.warn('Per-game stream filtering failed for', gameIdLower, e);
-  }
-
-  // Show the site's name rather than the Twitch styling (all capitals), except where the
-  // category tells which game is played: combos and multi-game categories (Archipelago)
-  const siteGameName = gameLabel(gameDoc);
-  let allStreams = twitchStreamsAll
-    .map(stream => ({
-      ...stream,
-      ...(siteGameName && !comboCategoryIds && !PASS_THROUGH_TWITCH_CATEGORIES.has(String(stream.gameName || '').toLowerCase())
-        ? { gameName: siteGameName }
-        : {}),
-      gameId: gameIdLower
-    }));
-
-  // Additive augmentation: cross-reference racetime.gg live races to catch
-  // streams that Twitch's category/title/tag detection missed (mistagged streams).
-  // Never removes or alters anything found by the original method above.
-  try {
-    const knownIds = new Set(allStreams.map(s => s.id));
-    const racetimeStreams = await fetchRacetimeLiveStreamsForGame(gameDoc, gameIdLower);
-    for (const stream of racetimeStreams) {
-      if (!knownIds.has(stream.id)) {
-        knownIds.add(stream.id);
-        allStreams.push(stream);
-      }
-    }
-  } catch (e) {
-    console.warn('Racetime live augmentation skipped for', gameIdLower, e?.message || e);
-  }
-
-  allStreams = allStreams.sort((a, b) => (b.viewerCount || 0) - (a.viewerCount || 0));
-
-  const result = {
-    gameId,
-    streams: allStreams,
-    total: allStreams.length,
-    fetchedAt: new Date().toISOString()
-  };
-
-  setCache(cacheKey, result, RESULT_TTL);
-  return result;
+/** The randomizer runs a marathon may be showing now, hours late or early: [{ gameId, channels }] */
+async function marathonRunsNow() {
+  const runs = await MarathonRun.find({
+    gameSlug: { $ne: null },
+    startedAt: { $gt: new Date(Date.now() - 6 * HOUR_MS), $lt: new Date(Date.now() + 2 * HOUR_MS) }
+  }).select('source gameSlug restreams.url').lean();
+  return runs.map(run => ({
+    gameId: run.gameSlug,
+    channels: [
+      ...(MARATHON_CHANNELS[run.source] || []),
+      ...(run.restreams || []).map(({ url }) => String(url).match(/twitch\.tv\/(\w+)\/?$/)?.[1]?.toLowerCase()).filter(Boolean)
+    ]
+  }));
 }
 
 // Every game as a pass needs it. Plain objects: made into Mongoose documents, all these
@@ -1241,302 +336,147 @@ const loadGamesOfPass = () => Game.find({ enabled: { $ne: false } })
   .select('id name official.name randomizer.displayName randomizer.shortName integrations.twitch integrations.racetime')
   .lean();
 
-// Twitch category names a game's stream lookup may use (see buildGameStreamsResult)
-function twitchNamesForGame(gameDoc) {
-  const gameIdLower = String(gameDoc.id || '').toLowerCase();
-  if (COMBO_TWITCH_CATEGORY_IDS[gameIdLower]) return [];
-  const name = gameDoc.integrations?.twitch?.categoryName
-    || TWITCH_GAME_NAMES[gameIdLower] || gameDoc.official?.name || gameDoc.name;
-  return Array.isArray(name) ? name : [name];
-}
-
-// Resolve every game's Twitch category names in a few batched requests
-// instead of one per game (which, with the stream requests, exceeded
-// Twitch's rate limit). Stream lists stay one request per category: a
-// multi-category request cannot tell whether it returned every stream.
-async function prefetchTwitchForGames(gameDocs) {
-  const token = await getTwitchToken();
-  if (!token) return;
-  try {
-    const names = gameDocs.flatMap(twitchNamesForGame).filter(n => typeof n === 'string');
-    await prefetchTwitchGameIds(names, token);
-  } catch (error) {
-    // The per-game lookups below still work without the prefetch
-    console.warn('Twitch prefetch failed:', error?.message || error);
-  }
-}
-
-async function buildStreamsStatsByGame() {
-  const gameDocs = await loadGamesOfPass();
-  const gameIds = gameDocs
-    .map(game => String(game.id || '').toLowerCase())
-    .filter(Boolean);
-  // Same document buildGameStreamsResult would find: id stored exactly in lowercase
-  const docById = new Map();
-  for (const doc of gameDocs) {
-    if (doc.id && doc.id === doc.id.toLowerCase() && !docById.has(doc.id)) docById.set(doc.id, doc);
-  }
-
-  await prefetchTwitchForGames(Array.from(docById.values()));
-
-  const stats = {};
-  const concurrency = Math.min(8, gameIds.length);
-  let index = 0;
-
-  async function worker() {
-    while (index < gameIds.length) {
-      const currentIndex = index;
-      index += 1;
-      const gameId = gameIds[currentIndex];
-
-      try {
-        const result = await buildGameStreamsResult(gameId, docById.get(gameId) || null, { refresh: true });
-        const streams = result?.streams || [];
-        stats[gameId] = {
-          streamers: streams.length,
-          viewers: streams.reduce((sum, stream) => sum + (stream.viewerCount || 0), 0)
-        };
-      } catch (error) {
-        stats[gameId] = { streamers: 0, viewers: 0 };
-      }
-    }
-  }
-
-  await Promise.all(Array.from({ length: concurrency || 1 }, () => worker()));
-
+/** The categories a pass reads, by id, what remains besides them, and the label of each game. */
+async function loadCategories() {
+  const sheets = await loadGamesOfPass();
+  const categories = categoriesOfGames(sheets, await findCategoryIds(namesToFind(sheets)));
   return {
-    stats,
-    totalGames: gameIds.length,
-    fetchedAt: new Date().toISOString()
+    sheets,
+    labels: new Map(sheets.map(sheet => [sheet.id, gameLabel(sheet)])),
+    categories: new Map(categories.map(category => [category.id, category])),
+    remaining: remainingCategories(sheets)
   };
 }
 
-// Building these stats queries Twitch for every game and can take tens of
-// seconds: refreshStreams keeps them fresh, and an expired result is still
-// served (up to STATS_MAX_STALE) until the next pass replaces it.
-const STATS_BY_GAME_KEY = 'streams:stats-by-game';
-const STATS_MAX_STALE = 30 * 60 * 1000;
-let statsByGameInFlight = null;
+const isRandomizerElsewhere = (stream, { categories, remaining }) => !categories.has(stream.game_id)
+  && !drawsSomething(stream.game_name)
+  && isRandomizerStream(stream, remaining.rules);
 
-function refreshStreamsStatsByGame() {
-  if (!statsByGameInFlight) {
-    statsByGameInFlight = buildStreamsStatsByGame()
-      .then(result => {
-        setCache(STATS_BY_GAME_KEY, result, RESULT_TTL);
-        return result;
-      })
-      .finally(() => {
-        statsByGameInFlight = null;
-      });
-  }
-  return statsByGameInFlight;
-}
-
-router.get('/stats/by-game', async (req, res, next) => {
-  try {
-    res.json(getCached(STATS_BY_GAME_KEY, STATS_MAX_STALE) || await refreshStreamsStatsByGame());
-  } catch (error) {
-    next(error);
-  }
-});
-
-// Get live streams for a game
-router.get('/:gameId', async (req, res, next) => {
-  try {
-    const { gameId } = req.params;
-    const result = await buildGameStreamsResult(gameId);
-    res.json(result);
-  } catch (error) {
-    next(error);
-  }
-});
-
-const TWITCH_AVATAR_MAX_BYTES = 2 * 1024 * 1024;
-
-// Profile pictures are served by Twitch's CDN only
-function isTwitchCdnUrl(url) {
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === 'https:' && parsed.hostname === 'static-cdn.jtvnw.net';
-  } catch (e) {
-    return false;
-  }
-}
-
-/** The bytes of a Twitch channel's picture, null when it has none. Throws when it cannot be had. */
-async function fetchTwitchAvatar(login) {
-  const token = await getTwitchToken();
-  if (!token) throw new Error('Twitch API not configured');
-  const response = await twitchFetch(`https://api.twitch.tv/helix/users?login=${encodeURIComponent(login)}`, token);
-  if (!response.ok) throw new Error(`Twitch answered ${response.status}`);
-  const url = (await response.json())?.data?.[0]?.profile_image_url;
-  if (!isTwitchCdnUrl(url)) return null;
-
-  const image = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
-  if (!image.ok) throw new Error(`The Twitch CDN answered ${image.status}`);
-  if (!isSafeImageContentType(image.headers.get('content-type'))
-    || Number(image.headers.get('content-length')) > TWITCH_AVATAR_MAX_BYTES) return null;
-  const bytes = Buffer.from(await image.arrayBuffer());
-  return bytes.length <= TWITCH_AVATAR_MAX_BYTES ? bytes : null;
-}
-
-// Former address of the Twitch avatars, still held by some browsers and pages
-router.get('/twitch-avatar/:username', (req, res) => {
-  res.redirect(302, `/api/avatar?twitch=${encodeURIComponent(req.params.username)}`);
-});
-
-// Get all randomizer streams (not game-specific)
-// Every live randomizer stream: Twitch categories of all the games plus racetime live entrants
+/** Every live randomizer stream, as the pages get them. */
 async function buildAllStreams() {
-  const token = await getTwitchToken();
-  if (!token) {
-    return { streams: [], total: 0, message: 'Twitch API not configured' };
-  }
+  if (!await getTwitchToken()) return { streams: [], total: 0, message: 'Twitch API not configured' };
 
-  // Build reverse map: Twitch game name -> gameIds (from DB only)
-  const fallbackTwitchGameToGameIds = new Map();
-  const twitchCategoryIdToGameRefs = new Map();
-  const comboGameIds = [];
-  const games = await loadGamesOfPass();
-  await prefetchTwitchForGames(games);
-  for (const game of games) {
-    const gameId = (game.id || '').toLowerCase();
-    // Combo games share their source games' categories: kept by their keywords, as on their page
-    if (COMBO_TWITCH_CATEGORY_IDS[gameId]) {
-      comboGameIds.push(gameId);
-      continue;
-    }
-    const twitchCategoryId = game.integrations?.twitch?.categoryId;
-    const twitchNameFromDb = game.integrations?.twitch?.categoryName;
-    const fallbackName = TWITCH_GAME_NAMES[gameId] || game.official?.name || game.name;
-    const twitchGameName = twitchNameFromDb || fallbackName;
+  const context = await loadCategories();
+  const { sheets, labels, categories, remaining } = context;
+  const isCategoryOf = (categoryId, gameId) => Boolean(categories.get(categoryId)?.games.some(game => game.id === gameId));
 
-    if (twitchCategoryId) {
-      if (!twitchCategoryIdToGameRefs.has(twitchCategoryId)) {
-        twitchCategoryIdToGameRefs.set(twitchCategoryId, []);
-      }
-      twitchCategoryIdToGameRefs.get(twitchCategoryId).push({
-        gameId,
-        categoryName: twitchNameFromDb || ''
-      });
-    } else {
-      if (!twitchGameName) continue;
-      const names = Array.isArray(twitchGameName) ? twitchGameName : [twitchGameName];
-      for (const name of names) {
-        if (!fallbackTwitchGameToGameIds.has(name)) {
-          fallbackTwitchGameToGameIds.set(name, []);
-        }
-        fallbackTwitchGameToGameIds.get(name).push(gameId);
-      }
-    }
-  }
-
-  // Get all streams from known randomizer games
-  const allStreams = [];
-  const streamMap = new Map(); // To deduplicate
-  
-  try {
-    // Combo games first: a stream naming the combo goes to it, not to a source game
-    const comboResults = await mapWithConcurrency(comboGameIds, 4, async (gameId) => {
-      const results = await Promise.all(COMBO_TWITCH_CATEGORY_IDS[gameId].map(id => fetchTwitchStreamsByCategoryId(id, null)));
-      return { streams: filterComboStreams(results.flat(), gameId), primaryGameId: gameId };
-    });
-
-    // Fetch streams from known categories with bounded concurrency
-    const categoryEntries = Array.from(twitchCategoryIdToGameRefs.entries());
-    const categoryResults = await mapWithConcurrency(categoryEntries, 8, async ([categoryId, refs]) => {
-      const primary = refs[0] || { gameId: 'unknown', categoryName: '' };
-      const includeAll = PASS_THROUGH_TWITCH_CATEGORIES.has(String(primary.categoryName || '').toLowerCase());
-      const streams = await fetchTwitchStreamsByCategoryId(categoryId, primary.categoryName, includeAll);
-      // A multi-game category (Archipelago) doesn't tell which game is played
-      return { streams, primaryGameId: includeAll ? null : primary.gameId, refs: includeAll ? null : refs };
-    });
-    const multiGameResults = await mapWithConcurrency(MULTI_GAME_TWITCH_CATEGORY_IDS, 2, async (categoryId) => ({
-      streams: await fetchTwitchStreamsByCategoryId(categoryId, null),
-      primaryGameId: null
-    }));
-    categoryResults.push(...multiGameResults);
-
-    for (const result of [...comboResults, ...categoryResults]) {
-      for (const stream of (result?.streams || [])) {
-        if (!streamMap.has(stream.id)) {
-          streamMap.set(stream.id, {
-            ...stream,
-            gameId: result.refs ? gameOfSharedCategory(stream, result.refs) : result.primaryGameId
-          });
-        }
-      }
-    }
-
-    // Fallback only for games without explicit categoryId
-    const fallbackGameNames = Array.from(fallbackTwitchGameToGameIds.keys());
-    const fallbackResults = await mapWithConcurrency(fallbackGameNames, 8, async (gameName) => {
-      const includeAll = PASS_THROUGH_TWITCH_CATEGORIES.has(String(gameName).toLowerCase());
-      const streams = await fetchTwitchStreams(gameName, includeAll);
-      const gameIds = fallbackTwitchGameToGameIds.get(gameName) || [];
-      const primaryGameId = includeAll ? null : (gameIds[0] || 'unknown');
-      return { streams, primaryGameId };
-    });
-
-    for (const result of fallbackResults) {
-      for (const stream of (result?.streams || [])) {
-        if (!streamMap.has(stream.id)) {
-          streamMap.set(stream.id, {
-            ...stream,
-            gameId: result.primaryGameId
-          });
-        }
-      }
-    }
-    
-    allStreams.push(...streamMap.values());
-
-    // Additive augmentation: cross-reference racetime.gg live races per game
-    // to catch mistagged Twitch streams. Never removes anything found above.
-    try {
-      const gamesWithRacetimeSlug = games.filter(g => getRacetimeSlugsForGame(g).length > 0);
-      const racetimeResults = await mapWithConcurrency(gamesWithRacetimeSlug, 4, async (game) => {
-        const gameId = (game.id || '').toLowerCase();
-        return fetchRacetimeLiveStreamsForGame(game, gameId);
-      });
-      for (const streams of racetimeResults) {
-        for (const stream of (streams || [])) {
-          if (!streamMap.has(stream.id)) {
-            streamMap.set(stream.id, stream);
-            allStreams.push(stream);
-          }
-        }
-      }
-    } catch (error) {
-      console.warn('Racetime live augmentation skipped for aggregate streams:', error?.message || error);
-    }
-  } catch (error) {
-    console.error('Error fetching Twitch streams:', error);
-  }
-
-  // Twitch category names follow each publisher's styling (all capitals): show the site's name
-  const siteGameNames = new Map(games.map(g => [(g.id || '').toLowerCase(), gameLabel(g)]));
-  for (const stream of allStreams) {
-    const siteName = stream.gameId && siteGameNames.get(stream.gameId);
-    if (siteName) stream.gameName = siteName;
-  }
-
-  // Sort streams by viewer count (highest first)
-  allStreams.sort((a, b) => (b.viewerCount || 0) - (a.viewerCount || 0));
-
-  const result = {
-    streams: allStreams,
-    total: allStreams.length,
-    fetchedAt: new Date().toISOString()
+  const found = new Map(); // by Twitch id: the first source to find a stream tells its game
+  const add = (stream, gameId) => {
+    if (!found.has(stream.id)) found.set(stream.id, { stream, gameId });
   };
 
+  // The players of the races in progress, whose titles do not always tell
+  const [races, regulars] = await Promise.all([racesInProgress(sheets), regularRacers.get()]);
+  const racers = new Map(races.flatMap(race => race.players.filter(player => player.live).map(player => [player.login, { ...player, race }])));
+  const racesOfCategory = new Map();
+  for (const stream of await streamsOfChannels([...racers.keys()])) {
+    const { race, playing } = racers.get(stream.user_login);
+    // Once done with the race, they may play something else
+    if (!playing && !isCategoryOf(stream.game_id, race.gameId)) continue;
+    add(stream, race.gameId);
+    if (!racesOfCategory.has(stream.game_id)) racesOfCategory.set(stream.game_id, new Set());
+    racesOfCategory.get(stream.game_id).add(race);
+  }
 
-  return result;
+  await mapWithConcurrency([...categories.values()], 8, async category => {
+    const itsRaces = [...(racesOfCategory.get(category.id) || [])];
+    for (const stream of await streamsOfCategory(category.id)) {
+      if (category.all || isRandomizerStream(stream, category.rules)) {
+        add(stream, gameOfStream(stream.title, category));
+        continue;
+      }
+      // A restream names the players of its race more often than the randomizer
+      const race = itsRaces.find(({ players }) => titleNamesRace(stream.title, players.map(player => player.names)));
+      if (race) {
+        add(stream, race.gameId);
+        continue;
+      }
+      // One sign is enough from those who race the randomizer
+      const raced = regulars.get(stream.user_login)?.find(gameId => category.gameIds.includes(gameId));
+      if (raced && isRandomizerStream(stream, { ...category.rules, signsNeeded: 1 })) add(stream, raced);
+    }
+  });
+
+  for (const stream of await streamsOfChannels(getCached(ELSEWHERE_KEY, DISCOVERY_INTERVAL) || [])) {
+    if (isRandomizerElsewhere(stream, context)) add(stream, gameOfStream(stream.title, remaining));
+  }
+
+  // The channels a title names play along, unless their own title tells otherwise: the same
+  // game, or any other in a multiworld
+  const naming = new Map(); // by login
+  for (const { stream, gameId } of found.values()) {
+    if (isRerun(stream.title)) continue;
+    const multiworld = categories.get(stream.game_id)?.all || isMultiworld(stream.title);
+    for (const login of channelsNamed(stream.title)) naming.set(login, [...(naming.get(login) || []), { gameId, multiworld }]);
+  }
+  for (const stream of await streamsOfChannels([...naming.keys()])) {
+    const category = categories.get(stream.game_id);
+    if (!category || isOriginalGame(stream.title) || isRerun(stream.title)) continue;
+    const named = naming.get(stream.user_login);
+    const sameGame = named.find(({ gameId }) => category.gameIds.includes(gameId));
+    if (sameGame) add(stream, sameGame.gameId);
+    else if (named.some(({ multiworld }) => multiworld)) add(stream, gameOfStream(stream.title, category));
+  }
+
+  // A marathon's channel takes the category of each run, and seldom names it in its title
+  const runs = await marathonRunsNow();
+  for (const stream of await streamsOfChannels(runs.flatMap(run => run.channels))) {
+    const run = runs.find(({ gameId, channels }) => channels.includes(stream.user_login) && isCategoryOf(stream.game_id, gameId));
+    if (run) add(stream, run.gameId);
+  }
+
+  const streams = [...found.values()].map(({ stream, gameId }) => ({
+    platform: 'twitch',
+    id: stream.id,
+    userName: stream.user_name,
+    userLogin: stream.user_login,
+    title: stream.title,
+    viewerCount: stream.viewer_count,
+    thumbnailUrl: stream.thumbnail_url?.replace('{width}', '320').replace('{height}', '180'),
+    // The site's name rather than Twitch's, which follows the styling of each publisher
+    gameName: labels.get(gameId) || categories.get(stream.game_id)?.name || stream.game_name,
+    gameId,
+    tags: stream.tags || [],
+    url: `https://twitch.tv/${stream.user_login}`,
+    startedAt: stream.started_at,
+    ...(isRerun(stream.title) && { rerun: true })
+  }));
+  // Most watched first, old streams shown again last
+  streams.sort((a, b) => Boolean(a.rerun) - Boolean(b.rerun) || (b.viewerCount || 0) - (a.viewerCount || 0));
+  return { streams, total: streams.length, fetchedAt: new Date().toISOString() };
 }
 
-// Building the list queries Twitch for every game and takes up to a minute: like the stats
-// by game, refreshStreams keeps it fresh so no page waits for it, and an expired list is
-// still served (up to ALL_STREAMS_MAX_STALE).
+// Randomizers outside the categories of a pass: games without a sheet, events, art… The
+// channels found are followed by the passes, as long as their title tells of a randomizer
+const ELSEWHERE_KEY = 'streams:elsewhere';
+const DISCOVERY_INTERVAL = 30 * 60 * 1000;
+const MAX_DISCOVERY_PAGES = 1500;
+// Left to the passes and to the other jobs, which use the same quota
+const RESERVED_REQUESTS = 400;
+let nextDiscovery = 0;
+
+/** Goes through every live stream of Twitch, some 700 requests made when nothing else needs them. */
+async function discoverStreams() {
+  const context = await loadCategories();
+  const logins = new Set();
+  let after;
+  for (let page = 0; page < MAX_DISCOVERY_PAGES; page++) {
+    while (twitchRequestsLeft() < RESERVED_REQUESTS) await sleep(1000);
+    const params = { first: 100, ...(after && { after }) };
+    const answer = await askTwitch('streams', params) || await askTwitch('streams', params);
+    if (!answer) return; // the channels already known stay
+    for (const stream of answer.data) {
+      if (isRandomizerElsewhere(stream, context)) logins.add(stream.user_login);
+    }
+    after = answer.pagination?.cursor;
+    if (!after) break;
+  }
+  setCache(ELSEWHERE_KEY, [...logins], DISCOVERY_INTERVAL);
+}
+
+// Building the list queries Twitch for every game and takes up to a minute: refreshStreams
+// keeps it fresh so no page waits for it, and an expired list is still served (up to
+// ALL_STREAMS_MAX_STALE).
 const ALL_STREAMS_KEY = 'streams:all';
 const ALL_STREAMS_MAX_STALE = 15 * 60 * 1000;
 let allStreamsInFlight = null;
@@ -1580,8 +520,8 @@ function restoreStreams() {
   }
 }
 
-// One pass over Twitch and racetime.gg: the whole list, then the streams and the counts of
-// each game, which mostly use what the list has just read
+// One pass over Twitch and racetime.gg, then now and then a look at the rest of Twitch (on
+// the production server only: a local one shares its quota)
 let passRunning = false;
 
 async function refreshStreams() {
@@ -1590,8 +530,13 @@ async function refreshStreams() {
   try {
     const { streams } = await refreshAllStreams();
     if (!streams.length) return;
-    await refreshStreamsStatsByGame();
     await saveStreams();
+    if (process.env.NODE_ENV === 'production' && Date.now() > nextDiscovery) {
+      nextDiscovery = Infinity; // one at a time
+      discoverStreams()
+        .catch(error => console.warn('Search for streams on the rest of Twitch failed:', error?.message || error))
+        .finally(() => { nextDiscovery = Date.now() + DISCOVERY_INTERVAL; });
+    }
   } catch (error) {
     console.warn('Refresh of the streams failed:', error?.message || error);
   } finally {
@@ -1632,8 +577,75 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+/** Live streams and viewers of each game that has some. */
+function statsByGame(streams) {
+  const stats = {};
+  for (const { gameId, viewerCount, rerun } of streams) {
+    if (!gameId || rerun) continue;
+    stats[gameId] ??= { streamers: 0, viewers: 0 };
+    stats[gameId].streamers += 1;
+    stats[gameId].viewers += viewerCount || 0;
+  }
+  return stats;
+}
+
+router.get('/stats/by-game', async (req, res, next) => {
+  try {
+    const { streams, fetchedAt } = await getAllStreams();
+    res.json({ stats: statsByGame(streams), fetchedAt });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Live streams of a game
+router.get('/:gameId', async (req, res, next) => {
+  try {
+    const gameId = req.params.gameId.toLowerCase();
+    const list = await getAllStreams();
+    const streams = list.streams.filter(stream => stream.gameId === gameId);
+    res.json({ gameId, streams, total: streams.length, fetchedAt: list.fetchedAt });
+  } catch (error) {
+    next(error);
+  }
+});
+
+const TWITCH_AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+
+// Profile pictures are served by Twitch's CDN only
+function isTwitchCdnUrl(url) {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' && parsed.hostname === 'static-cdn.jtvnw.net';
+  } catch (e) {
+    return false;
+  }
+}
+
+/** The bytes of a Twitch channel's picture, null when it has none. Throws when it cannot be had. */
+async function fetchTwitchAvatar(login) {
+  const token = await getTwitchToken();
+  if (!token) throw new Error('Twitch API not configured');
+  const response = await twitchFetch(`https://api.twitch.tv/helix/users?login=${encodeURIComponent(login)}`, token);
+  if (!response.ok) throw new Error(`Twitch answered ${response.status}`);
+  const url = (await response.json())?.data?.[0]?.profile_image_url;
+  if (!isTwitchCdnUrl(url)) return null;
+
+  const image = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+  if (!image.ok) throw new Error(`The Twitch CDN answered ${image.status}`);
+  if (!isSafeImageContentType(image.headers.get('content-type'))
+    || Number(image.headers.get('content-length')) > TWITCH_AVATAR_MAX_BYTES) return null;
+  const bytes = Buffer.from(await image.arrayBuffer());
+  return bytes.length <= TWITCH_AVATAR_MAX_BYTES ? bytes : null;
+}
+
+// Former address of the Twitch avatars, still held by some browsers and pages
+router.get('/twitch-avatar/:username', (req, res) => {
+  res.redirect(302, `/api/avatar?twitch=${encodeURIComponent(req.params.username)}`);
+});
+
 module.exports = router;
 module.exports.getAllStreams = getAllStreams;
 module.exports.fetchTwitchAvatar = fetchTwitchAvatar;
 // Live streams of a game as last counted, 0 when not counted yet (pages must not wait for Twitch)
-module.exports.cachedLiveStreams = (gameId) => cache.data[STATS_BY_GAME_KEY]?.stats?.[String(gameId).toLowerCase()]?.streamers || 0;
+module.exports.cachedLiveStreams = (gameId) => statsByGame(getCached(ALL_STREAMS_KEY, ALL_STREAMS_MAX_STALE)?.streams || [])[gameId]?.streamers || 0;

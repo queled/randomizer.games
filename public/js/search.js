@@ -213,7 +213,7 @@
       <a class="stream-card" href="https://twitch.tv/${login}" target="_blank" rel="noopener noreferrer">
         <div class="stream-thumbnail">
           <img src="${escHtml(thumb)}" alt="" loading="lazy" data-fallback-src="${escHtml(fallback)}">
-          <span class="stream-live-badge">${escHtml(tr('streams.live', 'LIVE'))}</span>
+          <span class="stream-live-badge${stream.rerun ? ' is-rerun' : ''}">${escHtml(stream.rerun ? tr('streams.rerun', 'RERUN') : tr('streams.live', 'LIVE'))}</span>
           ${stream.viewerCount ? `<span class="stream-viewers">👁 ${escHtml(new Intl.NumberFormat(locale, { notation: 'compact' }).format(stream.viewerCount))}</span>` : ''}
         </div>
         <div class="stream-info">

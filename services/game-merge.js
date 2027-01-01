@@ -6,7 +6,7 @@ function renameRaceGames(oldId, newId) {
     $set: {
       games: { $setUnion: [{ $map: { input: '$games', as: 'g', in: { $cond: [{ $eq: ['$$g', oldId] }, newId, '$$g'] } } }, []] }
     }
-  }]);
+  }], { updatePipeline: true });
 }
 
 /**

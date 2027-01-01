@@ -18,7 +18,7 @@
     if (!text) return '';
     const raw = String(text);
     if (!query) return escHtml(raw);
-    const regex = new RegExp(`(${escapeRegex(String(query))})`, 'gi');
+    const regex = new RegExp(`(${searchPattern(query)})`, 'gi');
     return raw
       .split(regex)
       .map((part, index) => (index % 2 === 1
@@ -27,8 +27,27 @@
       .join('');
   }
 
-  function escapeRegex(str) {
-    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // What the server looks for, accents or not: mirror of helpers/search-pattern.js, keep
+  // both in sync
+  const withoutAccents = (text) => String(text || '').normalize('NFD')
+    .replace(/([a-z])[\u0300-\u036f]+/gi, '$1').normalize('NFC');
+
+  const LETTERS = {};
+  for (const [first, last] of [[0xc0, 0x24f], [0x1e00, 0x1eff]]) {
+    for (let code = first; code <= last; code += 1) {
+      const char = String.fromCharCode(code);
+      const letter = withoutAccents(char).toLowerCase();
+      if (/^[a-z]$/.test(letter)) LETTERS[letter] = (LETTERS[letter] || letter) + char;
+    }
+  }
+
+  function searchPattern(query) {
+    return withoutAccents(query)
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/[a-z]/gi, (char) => {
+        const letter = char.toLowerCase();
+        return `${LETTERS[letter] ? `[${LETTERS[letter]}]` : letter}[\u0300-\u036f]*`;
+      });
   }
 
   // Numbers in the site's language

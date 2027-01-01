@@ -5,16 +5,13 @@ const { gameLabel, tournamentGameLabel } = require('../helpers/game-label');
 const { categoryLabel, multiworldRaceName } = require('../helpers/multiworld-races');
 const { normalizePlayerName } = require('../helpers/player-aliases');
 const { findPlayers } = require('../helpers/player-search');
+const { searchPattern, withoutAccents } = require('../helpers/search-pattern');
 const { searchRaces } = require('../services/race-search');
 const { getGamesWithStatsCached } = require('./games');
 const { getPlayersList } = require('./players');
 const { getAllStreams } = require('./streams');
 
 const SECTIONS = ['games', 'races', 'tournaments', 'players', 'streams'];
-
-function escapeRegex(value) {
-  return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 // The race categories a game's name stands for, so that part of it finds its races
 const CATEGORIES_BY_NAME = [
@@ -68,7 +65,7 @@ async function findStreams(regex, games, players) {
 router.get('/', async (req, res, next) => {
   try {
     const query = String(req.query.q || '').trim().slice(0, 100);
-    if (query.length < 2) {
+    if (withoutAccents(query).length < 2) {
       return res.json({
         query,
         results: { games: [], races: [], tournaments: [], players: [], streams: [] },
@@ -76,7 +73,7 @@ router.get('/', async (req, res, next) => {
       });
     }
 
-    const regex = new RegExp(escapeRegex(query), 'i');
+    const regex = new RegExp(searchPattern(query), 'i');
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 50);
     const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
     const page = (items) => items.slice(offset, offset + limit);

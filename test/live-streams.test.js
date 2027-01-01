@@ -74,6 +74,17 @@ globalThis.fetch = async address => {
   return { ok: Boolean(answer), status: answer ? 200 : 404, headers: new Headers({ 'ratelimit-remaining': '800', 'ratelimit-limit': '800' }), json: async () => answer };
 };
 
+test('a pass does without the players of the site when they cannot be had', async () => {
+  const { getPlayersList } = playersRoutes;
+  playersRoutes.getPlayersList = async () => { throw new Error('no answer'); };
+  const { streams } = await require('../routes/streams').getAllStreams();
+  const logins = streams.map(({ userLogin }) => userLogin);
+  assert.ok(logins.includes('seeder') && logins.includes('racer') && !logins.includes('regular'));
+
+  playersRoutes.getPlayersList = getPlayersList;
+  delete require.cache[require.resolve('../routes/streams')];
+});
+
 test('a pass finds the streams by their title, a race, a multiworld or a marathon', async () => {
   const { getAllStreams, cachedLiveStreams } = require('../routes/streams');
   const { streams } = await getAllStreams();

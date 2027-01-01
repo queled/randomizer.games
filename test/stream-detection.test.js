@@ -14,14 +14,15 @@ test('a word of randomizers in the title is a proof', () => {
   for (const title of [
     'Some Game Randomizer #3', 'some game randomiser', 'SomeGameRandomizer', 'SomeRando with chat', 'SG2rando', 'SG2Rando', 'chill rando',
     'Randomized items, day 2', 'Archipelago with friends', 'Archepelago!', 'Multi-World night', '4 player AP', 'Solo archi day 3',
-    'Keysanity run', '300 checks to go', 'ランダマイザー', 'Рандомайзер', 'SGR weekly', 'RandoABC', 'Nuzlocke random', 'SekaiLink night'
+    'Keysanity run', '300 checks to go', 'ランダマイザー', 'Рандомайзер', 'SGR weekly', 'RandoABC', 'Nuzlocke random', 'SekaiLink night',
+    'Our ABCPELAGO, day 2', 'Rändö'
   ]) assert.equal(plays(title), true, title);
 });
 
 test('a word that only looks like one is not', () => {
   for (const title of [
     'Explorando el mapa', 'Operando a noite', 'random encounters', 'Randolph plays', 'This is insanity', 'Japan trip', 'Snapshots', 'APEX',
-    'seed shopping', ''
+    'seed shopping', 'Preparándonos', 'Pelago resort', ''
   ]) assert.equal(plays(title), false, title);
 });
 
@@ -54,6 +55,14 @@ test('tags and words of races are signs: one is enough only for a game mostly pl
   assert.equal(plays('Happy new year', scene), false);
 });
 
+test('"random" and a small "ap" only confirm a tag, in the category of a game', () => {
+  for (const title of ['Every item is random', 'new year ap with friends']) {
+    assert.equal(plays(title, game, ['Archipelago']), true, title);
+    for (const rules of [game, scene]) assert.equal(plays(title, rules), false, title);
+    assert.equal(plays(title, catchAllRules([]), ['Archipelago']), false, title);
+  }
+});
+
 test('a run of the original game overrules the signs, not the proofs', () => {
   assert.equal(plays('Any% race night', scene, ['Randomizer']), false);
   assert.equal(plays('First playthrough', scene, ['Randomizer']), false);
@@ -66,6 +75,8 @@ test('commands lined up in a title are like tags, those of a sentence are words'
   assert.equal(plays('Happy new year | !archipelago !discord', scene), true);
   assert.equal(plays('Happy new year | !archipelago !discord', game, ['Archipelago']), true);
   assert.equal(plays('!archipelago with friends'), true);
+  assert.equal(plays('Evening walk❗Archi ❗Socials'), false);
+  assert.equal(plays('Evening❗Archi❗| ❗Socials'), true);
 });
 
 test('the acronym of any randomizer counts in the category of every game', () => {
@@ -85,6 +96,7 @@ test('a catch-all category knows the acronyms of every game, and only those with
   assert.equal(plays('chill rando', rules), true);
   // Nothing tells whether it has started, in the category of another game
   assert.equal(plays('Chatting | SG3R race at 8pm', rules, ['SG3R']), false);
+  assert.equal(plays('SG3R at 60 fps', rules), true);
 });
 
 test('anywhere on Twitch, only the words without another meaning count', () => {

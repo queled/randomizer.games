@@ -15,8 +15,8 @@ const words = (...terms) => new RegExp(
   `(?<![\\p{L}\\p{N}])(?:${terms.join('|').replace(/ /g, '[\\s_-]*')})(?![\\p{L}\\p{N}])`, 'giu'
 );
 
-// Multiworld, its platforms, and Archipelago as it gets spelled
-const MULTIWORLD_TERMS = [/multi[\s-]?world\p{L}*/giu, /a[rc]{1,2}h?[iey]p[a-z]{1,5}l[a-z]{0,3}go\p{L}*/giu, words('archis?', 'sekai link')];
+// Multiworld, its platforms, and Archipelago as it gets spelled or punned on ("Xpelago")
+const MULTIWORLD_TERMS = [/multi[\s-]?world\p{L}*/giu, /a[rc]{1,2}h?[iey]p[a-z]{1,5}l[a-z]{0,3}go\p{L}*/giu, words('archis?', '\\p{L}{2,}pelagos?', 'sekai link')];
 
 // Said of a randomizer in any category
 const RANDOMIZER_TERMS = [
@@ -39,7 +39,7 @@ const TERMS_OF_A_GAME = [
   // "RandoAbc"
   /(?<![\p{L}\p{N}])[Rr]ando\p{Lu}\p{L}*/gu,
   words(
-    'randos?', 'randoing', 'death links?', '\\p{L}{3,}sanity(?<!insanity|twinsanity|silksanity)',
+    'r[aä]nd[oö]s?', 'randoing', 'death links?', '\\p{L}{3,}sanity(?<!insanity|twinsanity|silksanity)',
     '(?:\\p{N}+ ?k?|thousand|more|few|missing|last|async|doing|getting|finding) checks', 'nightmare seeds?'
   )
 ];
@@ -110,6 +110,8 @@ const RACE_WORDS = words(
 );
 // A seed played each on their own time: hardly said of anything else
 const ASYNC = words('async');
+// Too common to be signs, but they confirm a tag in the category of a game: "random items"
+const CONFIRMATION = words('random', 'ap');
 
 // A run of the original game, or another game: a mod, a remake
 const ORIGINAL_GAME = words(
@@ -122,16 +124,16 @@ const ORIGINAL_GAME = words(
 const ANNOUNCED_AFTER = /^[\s)\]:,-]*(?:(?:a bit|maybe|probably|for)\s+)?(?:later|after(?:wards|party)?(?!\s+\p{L})|tomorrow|soon|demain|plus tard|après(?!\s+\p{L})|morgen|später|danach|mañana|luego|después(?!\s+\p{L})|amanhã|depois(?!\s+\p{L})|domani|dopo(?!\s+\p{L}))(?!\p{L})/iu;
 const ANNOUNCED_BEFORE = /(?<!\p{L})(?:before|until|till|avant|bis|vor|antes d[eo]l?|prima d[ei]l?)(?:\s+[\p{L}\p{N}']+){0,2}\s*$/iu;
 // "… at 8 pm": outside the category of its game, nothing tells whether it has started
-const AT_AN_HOUR = /(?<!\p{L})(?:at|@|um|ab|à|às|a las|alle)\s?\d{1,2}(?:[ap]m|h|uhr)?(?![\p{L}\p{N}%])/iu;
+const AT_AN_HOUR = /(?<!\p{L})(?:at|@|um|ab|à|às|a las|alle)\s?(?:[01]?\d|2[0-4])(?:[ap]m|h|uhr)?(?![\p{L}\p{N}%])/iu;
 // Not played at all: "non-<randomizer>", "without <randomizer>"
 const DENIED = /(?<!\p{L})(?:non|not(?:\s+an?)?|without|pas\s+(?:de|du|un)|sans|keine?n?|ohne|sin|sem|senza)[\s-]+$/iu;
 
 // An old stream shown again, which Twitch lists as live
 const RERUN = words('re ?runs?', 'replays?', 'rediffusions?', 'not live', '24[/-]7');
 
-// Chat commands lined up in a title ("| !abc !def"): they stay there like tags do. One that
-// starts the title or belongs to a sentence counts as a word
-const LISTED_COMMANDS = /(?<!^\s*)![\p{L}\p{N}_-]+(?=\s*(?:$|[^\p{L}\p{N}\s]))/gu;
+// Chat commands lined up in a title ("| !abc ❗def"): they stay there like tags do. One that
+// starts the title, belongs to a sentence or stands between two marks (❗abc❗) counts as a word
+const LISTED_COMMANDS = /(?<!^\s*)(?:!|[❗❕]\uFE0F?)[\p{L}\p{N}_-]+(?![❗❕])(?=\s*(?:$|[^\p{L}\p{N}\s]))/gu;
 const sentenceOf = title => title.replace(LISTED_COMMANDS, ' ');
 
 // Not test(): a global regex would start the next text where it stopped in this one
@@ -209,8 +211,9 @@ function isRandomizerStream(stream, rules) {
   if (has(sentence, ORIGINAL_GAME) || (rules.elsewhere && name([sentence]))) return false;
 
   const commands = (title.match(LISTED_COMMANDS) || []).map(command => command.slice(1));
-  const signs = (has(sentence, ASYNC) ? 2 : 0) + [has(sentence, RACE_WORDS), name(stream.tags || []), name(commands)].filter(Boolean).length;
-  return signs >= rules.signsNeeded;
+  const named = [name(stream.tags || []), name(commands)].filter(Boolean).length;
+  const hinted = has(sentence, RACE_WORDS) || (named && !rules.elsewhere && has(sentence, CONFIRMATION));
+  return named + (hinted ? 1 : 0) + (has(sentence, ASYNC) ? 2 : 0) >= rules.signsNeeded;
 }
 
 /** Whether a title says it is an old stream shown again. */

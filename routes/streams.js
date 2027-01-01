@@ -366,7 +366,13 @@ async function buildAllStreams() {
   };
 
   // The players of the races in progress, whose titles do not always tell
-  const [races, regulars] = await Promise.all([racesInProgress(sheets), regularRacers.get()]);
+  const [races, regulars] = await Promise.all([
+    racesInProgress(sheets),
+    regularRacers.get().catch(error => {
+      console.warn('Streams listed without the regular racers:', error?.message || error);
+      return new Map();
+    })
+  ]);
   const racers = new Map(races.flatMap(race => race.players.filter(player => player.live).map(player => [player.login, { ...player, race }])));
   const racesOfCategory = new Map();
   for (const stream of await streamsOfChannels([...racers.keys()])) {

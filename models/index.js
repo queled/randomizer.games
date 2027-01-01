@@ -659,10 +659,12 @@ raceSchema.index({ games: 1, startedAt: -1 }, { sparse: true });
 // Add composite index for live queries
 raceSchema.index({ status: 1, startedAt: -1 });
 raceSchema.index({ 'vods.vodUrl': 1 }, { sparse: true });
-// Races of a player (player page, comparison, search) and the plain race list
+// Races of a player (player page, comparison) and the plain race list
 raceSchema.index({ 'entrants.userId': 1, startedAt: -1 });
 raceSchema.index({ 'entrants.userName': 1 });
 raceSchema.index({ startedAt: -1 });
+// Races changed since the search last read them (services/race-search.js)
+raceSchema.index({ updatedAt: -1 });
 playerSchema.index({ name: 1 });
 playerSchema.index({ aliases: 1 });
 

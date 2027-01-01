@@ -3,6 +3,7 @@ const { whenConnected } = require('../config/database');
 const router = express.Router();
 const { Game } = require('../models');
 const { coverIds, coverUrl } = require('../helpers/game-covers');
+const { loadGameLabels } = require('../helpers/game-label');
 const { gameCover, gameEntry, gameCard } = require('../helpers/game-list');
 const { visibleResources } = require('../helpers/game-resources');
 const { readyJson, sendReadyJson } = require('../helpers/ready-json');
@@ -117,15 +118,15 @@ async function computeGamesWithStats() {
   return gamesWithStats;
 }
 
-// Every game with its counts, the ids of those that have a cover, and the two lighter
-// lists the pages ask for (helpers/game-list.js), ready to send
+// Every game with its counts, the ids of those that have a cover, the labels of them all,
+// and the two lighter lists the pages ask for (helpers/game-list.js), ready to send
 const gamesCache = staleCache('the games list', async () => {
-  const [games, covers] = await Promise.all([computeGamesWithStats(), coverIds()]);
+  const [games, covers, labelFor] = await Promise.all([computeGamesWithStats(), coverIds(), loadGameLabels()]);
   const [cards, names] = await Promise.all([
     readyJson({ games: games.map(gameCard) }),
     readyJson({ games: games.map((game) => gameEntry(game, covers)) })
   ]);
-  return { games, covers, cards, names };
+  return { games, covers, labelFor, cards, names };
 }, GAMES_CACHE_TTL);
 
 // Computed once MongoDB is connected, before the first visitor asks for it

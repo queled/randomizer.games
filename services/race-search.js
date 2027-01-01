@@ -1,0 +1,120 @@
+/**
+ * Races found by text (/api/search). The name, goal, info and category of every race are
+ * kept in memory, where a search takes a tenth of a second: MongoDB, which has no index
+ * for a piece of text, read the whole collection each time, for one to three seconds.
+ */
+const { setImmediate: nextTurn } = require('node:timers/promises');
+const { whenConnected } = require('../config/database');
+const { staleCache } = require('../helpers/stale-cache');
+const { Race } = require('../models');
+
+const FIELDS = { name: 1, goal: 1, info: 1, category: 1, games: 1, startedAt: 1 };
+const BATCH_SIZE = 1000;
+// All the races are read again once a day, which drops the deleted ones
+const RELOAD_EVERY = 24 * 60 * 60 * 1000;
+// Before a search, at most once a minute, those changed since the last time are read, and
+// a little before: the games of a race are written without changing its updatedAt
+// (helpers/multiworld-races.js)
+const REFRESH_EVERY = 60 * 1000;
+const REFRESH_MARGIN = 10 * 60 * 1000;
+// Races looked at in one go: other requests are answered in between
+const SLICE = 5000;
+
+// What a result shows
+const RESULT_FIELDS = {
+  name: 1, category: 1, games: 1, multiworld: 1, goal: 1, status: 1, startedAt: 1,
+  entrantCount: { $size: { $ifNull: ['$entrants', []] } }
+};
+
+function raceEntry(race) {
+  return {
+    // The driver writes an id in twelve pieces that all stay in memory: a copy is one
+    // text, five times smaller
+    id: Buffer.from(String(race._id), 'latin1').toString('latin1'),
+    // 0 without a date: last
+    time: Number(race.startedAt) || 0,
+    text: [race.name, race.goal, race.info, race.category].filter(Boolean).join('\n'),
+    category: race.category,
+    games: race.games
+  };
+}
+
+const latestFirst = (entries) => entries.sort((a, b) => b.time - a.time);
+
+/** The entries with the changed ones in place of their old version, latest race first. */
+function mergeEntries(entries, changed) {
+  const byId = new Map(changed.map((entry) => [entry.id, entry]));
+  const merged = entries.map((entry) => {
+    const update = byId.get(entry.id);
+    if (!update) return entry;
+    byId.delete(entry.id);
+    return update;
+  });
+  return latestFirst(merged.concat([...byId.values()]));
+}
+
+/** The races whose text matches, or played in one of these categories or games. */
+async function matchingEntries(entries, regex, categories = []) {
+  const wanted = new Set(categories);
+  const ofCategory = ({ category, games }) => wanted.has(category) || Boolean(games?.some((game) => wanted.has(game)));
+  const found = [];
+  for (let start = 0; start < entries.length; start += SLICE) {
+    if (start) await nextTurn();
+    for (const entry of entries.slice(start, start + SLICE)) {
+      if (regex.test(entry.text) || (wanted.size && ofCategory(entry))) found.push(entry);
+    }
+  }
+  return found;
+}
+
+async function readEntries(filter) {
+  const entries = [];
+  // The documents of a batch at once: one by one, they take twice as long
+  const cursor = Race.collection.find(filter, { projection: FIELDS, batchSize: BATCH_SIZE });
+  while (await cursor.hasNext()) {
+    for (const race of cursor.readBufferedDocuments()) entries.push(raceEntry(race));
+  }
+  return entries;
+}
+
+const raceTexts = staleCache('the race texts', async () => {
+  const readAt = Date.now();
+  return { entries: latestFirst(await readEntries({})), readAt };
+}, RELOAD_EVERY);
+
+async function currentEntries() {
+  const texts = await raceTexts.get();
+  const { readAt } = texts;
+  if (Date.now() - readAt >= REFRESH_EVERY) {
+    // Set first: searches made meanwhile do not read the same races
+    texts.readAt = Date.now();
+    try {
+      const changed = await readEntries({ updatedAt: { $gte: new Date(readAt - REFRESH_MARGIN) } });
+      texts.entries = mergeEntries(texts.entries, changed);
+    } catch (error) {
+      texts.readAt = readAt;
+      throw error;
+    }
+  }
+  return texts.entries;
+}
+
+/** One page of the races found, latest first, and how many there are in all. */
+async function searchRaces({ regex, categories, offset, limit }) {
+  const found = await matchingEntries(await currentEntries(), regex, categories);
+  const ids = found.slice(offset, offset + limit).map((entry) => entry.id);
+  const races = ids.length ? await Race.find({ _id: { $in: ids } }, RESULT_FIELDS).lean() : [];
+  const byId = new Map(races.map((race) => [String(race._id), race]));
+  return { races: ids.map((id) => byId.get(id)).filter(Boolean), count: found.length };
+}
+
+// Read once MongoDB is connected, after the lists that the first pages wait for. Not in
+// development, where they come from a remote database at each restart: the first search
+// reads them
+if (process.env.NODE_ENV === 'production') {
+  whenConnected(() => setTimeout(() => {
+    raceTexts.get().catch((error) => console.warn('Warmup of the race texts failed:', error?.message || error));
+  }, 10000));
+}
+
+module.exports = { searchRaces, raceEntry, mergeEntries, matchingEntries };

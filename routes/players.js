@@ -7,6 +7,7 @@ const { buildPlayerTournaments } = require('../helpers/player-tournaments');
 const { gameLabel, loadGameLabels } = require('../helpers/game-label');
 const { exactNameRegex, buildPlayerRacesFilter } = require('../helpers/player-races-filter');
 const { loadOwnNames, findPlayerByName, namesRacedWithoutAccount } = require('../helpers/player-identity');
+const { playerSearchEntries } = require('../helpers/player-search');
 const { aggregatePlayers, playerCards } = require('../helpers/players-list');
 const { readyJson, sendReadyJson } = require('../helpers/ready-json');
 const { staleCache } = require('../helpers/stale-cache');
@@ -102,10 +103,10 @@ async function buildGameDisplayMaps() {
   return { displayBySlug, canonicalIdBySlug };
 }
 
-async function buildPlayersResponse(includeTournaments) {
-  const { displayBySlug: gameDisplayBySlug, canonicalIdBySlug: canonicalGameIdBySlug } = await buildGameDisplayMaps();
-
-  const [playerDocs, tournamentParticipants, raceCounts, labelFor] = await Promise.all([
+// What the players list and the search are made from
+async function readPlayersData() {
+  const [gameMaps, playerDocs, tournamentParticipants, raceCounts, labelFor] = await Promise.all([
+    buildGameDisplayMaps(),
     Player.find({}).select('name aliases discriminator racetimeUrl racetimeId userId twitch racetimeDeletedAt').lean(),
     Tournament.aggregate([
       { $match: { participants: { $exists: true, $ne: [] } } },
@@ -155,15 +156,7 @@ async function buildPlayersResponse(includeTournaments) {
     ]),
     loadGameLabels()
   ]);
-
-  return aggregatePlayers({
-    playerDocs,
-    raceCounts,
-    tournamentParticipants,
-    gameMaps: { displayBySlug: gameDisplayBySlug, canonicalIdBySlug: canonicalGameIdBySlug },
-    labelFor,
-    includeTournaments
-  });
+  return { gameMaps, playerDocs, tournamentParticipants, raceCounts, labelFor };
 }
 
 /**
@@ -387,13 +380,20 @@ router.get('/compare', async (req, res, next) => {
   }
 });
 
-// Every player with their race counts per game, and the lighter list the players page asks
-// for (helpers/players-list.js), ready to send
+// Every player with their race counts per game, the lighter list the players page asks for
+// (helpers/players-list.js), ready to send, and what the search looks for players in
 const playersList = staleCache('the players list', async () => {
-  const list = await buildPlayersResponse(false);
-  return { ...list, cards: await readyJson(playerCards(list)) };
+  const data = await readPlayersData();
+  const list = aggregatePlayers(data);
+  return {
+    ...list,
+    cards: await readyJson(playerCards(list)),
+    searchEntries: playerSearchEntries(data, list.players)
+  };
 }, PLAYERS_CACHE_TTL);
-const playersListWithTournaments = staleCache('the players list with tournaments', () => buildPlayersResponse(true), PLAYERS_CACHE_TTL);
+const playersListWithTournaments = staleCache('the players list with tournaments', async () => (
+  aggregatePlayers({ ...await readPlayersData(), includeTournaments: true })
+), PLAYERS_CACHE_TTL);
 
 // Computed once MongoDB is connected, before the first visitor asks for it
 whenConnected(() => setTimeout(() => {
@@ -624,4 +624,3 @@ module.exports = router;
 module.exports.getPlayersList = playersList.get;
 // The list when it is computed already, null before: a page must not wait for it
 module.exports.cachedPlayersList = playersList.peek;
-module.exports.buildGameDisplayMaps = buildGameDisplayMaps;

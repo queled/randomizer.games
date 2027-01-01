@@ -1,7 +1,7 @@
 /**
  * A value that takes seconds to compute, kept in memory. Once older than `ttl` it is
  * still given while a new one is computed in the background: only the first caller
- * after a start waits for it.
+ * after a start waits for it, and nobody does with keepReady.
  */
 function staleCache(name, compute, ttl) {
   let value = null;
@@ -46,7 +46,17 @@ function staleCache(name, compute, ttl) {
     else refreshBehind();
   }
 
-  return { get, peek, invalidate };
+  /**
+   * Computed now, then again every `ttl` in production, whether someone asks for it or
+   * not: a computation slows the whole site down, and the first visit after a quiet time
+   * used to set it off, then to wait for it.
+   */
+  function keepReady() {
+    refreshBehind();
+    if (process.env.NODE_ENV === 'production') setInterval(refreshBehind, ttl).unref();
+  }
+
+  return { get, peek, invalidate, keepReady };
 }
 
 module.exports = { staleCache };

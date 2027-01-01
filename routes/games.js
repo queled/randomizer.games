@@ -23,6 +23,7 @@ const racetimeLeaderboards = require('../services/racetime-leaderboards');
 // Max simultaneous count queries: leaves database connections free for visitors
 const STATS_QUERY_CONCURRENCY = 8;
 const TOURNAMENT_FACET_BATCH = 100;
+const GAMES_BATCH = 50;
 
 async function mapWithConcurrency(items, limit, fn) {
   const results = new Array(items.length);
@@ -51,7 +52,12 @@ function categoriesOf(categoryQuery) {
 
 async function computeGamesWithStats() {
   const { Tournament, Race } = require('../models');
-  const games = await Game.find().select('-latestReleases').sort({ name: 1 });
+  // A few at a time: made into Mongoose documents all at once, they block the site for
+  // more than a second
+  const games = [];
+  for await (const game of Game.find().select('-latestReleases').sort({ name: 1 }).cursor({ batchSize: GAMES_BATCH })) {
+    games.push(game.toJSON());
+  }
   const resolutionContext = buildCategoryResolutionContext(games);
 
   // One grouped count over all races instead of one count query per game
@@ -108,7 +114,7 @@ async function computeGamesWithStats() {
       : null;
 
     return {
-      ...game.toJSON(),
+      ...game,
       totalRaces,
       totalTournaments,
       lastRaceAt
@@ -130,9 +136,7 @@ const gamesCache = staleCache('the games list', async () => {
 }, GAMES_CACHE_TTL);
 
 // Computed once MongoDB is connected, before the first visitor asks for it
-whenConnected(() => setTimeout(() => {
-  gamesCache.get().catch(err => console.warn('Warmup of the games list failed:', err?.message || err));
-}, 1500));
+whenConnected(() => setTimeout(gamesCache.keepReady, 1500));
 
 // Get all games (?view=names: only what names them, and their cover)
 router.get('/', async (req, res, next) => {

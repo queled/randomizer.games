@@ -116,10 +116,6 @@ async function searchRaces(search) {
 // Read once MongoDB is connected, after the lists that the first pages wait for. Not in
 // development, where they come from a remote database at each restart: the first search
 // reads them
-if (process.env.NODE_ENV === 'production') {
-  whenConnected(() => setTimeout(() => {
-    raceTexts.get().catch((error) => console.warn('Warmup of the race texts failed:', error?.message || error));
-  }, 10000));
-}
+if (process.env.NODE_ENV === 'production') whenConnected(() => setTimeout(raceTexts.keepReady, 10000));
 
 module.exports = { searchRaces, raceEntry, mergeEntries, findEntries };

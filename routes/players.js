@@ -1,4 +1,5 @@
 const express = require('express');
+const { setImmediate: nextTurn } = require('node:timers/promises');
 const { whenConnected } = require('../config/database');
 const router = express.Router();
 const { Player, Tournament, Race, Game, Match } = require('../models');
@@ -13,6 +14,8 @@ const { readyJson, sendReadyJson } = require('../helpers/ready-json');
 const { staleCache } = require('../helpers/stale-cache');
 
 const PLAYERS_CACHE_TTL = 5 * 60 * 1000;
+// Documents read in one go: the site answers other visitors in between
+const READ_BATCH = 1000;
 const playersCache = {
   data: new Map(),
   expires: new Map()
@@ -107,7 +110,8 @@ async function buildGameDisplayMaps() {
 async function readPlayersData() {
   const [gameMaps, playerDocs, tournamentParticipants, raceCounts, labelFor] = await Promise.all([
     buildGameDisplayMaps(),
-    Player.find({}).select('name aliases discriminator racetimeUrl racetimeId userId twitch racetimeDeletedAt').lean(),
+    Player.find({}).select('name aliases discriminator racetimeUrl racetimeId userId twitch racetimeDeletedAt')
+      .batchSize(READ_BATCH).lean(),
     Tournament.aggregate([
       { $match: { participants: { $exists: true, $ne: [] } } },
       { $unwind: '$participants' },
@@ -127,7 +131,7 @@ async function readPlayersData() {
         }
       },
       { $match: { participantName: { $nin: [null, ''] } } }
-    ]),
+    ]).option({ batchSize: READ_BATCH }),
     Race.aggregate([
       // A multiworld race counts for the first game it was played with (one race, one
       // game: the totals stay right); one tied to no game counts for none
@@ -153,7 +157,7 @@ async function readPlayersData() {
           lastRaceAt: { $max: '$startedAt' }
         }
       }
-    ]),
+    ]).option({ batchSize: READ_BATCH }),
     loadGameLabels()
   ]);
   return { gameMaps, playerDocs, tournamentParticipants, raceCounts, labelFor };
@@ -384,21 +388,19 @@ router.get('/compare', async (req, res, next) => {
 // (helpers/players-list.js), ready to send, and what the search looks for players in
 const playersList = staleCache('the players list', async () => {
   const data = await readPlayersData();
+  // Each step takes a few tenths of a second: other requests are answered in between
+  await nextTurn();
   const list = aggregatePlayers(data);
-  return {
-    ...list,
-    cards: await readyJson(playerCards(list)),
-    searchEntries: playerSearchEntries(data, list.players)
-  };
+  await nextTurn();
+  const cards = await readyJson(playerCards(list));
+  return { ...list, cards, searchEntries: playerSearchEntries(data, list.players) };
 }, PLAYERS_CACHE_TTL);
 const playersListWithTournaments = staleCache('the players list with tournaments', async () => (
   aggregatePlayers({ ...await readPlayersData(), includeTournaments: true })
 ), PLAYERS_CACHE_TTL);
 
 // Computed once MongoDB is connected, before the first visitor asks for it
-whenConnected(() => setTimeout(() => {
-  playersList.get().catch(err => console.warn('Warmup of the players list failed:', err?.message || err));
-}, 3000));
+whenConnected(() => setTimeout(playersList.keepReady, 3000));
 
 // ?view=cards: only what a card shows, latest racers first
 router.get('/', async (req, res, next) => {

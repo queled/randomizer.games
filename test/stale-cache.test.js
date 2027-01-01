@@ -84,3 +84,35 @@ test('a change during a computation leads to another one', async () => {
   await settle();
   assert.equal(await cache.get(), 3);
 });
+
+// Kept ready in this environment, then one hour without a visit
+async function keptReadyIn(environment, t) {
+  const before = process.env.NODE_ENV;
+  t.after(() => { if (before === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = before; });
+  process.env.NODE_ENV = environment;
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const { calls, compute, end } = manual();
+  const cache = staleCache('test', compute, 60 * 60 * 1000);
+  cache.keepReady();
+  await settle();
+  end(1);
+  await settle();
+  assert.equal(cache.peek(), 1);
+  t.mock.timers.tick(60 * 60 * 1000);
+  await settle();
+  return { calls, cache, end };
+}
+
+test('in production, a value kept ready is computed again without a visit', async (t) => {
+  const { calls, cache, end } = await keptReadyIn('production', t);
+  assert.equal(calls.length, 2);
+  assert.equal(cache.peek(), 1);
+  end(2);
+  await settle();
+  assert.equal(cache.peek(), 2);
+});
+
+test('elsewhere, a visit has it computed again', async (t) => {
+  const { calls } = await keptReadyIn('development', t);
+  assert.equal(calls.length, 1);
+});

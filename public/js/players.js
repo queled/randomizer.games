@@ -122,15 +122,20 @@ function renderPlayers(players) {
   list.innerHTML = `<div class="loading">${noResults}</div>`;
 }
 
+// Lowercase without accents, so a name typed without them is still found
+function withoutAccents(text) {
+  return String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
 // Filter by the search box, sort by the selected order, render and count
 function filterPlayers(query) {
   const searchInput = document.getElementById('player-search');
-  const normalizedQuery = (query != null ? query : (searchInput ? searchInput.value : '')).trim().toLowerCase();
+  const normalizedQuery = withoutAccents((query != null ? query : (searchInput ? searchInput.value : '')).trim());
   const sortSelect = document.getElementById('player-sort');
   const compare = playerSorts[sortSelect ? sortSelect.value : 'recent'] || playerSorts.recent;
 
   const filtered = normalizedQuery
-    ? allPlayers.filter(player => (player.name || '').toLowerCase().includes(normalizedQuery))
+    ? allPlayers.filter(player => withoutAccents(player.name).includes(normalizedQuery))
     : allPlayers;
   const shown = [...filtered].sort(compare);
 

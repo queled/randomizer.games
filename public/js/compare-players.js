@@ -121,6 +121,11 @@
       : `/players/name/${encodeURIComponent(player.name)}`;
   }
 
+  // Lowercase without accents, so a name typed without them is still found
+  function withoutAccents(text) {
+    return String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
   function setupAutocomplete(inputId, suggestionsId) {
     const input = document.getElementById(inputId);
     const list = document.getElementById(suggestionsId);
@@ -133,12 +138,12 @@
       delete input.dataset.userId;
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(async () => {
-        const val = input.value.trim().toLowerCase();
+        const val = withoutAccents(input.value.trim());
         if (val.length < 2) { list.style.display = 'none'; list.innerHTML = ''; return; }
         const players = await loadPlayersList();
         // The exact name first (all its accounts), then the names starting with the text
-        const rank = p => { const n = p.name.toLowerCase(); return n === val ? 0 : n.startsWith(val) ? 1 : 2; };
-        const matches = players.filter(p => p.label.toLowerCase().includes(val))
+        const rank = p => { const n = withoutAccents(p.name); return n === val ? 0 : n.startsWith(val) ? 1 : 2; };
+        const matches = players.filter(p => withoutAccents(p.label).includes(val))
           .sort((a, b) => rank(a) - rank(b)).slice(0, 8);
         if (!matches.length) { list.style.display = 'none'; list.innerHTML = ''; return; }
         list.innerHTML = matches.map(p => `<li data-name="${escHtml(p.name)}" data-user-id="${escHtml(p.userId)}">${escHtml(p.label)}</li>`).join('');

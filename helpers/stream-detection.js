@@ -173,19 +173,17 @@ const acronymsOf = (games, except = []) => patternOf(games.flatMap(termsOf).filt
 
 /**
  * What tells a randomizer in the Twitch category of these games. `acronyms`: those of every
- * randomizer, as the category is kept up to date more often than the title.
+ * randomizer, which count in a title only: the category is kept up to date more often than
+ * the title, while tags tell of everything the channel plays.
  */
 function categoryRules(games, acronyms = []) {
-  return {
-    terms: [
-      ...RANDOMIZER_TERMS,
-      ...(games.some(game => GAMES_THAT_DRAW.has(game.id)) ? [] : TERMS_OF_A_GAME),
-      ...(games.some(game => GAMES_WITH_THEIR_AP.has(game.id)) ? [] : [ARCHIPELAGO_SHORT]),
-      ...patternOf(games.flatMap(termsOf)),
-      ...acronyms
-    ],
-    signsNeeded: games.some(game => SCENES.has(game.id)) ? 1 : 2
-  };
+  const terms = [
+    ...RANDOMIZER_TERMS,
+    ...(games.some(game => GAMES_THAT_DRAW.has(game.id)) ? [] : TERMS_OF_A_GAME),
+    ...(games.some(game => GAMES_WITH_THEIR_AP.has(game.id)) ? [] : [ARCHIPELAGO_SHORT]),
+    ...patternOf(games.flatMap(termsOf))
+  ];
+  return { terms, titleTerms: [...terms, ...acronyms], signsNeeded: games.some(game => SCENES.has(game.id)) ? 1 : 2 };
 }
 
 /** What tells a randomizer of any of these games in a category that is none of theirs; `except`: what has another meaning there. */
@@ -205,7 +203,7 @@ const acronymPatterns = games => new Map(games.flatMap(game => acronymsOf([game]
 function isRandomizerStream(stream, rules) {
   const title = String(stream.title || '');
   const sentence = sentenceOf(title);
-  if (saysNow(sentence, rules.terms, rules.elsewhere)) return true;
+  if (saysNow(sentence, rules.titleTerms || rules.terms, rules.elsewhere)) return true;
   const name = texts => texts.some(text => rules.terms.some(term => has(text, term)));
   // Another game, for now at least
   if (has(sentence, ORIGINAL_GAME) || (rules.elsewhere && name([sentence]))) return false;

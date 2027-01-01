@@ -1,5 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { mkdtempSync, rmSync } = require('node:fs');
+const { tmpdir } = require('node:os');
+const path = require('node:path');
 process.env.TWITCH_CLIENT_ID = 'client';
 process.env.TWITCH_CLIENT_SECRET = 'secret';
 const { Game, MarathonRun } = require('../models');
@@ -60,12 +63,13 @@ const racetime = {
   }
 };
 
+const unlisted = new Set(); // live, but left out of the list of their category
 function twitch(url) {
   if (url.pathname === '/helix/games') return { data: [] };
   const logins = url.searchParams.getAll('user_login');
   const category = url.searchParams.get('game_id');
   const start = Number(url.searchParams.get('after')) || 0;
-  const wanted = live.filter(s => (logins.length ? logins.includes(s.user_login) : s.game_id === category));
+  const wanted = live.filter(s => (logins.length ? logins.includes(s.user_login) : s.game_id === category && !unlisted.has(s.user_login)));
   return { data: wanted.slice(start, start + 100), pagination: { cursor: String(start + 100) } };
 }
 globalThis.fetch = async address => {
@@ -111,4 +115,27 @@ test('a pass finds the streams by their title, a race, a multiworld or a maratho
   assert.equal(streams.at(-1).rerun, true);
   assert.equal(cachedLiveStreams('sm'), 6);
   assert.equal(cachedLiveStreams('unknown'), 0);
+});
+
+test('a stream left out of the list of its category stays, unless its title changes', async t => {
+  process.env.CACHE_DIR = mkdtempSync(path.join(tmpdir(), 'streams-'));
+  t.after(() => rmSync(process.env.CACHE_DIR, { recursive: true, force: true }));
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  delete require.cache[require.resolve('../routes/streams')];
+  const { getAllStreams } = require('../routes/streams');
+  const first = await getAllStreams();
+
+  const seeder = live.find(s => s.user_login === 'seeder');
+  const last = live.find(s => s.user_login === 'last');
+  for (const { user_login } of [seeder, last]) unlisted.add(user_login);
+  last.title = 'Cozy evening';
+  t.mock.timers.tick(5 * 60 * 1000);
+  let next = first;
+  while (next === first) {
+    await new Promise(resolve => setImmediate(resolve));
+    next = await getAllStreams();
+  }
+  const logins = next.streams.map(({ userLogin }) => userLogin);
+  assert.equal(logins.includes('seeder'), true);
+  assert.equal(logins.includes('last'), false);
 });

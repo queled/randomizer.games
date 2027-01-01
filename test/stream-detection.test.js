@@ -84,6 +84,8 @@ test('the acronym of any randomizer counts in the category of every game', () =>
   const otherGame = categoryRules([{ id: 'other-game' }], acronyms);
   assert.equal(plays('SG3R day', otherGame), true);
   assert.equal(plays('SGR day', otherGame), false);
+  // A tag tells of everything the channel plays
+  assert.equal(plays('Second run', categoryRules([{ id: 'oot' }], acronyms), ['SG3R']), false);
 });
 
 test('a catch-all category knows the acronyms of every game, and only those without another meaning', () => {

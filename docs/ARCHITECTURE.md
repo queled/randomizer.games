@@ -270,7 +270,9 @@ Twitch n'a pas de catégorie pour les randomizers. Chaque passe de `routes/strea
 - **Une preuve dans le titre suffit** : « randomizer », « rando », « Archipelago », « multiworld »…, les mots propres à un jeu (modes, tournois, outils), et le sigle de n'importe quel randomizer : la catégorie suit le jeu, le titre parle parfois encore du précédent. Un randomizer annoncé pour plus tard, ou nié, ne compte pas.
 - **Les indices se cumulent** : un tag, une commande alignée en fin de titre, un mot de course (« race », « seed », « tournament »…). Tags et commandes restent d'un stream à l'autre, et on court aussi le jeu d'origine. Un seul indice suffit pour un jeu surtout streamé en randomizer (`SCENES`), ou quand la personne en a couru le randomizer au moins 10 fois ; il en faut deux ailleurs. Ils ne valent rien si le titre parle du jeu d'origine ou d'un autre (« any% », « first playthrough », « remake »…).
 - **D'autres sources désignent une chaîne** : les joueurs des courses racetime.gg en cours, les restreams qui nomment ces joueurs, les chaînes citées (`@…`) par le titre d'un stream reconnu, et celles d'un marathon pendant un run randomizer.
-- **Le reste de Twitch** est parcouru toutes les 30 min, en production seulement : environ 750 requêtes, faites quand le quota est libre. Seuls y comptent les mots sans autre sens. Les passes suivent ensuite les chaînes trouvées.
+- **Tout Twitch** est parcouru toutes les 30 min, en production seulement : environ 900 requêtes, faites quand le quota est libre. Hors des catégories du site, seuls comptent les mots sans autre sens. Les passes suivent ensuite les chaînes trouvées.
+
+Twitch oublie environ un stream sur vingt dans la liste d'une catégorie, et jamais les mêmes. Chaque passe redemande donc par leur nom les chaînes de la dernière liste et celles trouvées en parcourant Twitch.
 
 Quand plusieurs jeux partagent une catégorie (combo, hack, édition), le stream va à celui que nomme le titre (`NAMES_IN_TITLES`), sinon au jeu dont les autres dérivent. Une rediffusion (« rerun »), que Twitch donne comme un direct, passe en fin de liste et n'est pas comptée.
 

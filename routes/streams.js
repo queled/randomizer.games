@@ -348,16 +348,21 @@ async function loadCategories() {
   };
 }
 
-const isRandomizerElsewhere = (stream, { categories, remaining }) => !categories.has(stream.game_id)
-  && !drawsSomething(stream.game_name)
-  && isRandomizerStream(stream, remaining.rules);
+/** The game (its id, or null) of a stream whose title and tags tell of a randomizer, undefined when they do not. */
+function randomizerOf(stream, { categories, remaining }) {
+  const category = categories.get(stream.game_id);
+  const plays = category
+    ? category.all || isRandomizerStream(stream, category.rules)
+    : !drawsSomething(stream.game_name) && isRandomizerStream(stream, remaining.rules);
+  return plays ? gameOfStream(stream.title, category || remaining) : undefined;
+}
 
 /** Every live randomizer stream, as the pages get them. */
 async function buildAllStreams() {
   if (!await getTwitchToken()) return { streams: [], total: 0, message: 'Twitch API not configured' };
 
   const context = await loadCategories();
-  const { sheets, labels, categories, remaining } = context;
+  const { sheets, labels, categories } = context;
   const isCategoryOf = (categoryId, gameId) => Boolean(categories.get(categoryId)?.games.some(game => game.id === gameId));
 
   const found = new Map(); // by Twitch id: the first source to find a stream tells its game
@@ -384,28 +389,28 @@ async function buildAllStreams() {
     racesOfCategory.get(stream.game_id).add(race);
   }
 
-  await mapWithConcurrency([...categories.values()], 8, async category => {
-    const itsRaces = [...(racesOfCategory.get(category.id) || [])];
-    for (const stream of await streamsOfCategory(category.id)) {
-      if (category.all || isRandomizerStream(stream, category.rules)) {
-        add(stream, gameOfStream(stream.title, category));
-        continue;
-      }
-      // A restream names the players of its race more often than the randomizer
-      const race = itsRaces.find(({ players }) => titleNamesRace(stream.title, players.map(player => player.names)));
-      if (race) {
-        add(stream, race.gameId);
-        continue;
-      }
-      // One sign is enough from those who race the randomizer
-      const raced = regulars.get(stream.user_login)?.find(gameId => category.gameIds.includes(gameId));
-      if (raced && isRandomizerStream(stream, { ...category.rules, signsNeeded: 1 })) add(stream, raced);
-    }
-  });
+  const addRandomizer = stream => {
+    const gameId = randomizerOf(stream, context);
+    if (gameId !== undefined) return add(stream, gameId);
+    const category = categories.get(stream.game_id);
+    if (!category) return;
+    // A restream names the players of its race more often than the randomizer
+    const race = [...(racesOfCategory.get(category.id) || [])].find(({ players }) => titleNamesRace(stream.title, players.map(player => player.names)));
+    if (race) return add(stream, race.gameId);
+    // One sign is enough from those who race the randomizer
+    const raced = regulars.get(stream.user_login)?.find(id => category.gameIds.includes(id));
+    if (raced && isRandomizerStream(stream, { ...category.rules, signsNeeded: 1 })) add(stream, raced);
+  };
+  await mapWithConcurrency([...categories.values()], 8, async category => (await streamsOfCategory(category.id)).forEach(addRandomizer));
 
-  for (const stream of await streamsOfChannels(getCached(ELSEWHERE_KEY, DISCOVERY_INTERVAL) || [])) {
-    if (isRandomizerElsewhere(stream, context)) add(stream, gameOfStream(stream.title, remaining));
-  }
+  // Twitch leaves one stream in twenty out of the list of a category, never the same ones:
+  // the channels already known are asked for too
+  const known = [
+    ...(getCached(ALL_STREAMS_KEY, ALL_STREAMS_MAX_STALE)?.streams || []).map(stream => stream.userLogin),
+    ...(getCached(DISCOVERED_KEY, DISCOVERY_INTERVAL) || [])
+  ];
+  const listed = new Set([...found.values()].map(({ stream }) => stream.user_login));
+  (await streamsOfChannels(known.filter(login => !listed.has(login)))).forEach(addRandomizer);
 
   // The channels a title names play along, unless their own title tells otherwise: the same
   // game, or any other in a multiworld
@@ -452,16 +457,17 @@ async function buildAllStreams() {
   return { streams, total: streams.length, fetchedAt: new Date().toISOString() };
 }
 
-// Randomizers outside the categories of a pass: games without a sheet, events, art… The
-// channels found are followed by the passes, as long as their title tells of a randomizer
-const ELSEWHERE_KEY = 'streams:elsewhere';
+// The channels found by the last look at all of Twitch: it sees the randomizers outside the
+// categories of a pass (games without a sheet, events, art…) and those Twitch leaves out of
+// them. The passes follow these channels, as long as their title tells of a randomizer
+const DISCOVERED_KEY = 'streams:discovered';
 const DISCOVERY_INTERVAL = 30 * 60 * 1000;
 const MAX_DISCOVERY_PAGES = 1500;
 // Left to the passes and to the other jobs, which use the same quota
 const RESERVED_REQUESTS = 400;
 let nextDiscovery = 0;
 
-/** Goes through every live stream of Twitch, some 700 requests made when nothing else needs them. */
+/** Goes through every live stream of Twitch, some 900 requests made when nothing else needs them. */
 async function discoverStreams() {
   const context = await loadCategories();
   const logins = new Set();
@@ -472,12 +478,12 @@ async function discoverStreams() {
     const answer = await askTwitch('streams', params) || await askTwitch('streams', params);
     if (!answer) return; // the channels already known stay
     for (const stream of answer.data) {
-      if (isRandomizerElsewhere(stream, context)) logins.add(stream.user_login);
+      if (randomizerOf(stream, context) !== undefined) logins.add(stream.user_login);
     }
     after = answer.pagination?.cursor;
     if (!after) break;
   }
-  setCache(ELSEWHERE_KEY, [...logins], DISCOVERY_INTERVAL);
+  setCache(DISCOVERED_KEY, [...logins], DISCOVERY_INTERVAL);
 }
 
 // Building the list queries Twitch for every game and takes up to a minute: refreshStreams
